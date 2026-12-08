@@ -1,0 +1,362 @@
+@pattern Graph
+@key graph
+@when Nodes and edges: reachability, cycles, ordering (topological sort), shortest paths, union-find.
+@tip Build an adjacency list first: graph = defaultdict(list) and append both directions for an undirected edge.
+@tip BFS (deque) for shortest steps, DFS (recursion or a stack) for "can I reach".
+@tip Course scheduling = topological sort: start from nodes with indegree 0.
+@tip Weighted shortest path = Dijkstra with a min-heap of (distance, node).
+
+### 1971-find-if-path-exists-in-graph | 1971. Find if Path Exists in Graph | Easy
+Q: Is there a path from source to destination?
+E: You get n nodes labelled 0 to n - 1 and a list of undirected edges [u, v]. Return True if you can travel from the node source to the node destination by following edges.
+E: Example: n = 3, edges = [[0, 1], [1, 2], [2, 0]], source = 0, destination = 2 → True.
+I: Build the adjacency list, then DFS with a stack and a seen set.
+V: https://youtu.be/knLFe7hEp3Y
+---
+from collections import deque
+class Solution:
+    def validPath(self, n: int, edges: List[List[int]], source: int, destination: int) -> bool:
+        # 1. DFS with Recursion
+        # 2. DFS with Stack (iterative)
+        # 3. BFS with Deque
+
+        if source == destination:
+            return True
+
+        graph = defaultdict(list)
+        for u, v in edges:
+            graph[u].append(v)
+            graph[v].append(u)
+
+        seen = set()
+        seen.add(source)
+        q = deque()
+        q.append(source)
+
+        while q:
+            node = q.popleft()
+            if node == destination:
+                return True
+            for nei_node in graph[node]:
+                if nei_node not in seen:
+                    seen.add(nei_node)
+                    q.append(nei_node)
+
+        return False # Time: O(N + E), Space: O(N + E)
+
+
+print(Solution().validPath(6, [[0, 1], [0, 2], [2, 5], [3, 4], [1, 3]], 0, 4))
+
+### 133-clone-graph | 133. Clone Graph | Medium
+Q: Deep-copy a connected graph of Node objects.
+E: You get one node of a connected undirected graph. Every node has a value and a list of neighbours. Return a deep copy: a brand-new set of nodes with the same values and the same connections, sharing no node objects with the original.
+E: Example: adjacency [[2, 4], [1, 3], [2, 4], [1, 3]] (a square 1-2-3-4) → a new square with the same links.
+I: DFS with a hashmap original → copy. If a node is already copied, return the copy (this also stops cycles).
+---
+# LeetCode's Node for this problem (needed to build the example graph)
+class Node:
+    def __init__(self, val=0, neighbors=None):
+        self.val = val
+        self.neighbors = neighbors if neighbors is not None else []
+
+
+from collections import deque
+
+class Solution:
+    def cloneGraph(self, node):
+
+        if not node:
+            return None
+
+        hashmap = {}
+        queue = deque([node])
+
+        hashmap[node] = Node(node.val)
+
+        while queue:
+
+            curr = queue.popleft()
+
+            for nei in curr.neighbors:
+
+                if nei not in hashmap:
+                    hashmap[nei] = Node(nei.val)
+                    queue.append(nei)
+
+                hashmap[curr].neighbors.append(hashmap[nei])
+
+        return hashmap[node]
+
+
+a, b, c, d = Node(1), Node(2), Node(3), Node(4)
+a.neighbors = [b, d]
+b.neighbors = [a, c]
+c.neighbors = [b, d]
+d.neighbors = [a, c]
+copy = Solution().cloneGraph(a)
+print(copy.val, [n.val for n in copy.neighbors])
+
+### 207-course-schedule | 207. Course Schedule | Medium
+Q: Given prerequisite pairs, can you finish every course?
+E: There are numCourses courses labelled 0 to numCourses - 1. A pair [a, b] in prerequisites means you must take course b before course a. Return True if you can finish every course, which is impossible only when the requirements form a loop.
+E: Example: numCourses = 2, prerequisites = [[1, 0]] → True. [[1, 0], [0, 1]] → False (each needs the other first).
+I: Topological sort (Kahn's algorithm): count indegrees, start with courses that have none, and "take" them one by one. If every course gets taken, there is no cycle.
+V: https://youtu.be/Oa4Srx9mDqs
+---
+class Solution:
+    def canFinish(self, numCourses, prerequisites):
+
+        graph = defaultdict(list)
+        indegree = [0] * numCourses
+
+        # Build graph
+        for course, pre in prerequisites:
+            graph[pre].append(course)
+            indegree[course] += 1
+
+        queue = deque()
+
+        # Add courses with no prerequisites
+        for course in range(numCourses):
+            if indegree[course] == 0:
+                queue.append(course)
+
+        count = 0
+
+        # BFS
+        while queue:
+
+            curr = queue.popleft()
+            count += 1
+
+            for nei in graph[curr]:
+                indegree[nei] -= 1
+
+                if indegree[nei] == 0:
+                    queue.append(nei)
+
+        return count == numCourses
+
+
+print(Solution().canFinish(5, [[1, 0], [2, 0], [3, 1], [3, 2], [4, 3]]))
+
+### 207-course-schedule-m2 | 207. Course Schedule (Method 2: indegree dict) | Medium
+Q: Given prerequisite pairs, can you finish every course?
+E: There are numCourses courses labelled 0 to numCourses - 1. A pair [a, b] in prerequisites means you must take course b before course a. Return True if you can finish every course, which is impossible only when the requirements form a loop.
+E: Example: numCourses = 2, prerequisites = [[1, 0]] → True. [[1, 0], [0, 1]] → False (each needs the other first).
+I: Topological sort (Kahn's algorithm): count indegrees, start with courses that have none, and "take" them one by one. If every course gets taken, there is no cycle.
+V: https://youtu.be/Oa4Srx9mDqs
+---
+from collections import defaultdict, deque
+
+
+class Solution:
+
+    def canFinish(self, numCourses, prerequisites):
+        graph = defaultdict(list)
+        indegree = {}
+
+        # We MUST pre-fill so courses with 0 prerequisites are not lost
+        for i in range(numCourses):
+            indegree[i] = 0
+
+        for course, pre in prerequisites:
+            graph[pre].append(course)
+            indegree[course] += 1
+
+        queue = deque()
+        for course in indegree:
+            if indegree[course] == 0:
+                queue.append(course)
+
+        count = 0
+        while queue:
+            curr = queue.popleft()
+            count += 1
+
+            for nei in graph[curr]:
+                indegree[nei] -= 1
+                if indegree[nei] == 0:
+                    queue.append(nei)
+
+        return count == numCourses
+
+
+print(Solution().canFinish(5, [[1, 0], [2, 0], [3, 1], [3, 2], [4, 3]]))
+
+### 210-course-schedule-ii | 210. Course Schedule II | Medium
+Q: Return an order in which you can take all courses (or [] if impossible).
+E: There are numCourses courses labelled 0 to numCourses - 1. A pair [a, b] means you must take course b before course a. Return any order in which you can take all the courses, or [] if it is impossible because the requirements form a loop.
+E: Example: numCourses = 4, prerequisites = [[1, 0], [2, 0], [3, 1], [3, 2]] → [0, 1, 2, 3] (or [0, 2, 1, 3]).
+I: Same as Course Schedule, but record the order courses come out of the queue.
+---
+class Solution:
+    def findOrder(self, numCourses: int, prerequisites: list[list[int]]) -> list[int]:
+        graph=defaultdict(list)     # fixed: picture had defaultdict(int)
+        indegree={}
+
+        for i in range(numCourses):     # fixed: picture had "in numCourses"
+            indegree[i]=0
+
+        for a,b in prerequisites:       # fixed: picture had "prerequiste"
+            graph[b].append(a)          # fixed: picture had graph(b).append(b)
+            indegree[a]+=1
+
+        queue=deque()     # fixed: picture had [] (popleft needs a deque)
+
+        for course in indegree:
+            if indegree[course]==0:
+                queue.append(course)
+        answer=[]
+        while queue:
+            curr=queue.popleft()        # fixed: missing ")"
+            answer.append(curr)
+
+            for nei in graph[curr]:
+                indegree[nei]-=1        # fixed: picture had "if indegree[nie]-=1:"
+                if indegree[nei]==0:    # removed: indegree[nie]=0
+                    queue.append(nei)
+        if len(answer)!=numCourses:     # fixed: picture had len(answer)=numscourse inside the loop
+            return []
+
+        return answer
+
+
+print(Solution().findOrder(4, [[1, 0], [2, 0], [3, 1], [3, 2]]))
+
+### 684-redundant-connection | 684. Redundant Connection | Medium
+Q: A tree got one extra edge. Return the edge that creates the cycle.
+E: You get a graph that started as a tree with nodes 1 to n, and then one extra edge was added, creating exactly one cycle. The edges are given in a list. Return an edge you can remove so the graph becomes a tree again; if several work, return the one that appears last in the list.
+E: Example: edges = [[1, 2], [1, 3], [2, 3]] → [2, 3].
+I: Union-find: each node points to a parent. If an edge joins two nodes that already share a root, that edge is the extra one.
+---
+from collections import defaultdict, deque
+
+class Solution:
+    def findRedundantConnection(self, edges):
+
+        graph = defaultdict(list)
+
+        def bfs(start, target):
+
+            queue = deque([start])
+            visited = {start}
+
+            while queue:
+
+                curr = queue.popleft()
+
+                if curr == target:
+                    return True
+
+                for nei in graph[curr]:
+                    if nei not in visited:
+                        visited.add(nei)
+                        queue.append(nei)
+
+            return False
+
+
+        for a, b in edges:
+
+            if bfs(a, b):
+                return [a, b]
+
+            graph[a].append(b)
+            graph[b].append(a)
+
+
+print(Solution().findRedundantConnection([[1, 2], [2, 3], [3, 4], [1, 4], [1, 5]]))
+
+### 743-network-delay-time | 743. Network Delay Time | Medium
+Q: A signal starts at node k. How long until every node receives it?
+E: You get a network of n nodes labelled 1 to n and a list times of directed edges [u, v, w]: a signal from u reaches v after w time units. A signal is sent from node k. Return the time until every node has received it, or -1 if some node can never receive it.
+E: Example: times = [[2, 1, 1], [2, 3, 1], [3, 4, 1]], n = 4, k = 2 → 2.
+I: Dijkstra: a min-heap of (time, node). The first time a node is popped is its fastest arrival time.
+V: https://youtu.be/95-Ga-1UQvw
+---
+import heapq
+from collections import defaultdict
+
+def dijkstra(edges, source):
+
+    graph = defaultdict(list)
+
+    # Build graph
+    for u, v, weight in edges:
+        graph[u].append((v, weight))
+
+    # distance map
+    distance = defaultdict(lambda: float('inf'))
+    distance[source] = 0
+
+    # min heap: (distance, node)
+    heap = [(0, source)]
+
+    while heap:
+
+        currDistance, curr = heapq.heappop(heap)
+
+        for nei, weight in graph[curr]:
+
+            newDistance = currDistance + weight
+
+            if newDistance < distance[nei]:
+
+                distance[nei] = newDistance
+
+                heapq.heappush(
+                    heap,
+                    (newDistance, nei)
+                )
+
+    return distance
+
+
+times = [[2, 1, 1], [2, 3, 1], [3, 4, 1], [1, 4, 5]]
+distance = dijkstra(times, 2)
+print(dict(distance))
+print(max(distance.values()))   # network delay = the slowest arrival
+
+### 743-network-delay-time-m2 | 743. Network Delay Time (Method 2: stop at target) | Medium
+Q: A signal starts at node k. How long until every node receives it?
+E: You get a network of n nodes labelled 1 to n and a list times of directed edges [u, v, w]: a signal from u reaches v after w time units. A signal is sent from node k. Return the time until every node has received it, or -1 if some node can never receive it.
+E: Example: times = [[2, 1, 1], [2, 3, 1], [3, 4, 1]], n = 4, k = 2 → 2.
+I: Dijkstra: a min-heap of (time, node). The first time a node is popped is its fastest arrival time.
+V: https://youtu.be/95-Ga-1UQvw
+---
+import heapq
+from collections import defaultdict
+
+def dijkstra(edges, source, target): # <-- Added target here
+    graph = defaultdict(list)
+    for u, v, weight in edges:
+        graph[u].append((v, weight))
+
+    distance = defaultdict(lambda: float('inf'))
+    distance[source] = 0
+
+    heap = [(0, source)]
+
+    while heap:
+        currDistance, curr = heapq.heappop(heap)
+
+        # NEW: If we reached the destination, we can stop early!
+        if curr == target:
+            return currDistance # or return distance[target]
+
+        # Optional optimization: Skip if we found a shorter path to this node already
+        if currDistance > distance[curr]:
+            continue
+
+        for nei, weight in graph[curr]:
+            newDistance = currDistance + weight
+            if newDistance < distance[nei]:
+                distance[nei] = newDistance
+                heapq.heappush(heap, (newDistance, nei))
+
+    return distance # If target is unreachable, it returns the full distance map
+
+
+print(dijkstra([[2, 1, 1], [2, 3, 1], [3, 4, 1], [1, 4, 5]], 2, 4))
+

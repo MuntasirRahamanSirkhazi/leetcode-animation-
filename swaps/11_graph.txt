@@ -1,0 +1,267 @@
+@@@ 1971-find-if-path-exists-in-graph
+from collections import deque
+class Solution:
+    def validPath(self, n: int, edges: List[List[int]], source: int, destination: int) -> bool:
+        # 1. DFS with Recursion
+        # 2. DFS with Stack (iterative)
+        # 3. BFS with Deque
+
+        if source == destination:
+            return True
+
+        graph = defaultdict(list)
+        for u, v in edges:
+            graph[u].append(v)
+            graph[v].append(u)
+
+        seen = set()
+        seen.add(source)
+        q = deque()
+        q.append(source)
+
+        while q:
+            node = q.popleft()
+            if node == destination:
+                return True
+            for nei_node in graph[node]:
+                if nei_node not in seen:
+                    seen.add(nei_node)
+                    q.append(nei_node)
+
+        return False # Time: O(N + E), Space: O(N + E)
+
+
+print(Solution().validPath(6, [[0, 1], [0, 2], [2, 5], [3, 4], [1, 3]], 0, 4))
+@@@ 133-clone-graph
+# LeetCode's Node for this problem (needed to build the example graph)
+class Node:
+    def __init__(self, val=0, neighbors=None):
+        self.val = val
+        self.neighbors = neighbors if neighbors is not None else []
+
+
+from collections import deque
+
+class Solution:
+    def cloneGraph(self, node):
+
+        if not node:
+            return None
+
+        hashmap = {}
+        queue = deque([node])
+
+        hashmap[node] = Node(node.val)
+
+        while queue:
+
+            curr = queue.popleft()
+
+            for nei in curr.neighbors:
+
+                if nei not in hashmap:
+                    hashmap[nei] = Node(nei.val)
+                    queue.append(nei)
+
+                hashmap[curr].neighbors.append(hashmap[nei])
+
+        return hashmap[node]
+
+
+a, b, c, d = Node(1), Node(2), Node(3), Node(4)
+a.neighbors = [b, d]
+b.neighbors = [a, c]
+c.neighbors = [b, d]
+d.neighbors = [a, c]
+copy = Solution().cloneGraph(a)
+print(copy.val, [n.val for n in copy.neighbors])
+@@@ 207-course-schedule
+class Solution:
+    def canFinish(self, numCourses, prerequisites):
+
+        graph = defaultdict(list)
+        indegree = [0] * numCourses
+
+        # Build graph
+        for course, pre in prerequisites:
+            graph[pre].append(course)
+            indegree[course] += 1
+
+        queue = deque()
+
+        # Add courses with no prerequisites
+        for course in range(numCourses):
+            if indegree[course] == 0:
+                queue.append(course)
+
+        count = 0
+
+        # BFS
+        while queue:
+
+            curr = queue.popleft()
+            count += 1
+
+            for nei in graph[curr]:
+                indegree[nei] -= 1
+
+                if indegree[nei] == 0:
+                    queue.append(nei)
+
+        return count == numCourses
+
+
+print(Solution().canFinish(5, [[1, 0], [2, 0], [3, 1], [3, 2], [4, 3]]))
+@@@ 207-course-schedule-m2 | 207. Course Schedule (Method 2: indegree dict) | Medium | after=207-course-schedule
+from collections import defaultdict, deque
+
+
+class Solution:
+
+    def canFinish(self, numCourses, prerequisites):
+        graph = defaultdict(list)
+        indegree = {}
+
+        # We MUST pre-fill so courses with 0 prerequisites are not lost
+        for i in range(numCourses):
+            indegree[i] = 0
+
+        for course, pre in prerequisites:
+            graph[pre].append(course)
+            indegree[course] += 1
+
+        queue = deque()
+        for course in indegree:
+            if indegree[course] == 0:
+                queue.append(course)
+
+        count = 0
+        while queue:
+            curr = queue.popleft()
+            count += 1
+
+            for nei in graph[curr]:
+                indegree[nei] -= 1
+                if indegree[nei] == 0:
+                    queue.append(nei)
+
+        return count == numCourses
+
+
+print(Solution().canFinish(5, [[1, 0], [2, 0], [3, 1], [3, 2], [4, 3]]))
+@@@ 684-redundant-connection
+from collections import defaultdict, deque
+
+class Solution:
+    def findRedundantConnection(self, edges):
+
+        graph = defaultdict(list)
+
+        def bfs(start, target):
+
+            queue = deque([start])
+            visited = {start}
+
+            while queue:
+
+                curr = queue.popleft()
+
+                if curr == target:
+                    return True
+
+                for nei in graph[curr]:
+                    if nei not in visited:
+                        visited.add(nei)
+                        queue.append(nei)
+
+            return False
+
+
+        for a, b in edges:
+
+            if bfs(a, b):
+                return [a, b]
+
+            graph[a].append(b)
+            graph[b].append(a)
+
+
+print(Solution().findRedundantConnection([[1, 2], [2, 3], [3, 4], [1, 4], [1, 5]]))
+@@@ 743-network-delay-time
+import heapq
+from collections import defaultdict
+
+def dijkstra(edges, source):
+
+    graph = defaultdict(list)
+
+    # Build graph
+    for u, v, weight in edges:
+        graph[u].append((v, weight))
+
+    # distance map
+    distance = defaultdict(lambda: float('inf'))
+    distance[source] = 0
+
+    # min heap: (distance, node)
+    heap = [(0, source)]
+
+    while heap:
+
+        currDistance, curr = heapq.heappop(heap)
+
+        for nei, weight in graph[curr]:
+
+            newDistance = currDistance + weight
+
+            if newDistance < distance[nei]:
+
+                distance[nei] = newDistance
+
+                heapq.heappush(
+                    heap,
+                    (newDistance, nei)
+                )
+
+    return distance
+
+
+times = [[2, 1, 1], [2, 3, 1], [3, 4, 1], [1, 4, 5]]
+distance = dijkstra(times, 2)
+print(dict(distance))
+print(max(distance.values()))   # network delay = the slowest arrival
+@@@ 743-network-delay-time-m2 | 743. Network Delay Time (Method 2: stop at target) | Medium | after=743-network-delay-time
+import heapq
+from collections import defaultdict
+
+def dijkstra(edges, source, target): # <-- Added target here
+    graph = defaultdict(list)
+    for u, v, weight in edges:
+        graph[u].append((v, weight))
+
+    distance = defaultdict(lambda: float('inf'))
+    distance[source] = 0
+
+    heap = [(0, source)]
+
+    while heap:
+        currDistance, curr = heapq.heappop(heap)
+
+        # NEW: If we reached the destination, we can stop early!
+        if curr == target:
+            return currDistance # or return distance[target]
+
+        # Optional optimization: Skip if we found a shorter path to this node already
+        if currDistance > distance[curr]:
+            continue
+
+        for nei, weight in graph[curr]:
+            newDistance = currDistance + weight
+            if newDistance < distance[nei]:
+                distance[nei] = newDistance
+                heapq.heappush(heap, (newDistance, nei))
+
+    return distance # If target is unreachable, it returns the full distance map
+
+
+print(dijkstra([[2, 1, 1], [2, 3, 1], [3, 4, 1], [1, 4, 5]], 2, 4))

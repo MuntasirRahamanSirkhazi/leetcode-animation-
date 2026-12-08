@@ -1,0 +1,258 @@
+@pattern Prefix Sum
+@key prefix-sum
+@when Think prefix sum when the question is about the sum or count of a subarray, especially hitting an exact target.
+@tip Running sum: prefix[i] = sum of everything before i, so any range sum is prefix[r + 1] - prefix[l].
+@tip Pair it with a hashmap: store each running sum (or remainder) the first time you see it.
+@tip Subarray length is i - hashmap[difference].
+@tip Sum starts at 0, product starts at 1. If the question says "max", you will need max().
+
+### 303-range-sum-query-immutable | 303. Range Sum Query - Immutable | Easy
+Q: Answer many "sum of nums[left..right]" queries on the same array quickly.
+E: You get an integer array nums once, and then many queries. Each query gives two indexes left and right, and you must return nums[left] + nums[left + 1] + ... + nums[right] (both ends included). The array never changes, so the goal is to answer every query fast instead of adding the numbers again each time.
+E: Example: nums = [-2, 0, 3, -5, 2, -1]. sumRange(0, 2) = -2 + 0 + 3 = 1, and sumRange(2, 5) = 3 - 5 + 2 - 1 = -1.
+I: Build a prefix array once: start at 0 and append the running sum. A range sum is then prefix[right + 1] - prefix[left], O(1) per query.
+V: https://youtu.be/2pndAmo_sMA
+---
+class NumArray:
+
+    def __init__(self, nums: List[int]):
+        self.prefix = []
+        cur = 0
+        for n in nums:
+            cur += n
+            self.prefix.append(cur)
+
+    def sumRange(self, left: int, right: int) -> int:
+        rightSum = self.prefix[right]
+        leftSum = self.prefix[left - 1] if left > 0 else 0
+        return rightSum - leftSum
+
+
+arr = NumArray([-2, 0, 3, -5, 2, -1])
+print(arr.sumRange(0, 2))
+print(arr.sumRange(2, 5))
+
+### 525-contiguous-array | 525. Contiguous Array | Medium
+Q: In a binary array, find the longest contiguous subarray with an equal number of 0s and 1s.
+E: You get an array that holds only 0s and 1s. Find the longest contiguous subarray (a block of neighbouring elements) that has the same number of 0s as 1s, and return its length. If there is none, return 0.
+E: Example: nums = [0, 1, 0] → 2, because [0, 1] (or [1, 0]) has one 0 and one 1.
+I: Count +1 for a 1 and -1 for a 0. If the same count shows up twice, the part in between is balanced. Store the first index of each count in a hashmap (start with {0: -1}) and take the max of i - first[count].
+V: https://youtu.be/agB1LyObUNE
+---
+class Solution:
+    def findMaxLength(self, nums: List[int]) -> int:
+        zero, one = 0, 0
+        res = 0
+
+        diff_index = {} # count[1] - count[0] -> index
+
+        for i, n in enumerate(nums):
+            if n == 0:
+                zero += 1
+            else:
+                one += 1
+            if one - zero not in diff_index:
+                diff_index[one - zero] = i
+
+            if one == zero:
+                res = one + zero
+            else:
+                idx = diff_index[one - zero]
+                res = max(res, i - idx)
+        return res
+
+
+print(Solution().findMaxLength([0, 1, 1, 0, 1, 1, 0, 0]))
+
+### 560-subarray-sum-equals-k | 560. Subarray Sum Equals K | Medium
+Q: Count the subarrays whose sum equals k.
+E: You get an integer array nums (it can contain negative numbers) and a number k. Count how many contiguous subarrays add up to exactly k. Subarrays at different positions count separately, even if they hold the same values.
+E: Example: nums = [1, 1, 1], k = 2 → 2, because [1, 1] starting at index 0 and [1, 1] starting at index 1 both sum to 2.
+I: Keep a running prefix sum and a hashmap of how many times each prefix sum appeared (start with {0: 1}). At each step, every earlier prefix equal to prefix - k closes a subarray that sums to k.
+V: https://youtu.be/fFVZt-6sgyo
+---
+import collections
+
+class Solution(object):
+    def subarraySum(self, nums, k):
+
+        hashmap = collections.defaultdict(int)
+        hashmap[0] = 1
+
+        prefix = 0
+        result = 0
+
+        for num in nums:
+
+            prefix += num
+
+            diff = prefix - k
+
+            if diff in hashmap:
+                result += hashmap[diff]
+
+            hashmap[prefix] += 1
+
+        return result
+
+
+print(Solution().subarraySum([1, 2, 3, -2, 2, 1], 3))
+
+### 974-subarray-sums-divisible-by-k | 974. Subarray Sums Divisible by K | Medium
+Q: Count the non-empty subarrays whose sum is divisible by k.
+E: You get an integer array nums and a number k. Count how many non-empty contiguous subarrays have a sum that divides evenly by k (sum % k == 0). Negative numbers are allowed.
+E: Example: nums = [4, 5, 0, -2, -3, 1], k = 5 → 7. For instance [5], [5, 0], [0] and [4, 5, 0, -2, -3, 1] (sum 5) all count.
+I: Same as Subarray Sum Equals K, but store prefix % k. Two prefixes with the same remainder mean the subarray between them is divisible by k.
+---
+class Solution:
+    def subarraysDivByK(self, nums, k):
+
+        hashmap = defaultdict(int)
+        hashmap[0] = 1
+
+        prefix = 0
+        count = 0
+
+        for num in nums:
+            prefix += num
+
+            remainder = prefix % k
+
+            if remainder in hashmap:
+                count += hashmap[remainder]
+
+            hashmap[remainder] += 1
+
+        return count
+
+
+print(Solution().subarraysDivByK([4, 5, 0, -2, -3, 1], 5))
+
+### 325-maximum-size-subarray-sum-equals-k | 325. Maximum Size Subarray Sum Equals k | Medium
+Q: Return the length of the longest subarray that sums to k.
+E: You get an integer array nums (it can contain negative numbers) and a number k. Find the longest contiguous subarray whose numbers add up to exactly k, and return its length. Return 0 if no subarray sums to k.
+E: Example: nums = [1, -1, 5, -2, 3], k = 3 → 4, because [1, -1, 5, -2] sums to 3 and has 4 elements.
+I: Hashmap starts as {0: -1}. Add each number to the running sum, look up sum - k and take max(best, i - first[sum - k]). Only store a prefix the first time you see it, so lengths stay as long as possible.
+---
+class Solution:
+    def maxSubArrayLen(self, nums: List[int], k: int) -> int:
+        prefix = 0
+        max_len = 0
+        prefixsum = {0: -1}
+
+        for i, num in enumerate(nums):
+            prefix += num
+            diff = prefix - k
+
+            if diff in prefixsum:
+                max_len = max(max_len, i - prefixsum[diff])
+
+            if prefix not in prefixsum:
+                prefixsum[prefix] = i
+
+        return max_len
+
+
+print(Solution().maxSubArrayLen([1, -1, 5, -2, 3], 3))
+
+### 523-continuous-subarray-sum | 523. Continuous Subarray Sum | Medium
+Q: Return True if there is a subarray of length at least 2 whose sum is a multiple of k.
+E: You get an integer array nums and a number k. Return True if there is a contiguous subarray with at least 2 elements whose sum is a multiple of k (0 counts as a multiple of every k). Otherwise return False.
+E: Example: nums = [23, 2, 4, 6, 7], k = 6 → True, because [2, 4] sums to 6.
+I: Store the first index of each prefix % k (start with {0: -1}). Seeing the same remainder again at least two positions later means the part between them sums to a multiple of k.
+---
+class Solution(object):
+    def checkSubarraySum(self, nums, k):
+        prefix = 0
+        prefixsum = {0: -1}
+
+        for i, num in enumerate(nums):
+            prefix += num
+
+            if k != 0:
+                div = prefix % k
+            else:
+                div = prefix
+
+            if div in prefixsum:
+                if i - prefixsum[div] > 1:
+                    return True
+            else:
+                prefixsum[div] = i
+
+        return False
+
+
+print(Solution().checkSubarraySum([23, 2, 4, 6, 7], 6))
+
+### 238-product-of-array-except-self | 238. Product of Array Except Self | Medium
+Q: Return answer[i] = product of every element except nums[i], without using division.
+E: You get an integer array nums. Build a new array answer where answer[i] is the product of every number in nums except nums[i]. You are not allowed to use division, and it should run in O(n) time.
+E: Example: nums = [1, 2, 3, 4] → [24, 12, 8, 6]. For index 0 that is 2 × 3 × 4 = 24.
+I: First pass left to right: answer[i] = product of everything before i. Second pass right to left: multiply in the product of everything after i.
+V: https://youtu.be/bNvIQI2wAjk
+---
+class Solution:
+    def productExceptSelf(self, nums):
+        n = len(nums)
+
+        prefix = [1] * n
+        postfix = [1] * n
+        answer = [0] * n
+
+        # Build prefix
+        for i in range(1, n):
+            prefix[i] = prefix[i-1] * nums[i-1]
+
+        # Build postfix
+        for i in range(n-2, -1, -1):
+            postfix[i] = postfix[i+1] * nums[i+1]
+
+        # Multiply
+        for i in range(n):
+            answer[i] = prefix[i] * postfix[i]
+
+        return answer
+
+
+print(Solution().productExceptSelf([1, 2, 3, 4]))
+
+### 1-two-sum | 1. Two Sum | Easy
+Q: Return the indices of the two numbers that add up to target.
+E: You get an array of numbers nums and a target. Exactly two different positions in the array hold numbers that add up to target. Return those two indexes (in any order). You may not use the same element twice.
+E: Example: nums = [2, 7, 11, 15], target = 9 → [0, 1], because 2 + 7 = 9.
+I: Keep a hashmap of value → index. For each number, check whether target - number is already in it; if not, store the number.
+---
+class Solution(object):
+    def twoSum(self, nums, target):
+        seen = {}
+
+        for i, num in enumerate(nums):
+            diff = target - num
+
+            if diff in seen:
+                return [seen[diff], i]
+
+            seen[num] = i
+
+
+print(Solution().twoSum([3, 8, 1, 9, 12, 6], 14))
+
+### 268-missing-number | 268. Missing Number | Easy
+Q: The array holds n distinct numbers from 0..n. Find the one that is missing.
+E: You get an array of n different numbers, all taken from the range 0 to n. Since that range has n + 1 numbers, exactly one of them is missing. Return the missing number.
+E: Example: nums = [3, 0, 1] → 2. The array has n = 3 numbers from 0..3, and 2 is not there.
+I: The full sum 0 + 1 + ... + n is n * (n + 1) // 2. Subtract the actual sum; what is left is the missing number.
+---
+def missingNumber(nums):
+
+    n = len(nums)
+
+    expected = n * (n + 1) // 2
+    actual = sum(nums)
+
+    return expected - actual
+
+
+print(missingNumber([3, 0, 1, 4, 6, 2]))
+

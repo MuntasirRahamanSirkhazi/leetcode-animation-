@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#181818">
+<title>PyViz LeetCode Patterns</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="topbar">
+  <button id="libBtn" class="iconbtn" title="All problems" aria-label="Open problem library">
+    <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg>
+    <span class="lbl">Problems</span>
+  </button>
+  <div class="brand"><span class="logo">▶</span><span class="bname">PyViz</span></div>
+  <div class="tcenter">
+    <span id="probTitle" class="prob-title">Loading…</span>
+    <span id="probDiff" class="diff hidden"></span>
+  </div>
+  <button id="runBtn" class="btn primary" title="Run & visualize (Ctrl+Enter)">Visualize</button>
+</header>
+
+<main class="layout" id="layout">
+  <section class="left" id="leftPane">
+    <nav class="tabs" role="tablist">
+      <button class="tab on" data-tab="problem" role="tab">Problem</button>
+      <button class="tab" data-tab="code" role="tab"><span class="dot"></span><span id="fileName">solution.py</span></button>
+      <button class="tab" data-tab="chat" role="tab">Chat</button>
+      <span id="staleBadge" class="badge hidden">edited</span>
+      <label class="langpick" title="Show the code in another language">
+        <span class="sr">Code language</span>
+        <select id="langSel" aria-label="Code language">
+          <option value="py">Python</option>
+          <option value="java">Java</option>
+          <option value="cpp">C++</option>
+          <option value="js">JavaScript</option>
+        </select>
+      </label>
+    </nav>
+    <div class="panel" id="problemPanel" data-panel="problem"></div>
+    <div class="panel codepanel hidden" id="codePanel" data-panel="code">
+      <div class="langnote hidden" id="langNote" role="status" aria-live="polite"></div>
+      <div class="editor" id="editor">
+        <div class="gutter"><div class="gutter-inner" id="gutter"></div></div>
+        <div class="code-wrap" id="codeWrap">
+          <div class="line-hl cur hidden" id="curLine"></div>
+          <div class="line-hl err hidden" id="errLine"></div>
+          <pre class="hl" id="hl" aria-hidden="true"></pre>
+          <textarea id="code" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" wrap="off" aria-label="Python code"></textarea>
+        </div>
+      </div>
+      <div class="outhead"><span>Output</span><button id="resetBtn" class="linkbtn" title="Restore the original solution">Reset code</button></div>
+      <pre class="console" id="console"></pre>
+    </div>
+    <div class="panel chatpanel hidden" id="chatPanel" data-panel="chat">
+      <div class="chatlog" id="chatLog" aria-live="polite"></div>
+      <form class="chatform" id="chatForm">
+        <textarea id="chatIn" rows="1" placeholder="Type your doubt…" aria-label="Your question"></textarea>
+        <button class="btn primary" id="chatSend" type="submit">Send</button>
+      </form>
+    </div>
+  </section>
+
+  <div class="splitter" id="splitter"></div>
+
+  <section class="right">
+    <div class="stage-wrap" id="stageWrap">
+      <div class="hud-top" id="hudTop">
+        <div id="sceneTitle" class="scene-title"></div>
+        <div id="varChips" class="var-chips"></div>
+      </div>
+      <div class="stage-host" id="stageHost">
+        <div class="stage-sizer" id="stageSizer">
+          <div class="world" id="world">
+            <svg class="arrows" id="arrows" xmlns="http://www.w3.org/2000/svg">
+              <defs>
+                <marker id="ah-gray" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#9a9a9a"/></marker>
+                <marker id="ah-khaki" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#d6d87a"/></marker>
+                <marker id="ah-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#6aa5f0"/></marker>
+                <marker id="ah-dim" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#8f86c9"/></marker>
+              </defs>
+            </svg>
+          </div>
+        </div>
+      </div>
+      <div class="caption" id="caption">
+        <div class="cap-big" id="capBig"></div>
+        <div class="cap-small" id="capSmall"></div>
+      </div>
+      <div class="zoom">
+        <button id="zoomOut" title="Zoom out" aria-label="Zoom out">−</button>
+        <span id="zoomLbl">100%</span>
+        <button id="zoomIn" title="Zoom in" aria-label="Zoom in">+</button>
+      </div>
+    </div>
+    <div class="controls">
+      <input type="range" id="timeline" min="0" max="0" value="0" aria-label="Step">
+      <div class="ctl-row">
+        <div class="ctl-buttons">
+          <button id="firstBtn" title="First step (Home)" aria-label="First step">⏮</button>
+          <button id="prevBtn" title="Previous step (←)" aria-label="Previous step">◀</button>
+          <button id="playBtn" class="play" title="Play / pause (Space)" aria-label="Play or pause">▶</button>
+          <button id="nextBtn" title="Next step (→)" aria-label="Next step">▶</button>
+          <button id="lastBtn" title="Last step (End)" aria-label="Last step">⏭</button>
+        </div>
+        <span class="step-lbl" id="stepLbl">0 / 0</span>
+        <label class="speed"><span>Speed</span>
+          <select id="speed" aria-label="Speed">
+            <option value="0.25">0.25×</option>
+            <option value="0.5">0.5×</option>
+            <option value="1" selected>1×</option>
+            <option value="1.5">1.5×</option>
+            <option value="2">2×</option>
+            <option value="4">4×</option>
+          </select>
+        </label>
+      </div>
+    </div>
+  </section>
+</main>
+
+<div class="scrim hidden" id="libScrim"></div>
+<aside class="lib" id="lib" aria-label="Problem library">
+  <div class="lib-head">
+    <input id="libSearch" type="search" placeholder="Search problems, numbers or patterns" autocomplete="off" aria-label="Search problems">
+    <button id="libClose" class="iconbtn" aria-label="Close library">✕</button>
+  </div>
+  <div class="lib-filters" id="libFilters">
+    <button class="chip on" data-d="">All</button>
+    <button class="chip" data-d="Easy">Easy</button>
+    <button class="chip" data-d="Medium">Medium</button>
+    <button class="chip" data-d="Hard">Hard</button>
+    <span class="lib-count" id="libCount"></span>
+  </div>
+  <div class="lib-list" id="libList"></div>
+</aside>
+
+<script src="app.js"></script>
+</body>
+</html>

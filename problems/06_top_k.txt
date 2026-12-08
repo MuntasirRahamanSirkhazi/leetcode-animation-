@@ -1,0 +1,231 @@
+@pattern Top K Elements (Heap)
+@key top-k
+@when "k largest / k smallest / k most frequent / k closest": keep a heap of size k.
+@tip k largest: min-heap of size k; pop whenever it grows past k. The root is the k-th largest.
+@tip k smallest: push negatives to turn Python's min-heap into a max-heap.
+@tip Heaps can hold tuples: (priority, value). Python compares the first item first.
+@tip Suggested order: 215 → 347 → 973 → 23.
+
+### 215-kth-largest-element-in-an-array | 215. Kth Largest Element in an Array | Medium
+Q: Find the k-th largest number.
+E: You get an integer array nums and a number k. Return the k-th largest element, meaning the element that would be at position k if you sorted the array from largest to smallest. Duplicates count separately.
+E: Example: nums = [3, 2, 1, 5, 6, 4], k = 2 → 5.
+I: Push every number into a min-heap and pop when it holds more than k. The smallest of the k largest sits at heap[0].
+---
+class Solution:
+    def findKthLargest(self, nums, k):
+        heap = []
+
+        for num in nums:
+            heapq.heappush(heap, num)
+            if len(heap) > k:
+                heapq.heappop(heap)
+
+        return heap[0]
+
+
+print(Solution().findKthLargest([5, 2, 9, 1, 7, 6], 3))
+
+### 347-top-k-frequent-elements | 347. Top K Frequent Elements | Medium
+Q: Return the k most frequent numbers.
+E: You get an integer array nums and a number k. Return the k values that appear most often, in any order. The answer is guaranteed to be unique.
+E: Example: nums = [1, 1, 1, 2, 2, 3], k = 2 → [1, 2] (1 appears 3 times, 2 appears twice).
+I: Count with a Counter, then keep a min-heap of (frequency, number) of size k.
+---
+import heapq
+
+class Solution(object):
+    def topKFrequent(self, nums, k):
+
+        frequency = {}
+
+        # Count frequency
+        for num in nums:
+            if num not in frequency:
+                frequency[num] = 0
+
+            frequency[num] += 1
+
+        heap = []
+
+        # Put frequency and number into heap
+        for num in frequency:
+
+            heapq.heappush(heap, (frequency[num], num))
+
+            # Keep only k elements
+            if len(heap) > k:
+                heapq.heappop(heap)
+
+        answer = []
+
+        while heap:
+            freq, num = heapq.heappop(heap)
+            answer.append(num)
+
+        return answer
+
+
+print(Solution().topKFrequent([1, 1, 1, 2, 2, 3, 4, 4, 4, 4], 2))
+
+### 973-k-closest-points-to-origin | 973. K Closest Points to Origin | Medium
+Q: Return the k points closest to (0, 0).
+E: You get a list of points [x, y] on a plane and a number k. Return the k points closest to the origin (0, 0), using normal straight-line distance √(x² + y²). They can be in any order.
+E: Example: points = [[1, 3], [-2, 2]], k = 1 → [[-2, 2]], since its distance √8 is smaller than √10.
+I: Distance squared is x*x + y*y. Keep a max-heap of size k by pushing (-distance, x, y) and popping the farthest.
+---
+class Solution:    # (class line added; the picture starts at def)
+    def kClosest(self, points, k):
+        minheap = []
+
+        for x,y in points:
+            distance = x**2 + y**2
+            minheap.append([distance, x, y])
+
+        heapq.heapify(minheap)
+        res = []
+
+        while k > 0:
+            distance, x, y = heapq.heappop(minheap)
+            res.append([x,y])
+            k -= 1
+
+        return res
+
+
+print(Solution().kClosest([[3, 3], [5, -1], [-2, 4], [1, 1]], 2))
+
+### 373-find-k-pairs-with-smallest-sums | 373. Find K Pairs with Smallest Sums | Medium
+Q: From two sorted arrays, return the k pairs (u, v) with the smallest sums.
+E: You get two arrays sorted from smallest to largest, nums1 and nums2, and a number k. A pair (u, v) takes one number from each array. Return the k pairs with the smallest sums u + v.
+E: Example: nums1 = [1, 7, 11], nums2 = [2, 4, 6], k = 3 → [[1, 2], [1, 4], [1, 6]].
+I: Start with (nums1[i] + nums2[0]) for each i. Pop the smallest pair, then push the next candidate from the same row: (i, j + 1).
+V: https://youtu.be/eptC4nUL_2A
+---
+import heapq
+
+class Solution(object):
+    def kSmallestPairs(self, nums1, nums2, k):
+
+        heap = []
+
+        # Put every pair into heap
+        for i in range(len(nums1)):
+            for j in range(len(nums2)):
+
+                total = nums1[i] + nums2[j]
+
+                heapq.heappush(heap, (total, i, j))
+
+        answer = []
+
+        # Get k smallest pairs from heap
+        while heap and len(answer) < k:
+
+            total, i, j = heapq.heappop(heap)
+
+            answer.append([nums1[i], nums2[j]])
+
+        return answer
+
+
+print(Solution().kSmallestPairs([1, 7, 11], [2, 4, 6], 3))
+
+### 373-find-k-pairs-with-smallest-sums-m2 | 373. Find K Pairs with Smallest Sums (Method 2: heap + visited) | Medium
+Q: From two sorted arrays, return the k pairs (u, v) with the smallest sums.
+E: You get two arrays sorted from smallest to largest, nums1 and nums2, and a number k. A pair (u, v) takes one number from each array. Return the k pairs with the smallest sums u + v.
+E: Example: nums1 = [1, 7, 11], nums2 = [2, 4, 6], k = 3 → [[1, 2], [1, 4], [1, 6]].
+I: Start with (nums1[i] + nums2[0]) for each i. Pop the smallest pair, then push the next candidate from the same row: (i, j + 1).
+V: https://youtu.be/eptC4nUL_2A
+---
+class Solution:
+    def kSmallestPairs(self, nums1: list[int], nums2: list[int], k: int) -> list[list[int]]:
+        heap=[]
+        visited=set()      # fixed: picture had "visitied"
+        answer=[]
+
+        heapq.heappush(heap,(nums1[0]+nums2[0],0,0))   # fixed: picture had head.haeppush(num1[0]+num[0],0,0)
+        visited.add((0,0))
+
+        while k and heap:
+            a,i,j=heapq.heappop(heap)              # fixed: picture had a,b,c=heap.heappop(heap)
+            answer.append([nums1[i],nums2[j]])     # fixed: picture had nums[b],nums[c]
+
+            if i+1<len(nums1) and (i+1,j) not in visited:     # fixed: picture had k<len(heap) and if(...); moved into the loop
+                heapq.heappush(heap,(nums1[i+1]+nums2[j],i+1,j))
+                visited.add((i+1,j))
+
+            if j+1<len(nums2) and (i,j+1) not in visited:     # fixed: same as above
+                heapq.heappush(heap,(nums1[i]+nums2[j+1],i,j+1))
+                visited.add((i,j+1))
+
+            k-=1     # moved: was outside the loop
+
+        return answer     # fixed: picture had "asnwer"
+
+
+print(Solution().kSmallestPairs([1, 7, 11], [2, 4, 6], 3))
+
+### 23-merge-k-sorted-lists | 23. Merge k Sorted Lists | Hard
+Q: Merge k sorted linked lists into one.
+E: You get a list of k linked lists, each sorted from smallest to largest. Merge them all into one sorted linked list and return its head.
+E: Example: [1 → 4 → 5, 1 → 3 → 4, 2 → 6] → 1 → 1 → 2 → 3 → 4 → 4 → 5 → 6.
+I: Put the head of every list in a heap as (value, list index, node). Pop the smallest, attach it, and push its next node.
+---
+class Solution:
+    def mergeKLists(self, lists: List[ListNode]) -> ListNode:
+        if not lists or len(lists) == 0:
+            return None
+
+        while len(lists) > 1:
+            mergedLists = []
+
+            for i in range(0, len(lists), 2):
+                l1 = lists[i]
+                l2 = lists[i + 1] if (i + 1) < len(lists) else None
+                mergedLists.append(self.mergeList(l1, l2))
+            lists = mergedLists
+        return lists[0]
+
+    def mergeList(self, l1, l2):
+        #todo
+        dummy = ListNode()
+        tail = dummy
+
+        while l1 and l2:
+            if l1.val < l2.val:
+                tail.next = l1
+                l1 = l1.next
+            else:
+                tail.next = l2
+                l2 = l2.next
+            tail = tail.next
+        if l1:
+            tail.next = l1
+        if l2:
+            tail.next = l2
+        return dummy.next
+
+
+lists = [build_list([1, 4, 5]), build_list([1, 3, 4]), build_list([2, 6])]
+print(to_list(Solution().mergeKLists(lists)))
+
+### k-smallest-elements | K Smallest Elements | Easy
+Q: Return the k smallest numbers.
+E: You get an array of numbers and a number k. Return the k smallest numbers in the array.
+E: Example: nums = [7, 10, 4, 3, 20, 15], k = 3 → [3, 4, 7].
+I: Max-heap of size k: push -x and pop when it grows past k. The heap ends up holding the k smallest numbers, negated.
+---
+# Your note's two lines (push -num, pop when bigger than k) inside a loop:
+def k_smallest(nums, k):
+    heap = []
+    for num in nums:
+        heapq.heappush(heap, -num)
+
+        if len(heap) > k:
+            heapq.heappop(heap)
+    return sorted(-x for x in heap)
+
+
+print(k_smallest([7, 10, 4, 3, 20, 15], 3))
+

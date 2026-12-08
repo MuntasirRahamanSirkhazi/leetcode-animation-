@@ -1,0 +1,491 @@
+Converted versions of problems/12_backtracking.txt (same names and order as the Python).
+Java has no nested functions, so the lists the Python shares with backtrack() become fields
+and backtrack() becomes a method; C++ uses a std::function lambda; JavaScript nests it.
+
+### 78-subsets
+--- java
+class Solution {
+    private List<List<Integer>> result = new ArrayList<>();
+    private List<Integer> subset = new ArrayList<>();
+
+    private void backtrack(int[] nums, int start) {
+        result.add(new ArrayList<>(subset));
+
+        for (int i = start; i < nums.length; i++) {
+            // choose
+            subset.add(nums[i]);
+
+            // explore
+            backtrack(nums, i + 1);
+
+            // undo
+            subset.remove(subset.size() - 1);
+        }
+    }
+
+    public List<List<Integer>> subsets(int[] nums) {
+        backtrack(nums, 0);
+        return result;
+    }
+}
+
+
+System.out.println(new Solution().subsets(new int[]{1, 2, 3}));
+--- cpp
+class Solution {
+public:
+    vector<vector<int>> subsets(vector<int>& nums) {
+        vector<vector<int>> result;
+        vector<int> subset;
+
+        function<void(int)> backtrack = [&](int start) {
+            result.push_back(subset);
+
+            for (int i = start; i < nums.size(); i++) {
+                // choose
+                subset.push_back(nums[i]);
+
+                // explore
+                backtrack(i + 1);
+
+                // undo
+                subset.pop_back();
+            }
+        };
+
+        backtrack(0);
+        return result;
+    }
+};
+
+
+vector<int> nums = {1, 2, 3};
+print(Solution().subsets(nums));
+--- js
+class Solution {
+    subsets(nums) {
+        const result = [];
+        const subset = [];
+
+        function backtrack(start) {
+            result.push([...subset]);
+
+            for (let i = start; i < nums.length; i++) {
+                // choose
+                subset.push(nums[i]);
+
+                // explore
+                backtrack(i + 1);
+
+                // undo
+                subset.pop();
+            }
+        }
+
+        backtrack(0);
+        return result;
+    }
+}
+
+
+console.log(new Solution().subsets([1, 2, 3]));
+
+### 46-permutations
+--- java
+class Solution {
+    private List<List<Integer>> result = new ArrayList<>();
+    private List<Integer> current = new ArrayList<>();
+
+    private void backtrack(int[] nums) {
+        // We have used every number
+        if (current.size() == nums.length) {
+            result.add(new ArrayList<>(current));
+            return;
+        }
+
+        for (int num : nums) {
+            if (current.contains(num)) {
+                continue;
+            }
+
+            // choose
+            current.add(num);
+
+            // explore
+            backtrack(nums);
+
+            // undo
+            current.remove(current.size() - 1);
+        }
+    }
+
+    public List<List<Integer>> permute(int[] nums) {
+        backtrack(nums);
+        return result;
+    }
+}
+
+
+System.out.println(new Solution().permute(new int[]{1, 2, 3}));
+--- cpp
+class Solution {
+public:
+    vector<vector<int>> permute(vector<int>& nums) {
+        vector<vector<int>> result;
+        vector<int> current;
+
+        function<void()> backtrack = [&]() {
+            // We have used every number
+            if (current.size() == nums.size()) {
+                result.push_back(current);
+                return;
+            }
+
+            for (int num : nums) {
+                if (find(current.begin(), current.end(), num) != current.end()) {
+                    continue;
+                }
+
+                // choose
+                current.push_back(num);
+
+                // explore
+                backtrack();
+
+                // undo
+                current.pop_back();
+            }
+        };
+
+        backtrack();
+        return result;
+    }
+};
+
+
+vector<int> nums = {1, 2, 3};
+print(Solution().permute(nums));
+--- js
+class Solution {
+    permute(nums) {
+        const result = [];
+        const current = [];
+
+        function backtrack() {
+            // We have used every number
+            if (current.length === nums.length) {
+                result.push([...current]);
+                return;
+            }
+
+            for (const num of nums) {
+                if (current.includes(num)) {
+                    continue;
+                }
+
+                // choose
+                current.push(num);
+
+                // explore
+                backtrack();
+
+                // undo
+                current.pop();
+            }
+        }
+
+        backtrack();
+        return result;
+    }
+}
+
+
+console.log(new Solution().permute([1, 2, 3]));
+
+### 39-combination-sum
+--- java
+class Solution {
+    private List<List<Integer>> result = new ArrayList<>();
+    private List<Integer> current = new ArrayList<>();
+
+    private void backtrack(int[] candidates, int target, int start, int total) {
+
+        if (total == target) {
+            result.add(new ArrayList<>(current));
+            return;
+        }
+
+        if (total > target) {
+            return;
+        }
+
+        for (int i = start; i < candidates.length; i++) {
+
+            // choose
+            current.add(candidates[i]);
+
+            // explore
+            backtrack(candidates, target, i, total + candidates[i]);
+
+            // undo
+            current.remove(current.size() - 1);
+        }
+    }
+
+    public List<List<Integer>> combinationSum(int[] candidates, int target) {
+        backtrack(candidates, target, 0, 0);
+        return result;
+    }
+}
+
+
+System.out.println(new Solution().combinationSum(new int[]{2, 3, 5}, 8));
+--- cpp
+class Solution {
+public:
+    vector<vector<int>> combinationSum(vector<int>& candidates, int target) {
+        vector<vector<int>> result;
+        vector<int> current;
+
+        function<void(int, int)> backtrack = [&](int start, int total) {
+
+            if (total == target) {
+                result.push_back(current);
+                return;
+            }
+
+            if (total > target) {
+                return;
+            }
+
+            for (int i = start; i < candidates.size(); i++) {
+
+                // choose
+                current.push_back(candidates[i]);
+
+                // explore
+                backtrack(i, total + candidates[i]);
+
+                // undo
+                current.pop_back();
+            }
+        };
+
+        backtrack(0, 0);
+        return result;
+    }
+};
+
+
+vector<int> candidates = {2, 3, 5};
+print(Solution().combinationSum(candidates, 8));
+--- js
+class Solution {
+    combinationSum(candidates, target) {
+        const result = [];
+        const current = [];
+
+        function backtrack(start, total) {
+
+            if (total === target) {
+                result.push([...current]);
+                return;
+            }
+
+            if (total > target) {
+                return;
+            }
+
+            for (let i = start; i < candidates.length; i++) {
+
+                // choose
+                current.push(candidates[i]);
+
+                // explore
+                backtrack(i, total + candidates[i]);
+
+                // undo
+                current.pop();
+            }
+        }
+
+        backtrack(0, 0);
+        return result;
+    }
+}
+
+
+console.log(new Solution().combinationSum([2, 3, 5], 8));
+
+### 79-word-search
+--- java
+class Solution {
+    private boolean backtrack(char[][] board, String word, int r, int c, int i) {
+        int rows = board.length;
+        int cols = board[0].length;
+
+        // found entire word
+        if (i == word.length()) {
+            return true;
+        }
+
+        // outside matrix
+        if (r < 0 || r >= rows || c < 0 || c >= cols) {
+            return false;
+        }
+
+        // wrong character
+        if (board[r][c] != word.charAt(i)) {
+            return false;
+        }
+
+        // choose / mark as visited
+        char temp = board[r][c];
+        board[r][c] = '#';
+
+        // explore
+        boolean found = (
+            backtrack(board, word, r + 1, c, i + 1) ||
+            backtrack(board, word, r - 1, c, i + 1) ||
+            backtrack(board, word, r, c + 1, i + 1) ||
+            backtrack(board, word, r, c - 1, i + 1)
+        );
+
+        // undo
+        board[r][c] = temp;
+
+        return found;
+    }
+
+    public boolean exist(char[][] board, String word) {
+        int rows = board.length;
+        int cols = board[0].length;
+
+        for (int r = 0; r < rows; r++) {
+            for (int c = 0; c < cols; c++) {
+                if (backtrack(board, word, r, c, 0)) {
+                    return true;
+                }
+            }
+        }
+
+        return false;
+    }
+}
+
+
+char[][] board = {{'A', 'B', 'C', 'E'}, {'S', 'F', 'C', 'S'}, {'A', 'D', 'E', 'E'}};
+System.out.println(new Solution().exist(board, "ABCCED"));
+--- cpp
+class Solution {
+public:
+    bool exist(vector<vector<char>>& board, string word) {
+        int rows = board.size();
+        int cols = board[0].size();
+
+        function<bool(int, int, int)> backtrack = [&](int r, int c, int i) {
+
+            // found entire word
+            if (i == word.size()) {
+                return true;
+            }
+
+            // outside matrix
+            if (r < 0 || r >= rows || c < 0 || c >= cols) {
+                return false;
+            }
+
+            // wrong character
+            if (board[r][c] != word[i]) {
+                return false;
+            }
+
+            // choose / mark as visited
+            char temp = board[r][c];
+            board[r][c] = '#';
+
+            // explore
+            bool found = (
+                backtrack(r + 1, c, i + 1) ||
+                backtrack(r - 1, c, i + 1) ||
+                backtrack(r, c + 1, i + 1) ||
+                backtrack(r, c - 1, i + 1)
+            );
+
+            // undo
+            board[r][c] = temp;
+
+            return found;
+        };
+
+        for (int r = 0; r < rows; r++) {
+            for (int c = 0; c < cols; c++) {
+                if (backtrack(r, c, 0)) {
+                    return true;
+                }
+            }
+        }
+
+        return false;
+    }
+};
+
+
+vector<vector<char>> board = {{'A', 'B', 'C', 'E'}, {'S', 'F', 'C', 'S'}, {'A', 'D', 'E', 'E'}};
+print(Solution().exist(board, "ABCCED"));
+--- js
+class Solution {
+    exist(board, word) {
+        const rows = board.length;
+        const cols = board[0].length;
+
+        function backtrack(r, c, i) {
+
+            // found entire word
+            if (i === word.length) {
+                return true;
+            }
+
+            // outside matrix
+            if (r < 0 || r >= rows || c < 0 || c >= cols) {
+                return false;
+            }
+
+            // wrong character
+            if (board[r][c] !== word[i]) {
+                return false;
+            }
+
+            // choose / mark as visited
+            const temp = board[r][c];
+            board[r][c] = "#";
+
+            // explore
+            const found = (
+                backtrack(r + 1, c, i + 1) ||
+                backtrack(r - 1, c, i + 1) ||
+                backtrack(r, c + 1, i + 1) ||
+                backtrack(r, c - 1, i + 1)
+            );
+
+            // undo
+            board[r][c] = temp;
+
+            return found;
+        }
+
+        for (let r = 0; r < rows; r++) {
+            for (let c = 0; c < cols; c++) {
+                if (backtrack(r, c, 0)) {
+                    return true;
+                }
+            }
+        }
+
+        return false;
+    }
+}
+
+
+const board = [["A", "B", "C", "E"], ["S", "F", "C", "S"], ["A", "D", "E", "E"]];
+console.log(new Solution().exist(board, "ABCCED"));

@@ -1,0 +1,147 @@
+@pattern Overlapping Intervals
+@key intervals
+@when The input is a list of [start, end] pairs: merging, inserting, counting overlaps, meeting rooms.
+@tip Sort first, by start (or by end when you want to keep as many intervals as possible).
+@tip Two intervals overlap when start <= previous end.
+@tip Suggested order: 56 → 57 → 435.
+
+### 56-merge-intervals | 56. Merge Intervals | Medium
+Q: Merge all overlapping intervals.
+E: You get a list of intervals [start, end]. Two intervals overlap if they share at least one point. Merge every group of overlapping intervals into one interval and return the list of merged intervals.
+E: Example: [[1, 3], [2, 6], [8, 10], [15, 18]] → [[1, 6], [8, 10], [15, 18]].
+I: Sort by start. If the next interval starts before the last merged one ends, extend that end; otherwise start a new interval.
+---
+class Solution(object):
+    def merge(self, intervals):
+
+        intervals.sort()
+
+        result = []
+
+        for start, end in intervals:
+
+            if not result or start > result[-1][1]:
+                result.append([start, end])
+
+            else:
+                result[-1][1] = max(result[-1][1], end)
+
+        return result
+
+
+print(Solution().merge([[1, 3], [8, 10], [2, 6], [15, 18], [9, 11]]))
+
+### 57-insert-interval | 57. Insert Interval | Medium
+Q: Insert a new interval into a sorted, non-overlapping list and merge if needed.
+E: You get a list of intervals that do not overlap and are sorted by start, plus one new interval. Insert the new interval so the list stays sorted, merging it with any intervals it overlaps. Return the resulting list.
+E: Example: intervals = [[1, 3], [6, 9]], newInterval = [2, 5] → [[1, 5], [6, 9]].
+I: Three phases: copy intervals that end before the new one, merge everything that overlaps it, then copy the rest.
+---
+class Solution(object):
+    def insert(self, intervals, newInterval):
+
+        intervals.append(newInterval)
+        intervals.sort()
+
+        result = []
+
+        for start, end in intervals:
+
+            if not result or start > result[-1][1]:
+                result.append([start, end])
+
+            else:
+                result[-1][1] = max(result[-1][1], end)
+
+        return result
+
+
+print(Solution().insert([[1, 2], [3, 5], [6, 7], [8, 10], [12, 16]], [4, 8]))
+
+### 435-non-overlapping-intervals | 435. Non-overlapping Intervals | Medium
+Q: Minimum number of intervals to remove so the rest do not overlap.
+E: You get a list of intervals [start, end]. Return the smallest number of intervals you must remove so that none of the remaining ones overlap. Intervals that only touch at an end point, like [1, 2] and [2, 3], do not overlap.
+E: Example: [[1, 2], [2, 3], [3, 4], [1, 3]] → 1 (remove [1, 3]).
+I: Sort by end time and greedily keep the interval that ends first. Anything that starts before the last kept end has to be removed.
+---
+class Solution(object):
+    def eraseOverlapIntervals(self, intervals):
+
+        intervals.sort()
+
+        result = []
+        count = 0
+
+        for start, end in intervals:
+
+            if not result or start >= result[-1][1]:
+                result.append([start, end])
+
+            else:
+                count += 1
+
+                result[-1][1] = min(result[-1][1], end)
+
+        return count
+
+
+print(Solution().eraseOverlapIntervals([[1, 2], [2, 3], [3, 4], [1, 3]]))
+
+### 252-meeting-rooms | 252. Meeting Rooms | Easy
+Q: Can one person attend all meetings (no two overlap)?
+E: You get a list of meeting time intervals [start, end]. Return True if one person could attend all of them, meaning no two meetings overlap. A meeting may start exactly when another ends.
+E: Example: [[0, 30], [5, 10], [15, 20]] → False. [[7, 10], [2, 4]] → True.
+I: Sort by start time; any meeting that starts before the previous one ends is a conflict.
+---
+class Solution:
+    def canAttendMeetings(self, intervals: List[List[int]]) -> bool:
+        intervals.sort()          # fixed: picture had "interval"
+        result=[]
+
+        for start,end in intervals:
+            if not result or start>=result[-1][1]:    # fixed: "and" → "or"; >= because (0,8),(8,10) is fine
+                result.append((start,end))           # fixed: picture had append(strat,end)
+            else:
+                return False      # fixed: picture had just "false"
+        return True               # fixed: lowercase true
+
+
+print(Solution().canAttendMeetings([(0, 30), (5, 10), (15, 20)]))
+
+### 253-meeting-rooms-ii | 253. Meeting Rooms II | Medium
+Q: Minimum number of meeting rooms needed.
+E: You get a list of meeting time intervals [start, end]. Every meeting needs its own room while it is running, and a room is free again the moment its meeting ends. Return the smallest number of rooms needed to hold all the meetings.
+E: Example: [[0, 30], [5, 10], [15, 20]] → 2.
+I: Sort by start. A min-heap holds the end times of rooms in use; if the earliest one is free (end <= start), reuse it, otherwise open a new room.
+---
+class Solution:     # added: class line
+    def minMeetingRooms(self, intervals):    # fixed: picture named it can_attend_meetings
+        one=[]
+        sec=[]
+
+        for i,j in intervals:
+            one.append(i)
+            sec.append(j)
+
+        one.sort()
+        sec.sort()
+
+        s,e=0,0
+        count=0       # added: count was never set
+        result=0      # added: result was never set
+
+        while s<len(intervals):    # added: the picture compared only once
+            if one[s]<sec[e]:
+                s+=1
+                count+=1
+            else:
+                e+=1
+                count-=1
+
+            result=max(result,count)
+
+        return result     # added
+
+
+print(Solution().minMeetingRooms([(0, 30), (5, 10), (15, 20), (25, 35)]))
+

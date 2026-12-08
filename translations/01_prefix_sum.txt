@@ -1,0 +1,742 @@
+Converted versions of problems/01_prefix_sum.txt (same names and order as the Python).
+
+### 303-range-sum-query-immutable
+--- java
+class NumArray {
+    private List<Integer> prefix;
+
+    public NumArray(int[] nums) {
+        this.prefix = new ArrayList<>();
+        int cur = 0;
+        for (int n : nums) {
+            cur += n;
+            this.prefix.add(cur);
+        }
+    }
+
+    public int sumRange(int left, int right) {
+        int rightSum = this.prefix.get(right);
+        int leftSum = left > 0 ? this.prefix.get(left - 1) : 0;
+        return rightSum - leftSum;
+    }
+}
+
+
+NumArray arr = new NumArray(new int[]{-2, 0, 3, -5, 2, -1});
+System.out.println(arr.sumRange(0, 2));
+System.out.println(arr.sumRange(2, 5));
+--- cpp
+class NumArray {
+    vector<int> prefix;
+
+public:
+    NumArray(vector<int>& nums) {
+        this->prefix = {};
+        int cur = 0;
+        for (int n : nums) {
+            cur += n;
+            this->prefix.push_back(cur);
+        }
+    }
+
+    int sumRange(int left, int right) {
+        int rightSum = this->prefix[right];
+        int leftSum = left > 0 ? this->prefix[left - 1] : 0;
+        return rightSum - leftSum;
+    }
+};
+
+
+vector<int> nums = {-2, 0, 3, -5, 2, -1};
+NumArray arr(nums);
+print(arr.sumRange(0, 2));
+print(arr.sumRange(2, 5));
+--- js
+class NumArray {
+
+    constructor(nums) {
+        this.prefix = [];
+        let cur = 0;
+        for (const n of nums) {
+            cur += n;
+            this.prefix.push(cur);
+        }
+    }
+
+    sumRange(left, right) {
+        const rightSum = this.prefix[right];
+        const leftSum = left > 0 ? this.prefix[left - 1] : 0;
+        return rightSum - leftSum;
+    }
+}
+
+
+const arr = new NumArray([-2, 0, 3, -5, 2, -1]);
+console.log(arr.sumRange(0, 2));
+console.log(arr.sumRange(2, 5));
+
+### 525-contiguous-array
+--- java
+class Solution {
+    public int findMaxLength(int[] nums) {
+        int zero = 0, one = 0;
+        int res = 0;
+
+        Map<Integer, Integer> diff_index = new HashMap<>(); // count[1] - count[0] -> index
+
+        for (int i = 0; i < nums.length; i++) {
+            int n = nums[i];
+            if (n == 0) {
+                zero += 1;
+            } else {
+                one += 1;
+            }
+            if (!diff_index.containsKey(one - zero)) {
+                diff_index.put(one - zero, i);
+            }
+
+            if (one == zero) {
+                res = one + zero;
+            } else {
+                int idx = diff_index.get(one - zero);
+                res = Math.max(res, i - idx);
+            }
+        }
+        return res;
+    }
+}
+
+
+System.out.println(new Solution().findMaxLength(new int[]{0, 1, 1, 0, 1, 1, 0, 0}));
+--- cpp
+class Solution {
+public:
+    int findMaxLength(vector<int>& nums) {
+        int zero = 0, one = 0;
+        int res = 0;
+
+        unordered_map<int, int> diff_index; // count[1] - count[0] -> index
+
+        for (int i = 0; i < nums.size(); i++) {
+            int n = nums[i];
+            if (n == 0) {
+                zero += 1;
+            } else {
+                one += 1;
+            }
+            if (!diff_index.count(one - zero)) {
+                diff_index[one - zero] = i;
+            }
+
+            if (one == zero) {
+                res = one + zero;
+            } else {
+                int idx = diff_index[one - zero];
+                res = max(res, i - idx);
+            }
+        }
+        return res;
+    }
+};
+
+
+vector<int> nums = {0, 1, 1, 0, 1, 1, 0, 0};
+print(Solution().findMaxLength(nums));
+--- js
+class Solution {
+    findMaxLength(nums) {
+        let zero = 0, one = 0;
+        let res = 0;
+
+        const diff_index = new Map(); // count[1] - count[0] -> index
+
+        for (const [i, n] of nums.entries()) {
+            if (n === 0) {
+                zero += 1;
+            } else {
+                one += 1;
+            }
+            if (!diff_index.has(one - zero)) {
+                diff_index.set(one - zero, i);
+            }
+
+            if (one === zero) {
+                res = one + zero;
+            } else {
+                const idx = diff_index.get(one - zero);
+                res = Math.max(res, i - idx);
+            }
+        }
+        return res;
+    }
+}
+
+
+console.log(new Solution().findMaxLength([0, 1, 1, 0, 1, 1, 0, 0]));
+
+### 560-subarray-sum-equals-k
+--- java
+import java.util.*;
+
+class Solution {
+    public int subarraySum(int[] nums, int k) {
+
+        Map<Integer, Integer> hashmap = new HashMap<>();
+        hashmap.put(0, 1);
+
+        int prefix = 0;
+        int result = 0;
+
+        for (int num : nums) {
+
+            prefix += num;
+
+            int diff = prefix - k;
+
+            if (hashmap.containsKey(diff)) {
+                result += hashmap.get(diff);
+            }
+
+            hashmap.put(prefix, hashmap.getOrDefault(prefix, 0) + 1);
+        }
+
+        return result;
+    }
+}
+
+
+System.out.println(new Solution().subarraySum(new int[]{1, 2, 3, -2, 2, 1}, 3));
+--- cpp
+#include <unordered_map>
+
+class Solution {
+public:
+    int subarraySum(vector<int>& nums, int k) {
+
+        unordered_map<int, int> hashmap;
+        hashmap[0] = 1;
+
+        int prefix = 0;
+        int result = 0;
+
+        for (int num : nums) {
+
+            prefix += num;
+
+            int diff = prefix - k;
+
+            if (hashmap.count(diff)) {
+                result += hashmap[diff];
+            }
+
+            hashmap[prefix] += 1;
+        }
+
+        return result;
+    }
+};
+
+
+vector<int> nums = {1, 2, 3, -2, 2, 1};
+print(Solution().subarraySum(nums, 3));
+--- js
+class Solution {
+    subarraySum(nums, k) {
+
+        const hashmap = new Map();
+        hashmap.set(0, 1);
+
+        let prefix = 0;
+        let result = 0;
+
+        for (const num of nums) {
+
+            prefix += num;
+
+            const diff = prefix - k;
+
+            if (hashmap.has(diff)) {
+                result += hashmap.get(diff);
+            }
+
+            hashmap.set(prefix, (hashmap.get(prefix) || 0) + 1);
+        }
+
+        return result;
+    }
+}
+
+
+console.log(new Solution().subarraySum([1, 2, 3, -2, 2, 1], 3));
+
+### 974-subarray-sums-divisible-by-k
+--- java
+class Solution {
+    public int subarraysDivByK(int[] nums, int k) {
+
+        Map<Integer, Integer> hashmap = new HashMap<>();
+        hashmap.put(0, 1);
+
+        int prefix = 0;
+        int count = 0;
+
+        for (int num : nums) {
+            prefix += num;
+
+            int remainder = ((prefix % k) + k) % k;   // Python's % is never negative
+
+            if (hashmap.containsKey(remainder)) {
+                count += hashmap.get(remainder);
+            }
+
+            hashmap.put(remainder, hashmap.getOrDefault(remainder, 0) + 1);
+        }
+
+        return count;
+    }
+}
+
+
+System.out.println(new Solution().subarraysDivByK(new int[]{4, 5, 0, -2, -3, 1}, 5));
+--- cpp
+class Solution {
+public:
+    int subarraysDivByK(vector<int>& nums, int k) {
+
+        unordered_map<int, int> hashmap;
+        hashmap[0] = 1;
+
+        int prefix = 0;
+        int count = 0;
+
+        for (int num : nums) {
+            prefix += num;
+
+            int remainder = ((prefix % k) + k) % k;   // Python's % is never negative
+
+            if (hashmap.count(remainder)) {
+                count += hashmap[remainder];
+            }
+
+            hashmap[remainder] += 1;
+        }
+
+        return count;
+    }
+};
+
+
+vector<int> nums = {4, 5, 0, -2, -3, 1};
+print(Solution().subarraysDivByK(nums, 5));
+--- js
+class Solution {
+    subarraysDivByK(nums, k) {
+
+        const hashmap = new Map();
+        hashmap.set(0, 1);
+
+        let prefix = 0;
+        let count = 0;
+
+        for (const num of nums) {
+            prefix += num;
+
+            const remainder = ((prefix % k) + k) % k;   // Python's % is never negative
+
+            if (hashmap.has(remainder)) {
+                count += hashmap.get(remainder);
+            }
+
+            hashmap.set(remainder, (hashmap.get(remainder) || 0) + 1);
+        }
+
+        return count;
+    }
+}
+
+
+console.log(new Solution().subarraysDivByK([4, 5, 0, -2, -3, 1], 5));
+
+### 325-maximum-size-subarray-sum-equals-k
+--- java
+class Solution {
+    public int maxSubArrayLen(int[] nums, int k) {
+        int prefix = 0;
+        int max_len = 0;
+        Map<Integer, Integer> prefixsum = new HashMap<>(Map.of(0, -1));
+
+        for (int i = 0; i < nums.length; i++) {
+            int num = nums[i];
+            prefix += num;
+            int diff = prefix - k;
+
+            if (prefixsum.containsKey(diff)) {
+                max_len = Math.max(max_len, i - prefixsum.get(diff));
+            }
+
+            if (!prefixsum.containsKey(prefix)) {
+                prefixsum.put(prefix, i);
+            }
+        }
+
+        return max_len;
+    }
+}
+
+
+System.out.println(new Solution().maxSubArrayLen(new int[]{1, -1, 5, -2, 3}, 3));
+--- cpp
+class Solution {
+public:
+    int maxSubArrayLen(vector<int>& nums, int k) {
+        int prefix = 0;
+        int max_len = 0;
+        unordered_map<int, int> prefixsum = {{0, -1}};
+
+        for (int i = 0; i < nums.size(); i++) {
+            int num = nums[i];
+            prefix += num;
+            int diff = prefix - k;
+
+            if (prefixsum.count(diff)) {
+                max_len = max(max_len, i - prefixsum[diff]);
+            }
+
+            if (!prefixsum.count(prefix)) {
+                prefixsum[prefix] = i;
+            }
+        }
+
+        return max_len;
+    }
+};
+
+
+vector<int> nums = {1, -1, 5, -2, 3};
+print(Solution().maxSubArrayLen(nums, 3));
+--- js
+class Solution {
+    maxSubArrayLen(nums, k) {
+        let prefix = 0;
+        let max_len = 0;
+        const prefixsum = new Map([[0, -1]]);
+
+        for (const [i, num] of nums.entries()) {
+            prefix += num;
+            const diff = prefix - k;
+
+            if (prefixsum.has(diff)) {
+                max_len = Math.max(max_len, i - prefixsum.get(diff));
+            }
+
+            if (!prefixsum.has(prefix)) {
+                prefixsum.set(prefix, i);
+            }
+        }
+
+        return max_len;
+    }
+}
+
+
+console.log(new Solution().maxSubArrayLen([1, -1, 5, -2, 3], 3));
+
+### 523-continuous-subarray-sum
+--- java
+class Solution {
+    public boolean checkSubarraySum(int[] nums, int k) {
+        int prefix = 0;
+        Map<Integer, Integer> prefixsum = new HashMap<>(Map.of(0, -1));
+
+        for (int i = 0; i < nums.length; i++) {
+            int num = nums[i];
+            prefix += num;
+
+            int div;
+            if (k != 0) {
+                div = prefix % k;
+            } else {
+                div = prefix;
+            }
+
+            if (prefixsum.containsKey(div)) {
+                if (i - prefixsum.get(div) > 1) {
+                    return true;
+                }
+            } else {
+                prefixsum.put(div, i);
+            }
+        }
+
+        return false;
+    }
+}
+
+
+System.out.println(new Solution().checkSubarraySum(new int[]{23, 2, 4, 6, 7}, 6));
+--- cpp
+class Solution {
+public:
+    bool checkSubarraySum(vector<int>& nums, int k) {
+        int prefix = 0;
+        unordered_map<int, int> prefixsum = {{0, -1}};
+
+        for (int i = 0; i < nums.size(); i++) {
+            int num = nums[i];
+            prefix += num;
+
+            int div;
+            if (k != 0) {
+                div = prefix % k;
+            } else {
+                div = prefix;
+            }
+
+            if (prefixsum.count(div)) {
+                if (i - prefixsum[div] > 1) {
+                    return true;
+                }
+            } else {
+                prefixsum[div] = i;
+            }
+        }
+
+        return false;
+    }
+};
+
+
+vector<int> nums = {23, 2, 4, 6, 7};
+print(Solution().checkSubarraySum(nums, 6));
+--- js
+class Solution {
+    checkSubarraySum(nums, k) {
+        let prefix = 0;
+        const prefixsum = new Map([[0, -1]]);
+
+        for (const [i, num] of nums.entries()) {
+            prefix += num;
+
+            let div;
+            if (k !== 0) {
+                div = prefix % k;
+            } else {
+                div = prefix;
+            }
+
+            if (prefixsum.has(div)) {
+                if (i - prefixsum.get(div) > 1) {
+                    return true;
+                }
+            } else {
+                prefixsum.set(div, i);
+            }
+        }
+
+        return false;
+    }
+}
+
+
+console.log(new Solution().checkSubarraySum([23, 2, 4, 6, 7], 6));
+
+### 238-product-of-array-except-self
+--- java
+class Solution {
+    public int[] productExceptSelf(int[] nums) {
+        int n = nums.length;
+
+        int[] prefix = new int[n]; Arrays.fill(prefix, 1);
+        int[] postfix = new int[n]; Arrays.fill(postfix, 1);
+        int[] answer = new int[n];
+
+        // Build prefix
+        for (int i = 1; i < n; i++) {
+            prefix[i] = prefix[i - 1] * nums[i - 1];
+        }
+
+        // Build postfix
+        for (int i = n - 2; i > -1; i--) {
+            postfix[i] = postfix[i + 1] * nums[i + 1];
+        }
+
+        // Multiply
+        for (int i = 0; i < n; i++) {
+            answer[i] = prefix[i] * postfix[i];
+        }
+
+        return answer;
+    }
+}
+
+
+System.out.println(Arrays.toString(new Solution().productExceptSelf(new int[]{1, 2, 3, 4})));
+--- cpp
+class Solution {
+public:
+    vector<int> productExceptSelf(vector<int>& nums) {
+        int n = nums.size();
+
+        vector<int> prefix(n, 1);
+        vector<int> postfix(n, 1);
+        vector<int> answer(n, 0);
+
+        // Build prefix
+        for (int i = 1; i < n; i++) {
+            prefix[i] = prefix[i - 1] * nums[i - 1];
+        }
+
+        // Build postfix
+        for (int i = n - 2; i > -1; i--) {
+            postfix[i] = postfix[i + 1] * nums[i + 1];
+        }
+
+        // Multiply
+        for (int i = 0; i < n; i++) {
+            answer[i] = prefix[i] * postfix[i];
+        }
+
+        return answer;
+    }
+};
+
+
+vector<int> nums = {1, 2, 3, 4};
+print(Solution().productExceptSelf(nums));
+--- js
+class Solution {
+    productExceptSelf(nums) {
+        const n = nums.length;
+
+        const prefix = new Array(n).fill(1);
+        const postfix = new Array(n).fill(1);
+        const answer = new Array(n).fill(0);
+
+        // Build prefix
+        for (let i = 1; i < n; i++) {
+            prefix[i] = prefix[i - 1] * nums[i - 1];
+        }
+
+        // Build postfix
+        for (let i = n - 2; i > -1; i--) {
+            postfix[i] = postfix[i + 1] * nums[i + 1];
+        }
+
+        // Multiply
+        for (let i = 0; i < n; i++) {
+            answer[i] = prefix[i] * postfix[i];
+        }
+
+        return answer;
+    }
+}
+
+
+console.log(new Solution().productExceptSelf([1, 2, 3, 4]));
+
+### 1-two-sum
+--- java
+class Solution {
+    public int[] twoSum(int[] nums, int target) {
+        Map<Integer, Integer> seen = new HashMap<>();
+
+        for (int i = 0; i < nums.length; i++) {
+            int num = nums[i];
+            int diff = target - num;
+
+            if (seen.containsKey(diff)) {
+                return new int[]{seen.get(diff), i};
+            }
+
+            seen.put(num, i);
+        }
+        return null;
+    }
+}
+
+
+System.out.println(Arrays.toString(new Solution().twoSum(new int[]{3, 8, 1, 9, 12, 6}, 14)));
+--- cpp
+class Solution {
+public:
+    vector<int> twoSum(vector<int>& nums, int target) {
+        unordered_map<int, int> seen;
+
+        for (int i = 0; i < nums.size(); i++) {
+            int num = nums[i];
+            int diff = target - num;
+
+            if (seen.count(diff)) {
+                return {seen[diff], i};
+            }
+
+            seen[num] = i;
+        }
+        return {};
+    }
+};
+
+
+vector<int> nums = {3, 8, 1, 9, 12, 6};
+print(Solution().twoSum(nums, 14));
+--- js
+class Solution {
+    twoSum(nums, target) {
+        const seen = new Map();
+
+        for (const [i, num] of nums.entries()) {
+            const diff = target - num;
+
+            if (seen.has(diff)) {
+                return [seen.get(diff), i];
+            }
+
+            seen.set(num, i);
+        }
+    }
+}
+
+
+console.log(new Solution().twoSum([3, 8, 1, 9, 12, 6], 14));
+
+### 268-missing-number
+--- java
+static int missingNumber(int[] nums) {
+
+    int n = nums.length;
+
+    int expected = n * (n + 1) / 2;
+    int actual = Arrays.stream(nums).sum();
+
+    return expected - actual;
+}
+
+
+System.out.println(missingNumber(new int[]{3, 0, 1, 4, 6, 2}));
+--- cpp
+int missingNumber(vector<int>& nums) {
+
+    int n = nums.size();
+
+    int expected = n * (n + 1) / 2;
+    int actual = accumulate(nums.begin(), nums.end(), 0);
+
+    return expected - actual;
+}
+
+
+vector<int> nums = {3, 0, 1, 4, 6, 2};
+print(missingNumber(nums));
+--- js
+function missingNumber(nums) {
+
+    const n = nums.length;
+
+    const expected = Math.floor(n * (n + 1) / 2);
+    const actual = nums.reduce((a, b) => a + b, 0);
+
+    return expected - actual;
+}
+
+
+console.log(missingNumber([3, 0, 1, 4, 6, 2]));

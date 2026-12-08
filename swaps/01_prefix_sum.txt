@@ -1,0 +1,192 @@
+@@@ 303-range-sum-query-immutable
+class NumArray:
+
+    def __init__(self, nums: List[int]):
+        self.prefix = []
+        cur = 0
+        for n in nums:
+            cur += n
+            self.prefix.append(cur)
+
+    def sumRange(self, left: int, right: int) -> int:
+        rightSum = self.prefix[right]
+        leftSum = self.prefix[left - 1] if left > 0 else 0
+        return rightSum - leftSum
+
+
+arr = NumArray([-2, 0, 3, -5, 2, -1])
+print(arr.sumRange(0, 2))
+print(arr.sumRange(2, 5))
+@@@ 525-contiguous-array
+class Solution:
+    def findMaxLength(self, nums: List[int]) -> int:
+        zero, one = 0, 0
+        res = 0
+
+        diff_index = {} # count[1] - count[0] -> index
+
+        for i, n in enumerate(nums):
+            if n == 0:
+                zero += 1
+            else:
+                one += 1
+            if one - zero not in diff_index:
+                diff_index[one - zero] = i
+
+            if one == zero:
+                res = one + zero
+            else:
+                idx = diff_index[one - zero]
+                res = max(res, i - idx)
+        return res
+
+
+print(Solution().findMaxLength([0, 1, 1, 0, 1, 1, 0, 0]))
+@@@ 560-subarray-sum-equals-k
+import collections
+
+class Solution(object):
+    def subarraySum(self, nums, k):
+
+        hashmap = collections.defaultdict(int)
+        hashmap[0] = 1
+
+        prefix = 0
+        result = 0
+
+        for num in nums:
+
+            prefix += num
+
+            diff = prefix - k
+
+            if diff in hashmap:
+                result += hashmap[diff]
+
+            hashmap[prefix] += 1
+
+        return result
+
+
+print(Solution().subarraySum([1, 2, 3, -2, 2, 1], 3))
+@@@ 974-subarray-sums-divisible-by-k
+class Solution:
+    def subarraysDivByK(self, nums, k):
+
+        hashmap = defaultdict(int)
+        hashmap[0] = 1
+
+        prefix = 0
+        count = 0
+
+        for num in nums:
+            prefix += num
+
+            remainder = prefix % k
+
+            if remainder in hashmap:
+                count += hashmap[remainder]
+
+            hashmap[remainder] += 1
+
+        return count
+
+
+print(Solution().subarraysDivByK([4, 5, 0, -2, -3, 1], 5))
+@@@ 325-maximum-size-subarray-sum-equals-k
+class Solution:
+    def maxSubArrayLen(self, nums: List[int], k: int) -> int:
+        prefix = 0
+        max_len = 0
+        prefixsum = {0: -1}
+
+        for i, num in enumerate(nums):
+            prefix += num
+            diff = prefix - k
+
+            if diff in prefixsum:
+                max_len = max(max_len, i - prefixsum[diff])
+
+            if prefix not in prefixsum:
+                prefixsum[prefix] = i
+
+        return max_len
+
+
+print(Solution().maxSubArrayLen([1, -1, 5, -2, 3], 3))
+@@@ 523-continuous-subarray-sum
+class Solution(object):
+    def checkSubarraySum(self, nums, k):
+        prefix = 0
+        prefixsum = {0: -1}
+
+        for i, num in enumerate(nums):
+            prefix += num
+
+            if k != 0:
+                div = prefix % k
+            else:
+                div = prefix
+
+            if div in prefixsum:
+                if i - prefixsum[div] > 1:
+                    return True
+            else:
+                prefixsum[div] = i
+
+        return False
+
+
+print(Solution().checkSubarraySum([23, 2, 4, 6, 7], 6))
+@@@ 238-product-of-array-except-self
+class Solution:
+    def productExceptSelf(self, nums):
+        n = len(nums)
+
+        prefix = [1] * n
+        postfix = [1] * n
+        answer = [0] * n
+
+        # Build prefix
+        for i in range(1, n):
+            prefix[i] = prefix[i-1] * nums[i-1]
+
+        # Build postfix
+        for i in range(n-2, -1, -1):
+            postfix[i] = postfix[i+1] * nums[i+1]
+
+        # Multiply
+        for i in range(n):
+            answer[i] = prefix[i] * postfix[i]
+
+        return answer
+
+
+print(Solution().productExceptSelf([1, 2, 3, 4]))
+@@@ 1-two-sum
+class Solution(object):
+    def twoSum(self, nums, target):
+        seen = {}
+
+        for i, num in enumerate(nums):
+            diff = target - num
+
+            if diff in seen:
+                return [seen[diff], i]
+
+            seen[num] = i
+
+
+print(Solution().twoSum([3, 8, 1, 9, 12, 6], 14))
+@@@ 268-missing-number
+def missingNumber(nums):
+
+    n = len(nums)
+
+    expected = n * (n + 1) // 2
+    actual = sum(nums)
+
+    return expected - actual
+
+
+print(missingNumber([3, 0, 1, 4, 6, 2]))

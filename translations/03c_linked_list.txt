@@ -1,0 +1,1027 @@
+Converted versions of problems/03_fast_slow_linked_list.txt, part 3 (same names and order as the Python).
+
+### 92-reverse-linked-list-ii
+--- java
+class Solution {
+    public ListNode reverseBetween(ListNode head, int left, int right) {
+
+        if (left == right) {
+            return head;
+        }
+
+        ListNode dummy = new ListNode(0);
+        dummy.next = head;
+
+        ListNode before = dummy;
+
+        // Move before to node before "left"
+        for (int i = 0; i < left - 1; i++) {
+            before = before.next;
+        }
+
+        // Reverse from left to right
+        ListNode prev = null;
+        ListNode current = before.next;
+
+        for (int i = 0; i < right - left + 1; i++) {
+            ListNode next_node = current.next;
+            current.next = prev;
+            prev = current;
+            current = next_node;
+        }
+
+        // Connect everything back
+        before.next.next = current;
+        before.next = prev;
+
+        return dummy.next;
+    }
+}
+
+
+System.out.println(toList(new Solution().reverseBetween(buildList(1, 2, 3, 4, 5), 2, 4)));
+--- cpp
+class Solution {
+public:
+    ListNode* reverseBetween(ListNode* head, int left, int right) {
+
+        if (left == right) {
+            return head;
+        }
+
+        ListNode* dummy = new ListNode(0);
+        dummy->next = head;
+
+        ListNode* before = dummy;
+
+        // Move before to node before "left"
+        for (int i = 0; i < left - 1; i++) {
+            before = before->next;
+        }
+
+        // Reverse from left to right
+        ListNode* prev = nullptr;
+        ListNode* current = before->next;
+
+        for (int i = 0; i < right - left + 1; i++) {
+            ListNode* next_node = current->next;
+            current->next = prev;
+            prev = current;
+            current = next_node;
+        }
+
+        // Connect everything back
+        before->next->next = current;
+        before->next = prev;
+
+        return dummy->next;
+    }
+};
+
+
+print(toList(Solution().reverseBetween(buildList({1, 2, 3, 4, 5}), 2, 4)));
+--- js
+class Solution {
+    reverseBetween(head, left, right) {
+
+        if (left === right) {
+            return head;
+        }
+
+        const dummy = new ListNode(0);
+        dummy.next = head;
+
+        let before = dummy;
+
+        // Move before to node before "left"
+        for (let i = 0; i < left - 1; i++) {
+            before = before.next;
+        }
+
+        // Reverse from left to right
+        let prev = null;
+        let current = before.next;
+
+        for (let i = 0; i < right - left + 1; i++) {
+            const next_node = current.next;
+            current.next = prev;
+            prev = current;
+            current = next_node;
+        }
+
+        // Connect everything back
+        before.next.next = current;
+        before.next = prev;
+
+        return dummy.next;
+    }
+}
+
+
+console.log(toList(new Solution().reverseBetween(buildList([1, 2, 3, 4, 5]), 2, 4)));
+
+### 92-reverse-linked-list-ii-m2
+--- java
+class Solution {
+    public ListNode reverseBetween(ListNode head, int left, int right) {
+        // Dummy node before head
+        ListNode dummy = new ListNode(0);
+        dummy.next = head;
+
+        // Pointers
+        ListNode leftPre = dummy;
+        ListNode currNode = head;
+
+        // Move to the "left" position
+        for (int i = 0; i < left - 1; i++) {
+            leftPre = leftPre.next;
+            currNode = currNode.next;
+        }
+
+        // Save the start of the sublist
+        ListNode subListHead = currNode;
+
+        // Reverse from left to right
+        ListNode preNode = null;
+
+        for (int i = 0; i < right - left + 1; i++) {
+            ListNode nextNode = currNode.next;
+            currNode.next = preNode;
+            preNode = currNode;
+            currNode = nextNode;
+        }
+
+        // Join the pieces
+        leftPre.next = preNode;
+        subListHead.next = currNode;
+
+        return dummy.next;
+    }
+}
+
+
+System.out.println(toList(new Solution().reverseBetween(buildList(1, 2, 3, 4, 5), 2, 4)));
+--- cpp
+class Solution {
+public:
+    ListNode* reverseBetween(ListNode* head, int left, int right) {
+        // Dummy node before head
+        ListNode* dummy = new ListNode(0);
+        dummy->next = head;
+
+        // Pointers
+        ListNode* leftPre = dummy;
+        ListNode* currNode = head;
+
+        // Move to the "left" position
+        for (int i = 0; i < left - 1; i++) {
+            leftPre = leftPre->next;
+            currNode = currNode->next;
+        }
+
+        // Save the start of the sublist
+        ListNode* subListHead = currNode;
+
+        // Reverse from left to right
+        ListNode* preNode = nullptr;
+
+        for (int i = 0; i < right - left + 1; i++) {
+            ListNode* nextNode = currNode->next;
+            currNode->next = preNode;
+            preNode = currNode;
+            currNode = nextNode;
+        }
+
+        // Join the pieces
+        leftPre->next = preNode;
+        subListHead->next = currNode;
+
+        return dummy->next;
+    }
+};
+
+
+print(toList(Solution().reverseBetween(buildList({1, 2, 3, 4, 5}), 2, 4)));
+--- js
+class Solution {
+    reverseBetween(head, left, right) {
+        // Dummy node before head
+        const dummy = new ListNode(0);
+        dummy.next = head;
+
+        // Pointers
+        let leftPre = dummy;
+        let currNode = head;
+
+        // Move to the "left" position
+        for (let i = 0; i < left - 1; i++) {
+            leftPre = leftPre.next;
+            currNode = currNode.next;
+        }
+
+        // Save the start of the sublist
+        const subListHead = currNode;
+
+        // Reverse from left to right
+        let preNode = null;
+
+        for (let i = 0; i < right - left + 1; i++) {
+            const nextNode = currNode.next;
+            currNode.next = preNode;
+            preNode = currNode;
+            currNode = nextNode;
+        }
+
+        // Join the pieces
+        leftPre.next = preNode;
+        subListHead.next = currNode;
+
+        return dummy.next;
+    }
+}
+
+
+console.log(toList(new Solution().reverseBetween(buildList([1, 2, 3, 4, 5]), 2, 4)));
+
+### 92-reverse-linked-list-ii-m3
+--- java
+class Solution {
+    public ListNode reverseBetween(ListNode head, int left, int right) {
+        List<Integer> arr = new ArrayList<>();
+
+        // Linked list -> array
+        ListNode curr = head;
+        while (curr != null) {
+            arr.add(curr.val);
+            curr = curr.next;
+        }
+
+        // Reverse required section
+        Collections.reverse(arr.subList(left - 1, right));
+
+        // Array -> linked list values
+        curr = head;
+        int i = 0;
+
+        while (curr != null) {
+            curr.val = arr.get(i);
+            i += 1;
+            curr = curr.next;
+        }
+
+        return head;
+    }
+}
+
+
+System.out.println(toList(new Solution().reverseBetween(buildList(1, 2, 3, 4, 5), 2, 4)));
+--- cpp
+class Solution {
+public:
+    ListNode* reverseBetween(ListNode* head, int left, int right) {
+        vector<int> arr;
+
+        // Linked list -> array
+        ListNode* curr = head;
+        while (curr) {
+            arr.push_back(curr->val);
+            curr = curr->next;
+        }
+
+        // Reverse required section
+        reverse(arr.begin() + left - 1, arr.begin() + right);
+
+        // Array -> linked list values
+        curr = head;
+        int i = 0;
+
+        while (curr) {
+            curr->val = arr[i];
+            i += 1;
+            curr = curr->next;
+        }
+
+        return head;
+    }
+};
+
+
+print(toList(Solution().reverseBetween(buildList({1, 2, 3, 4, 5}), 2, 4)));
+--- js
+class Solution {
+    reverseBetween(head, left, right) {
+        const arr = [];
+
+        // Linked list -> array
+        let curr = head;
+        while (curr) {
+            arr.push(curr.val);
+            curr = curr.next;
+        }
+
+        // Reverse required section
+        arr.splice(left - 1, right - left + 1, ...arr.slice(left - 1, right).reverse());
+
+        // Array -> linked list values
+        curr = head;
+        let i = 0;
+
+        while (curr) {
+            curr.val = arr[i];
+            i += 1;
+            curr = curr.next;
+        }
+
+        return head;
+    }
+}
+
+
+console.log(toList(new Solution().reverseBetween(buildList([1, 2, 3, 4, 5]), 2, 4)));
+
+### 457-circular-array-loop
+--- java
+class Solution {
+    int n;
+    int[] nums;
+
+    private int getNextIndex(int index, int curr_dir) {
+        int next_index = ((index + nums[index]) % n + n) % n;   // Python's % is never negative
+
+        int next_dir = nums[next_index] > 0 ? 1 : -1;
+
+        // direction change OR self loop
+        if (curr_dir != next_dir || index == next_index) {
+            return -1;
+        }
+
+        return next_index;
+    }
+
+    public boolean circularArrayLoop(int[] nums) {
+        this.nums = nums;
+        n = nums.length;
+        Set<Integer> visited_index = new HashSet<>();
+
+        for (int i = 0; i < n; i++) {
+            if (visited_index.contains(i)) {
+                continue;
+            }
+
+            int sp = i, fp = i;
+            int curr_dir = nums[i] > 0 ? 1 : -1;
+
+            while (true) {
+                visited_index.add(sp);
+                visited_index.add(fp);
+
+                sp = getNextIndex(sp, curr_dir);
+                fp = getNextIndex(fp, curr_dir);
+
+                if (sp == -1 || fp == -1) {
+                    break;
+                }
+
+                fp = getNextIndex(fp, curr_dir);
+
+                if (fp == -1) {
+                    break;
+                }
+
+                if (sp == fp) {
+                    return true;
+                }
+            }
+        }
+
+        return false;
+    }
+}
+
+
+System.out.println(new Solution().circularArrayLoop(new int[]{2, -1, 1, 2, 2}));
+--- cpp
+class Solution {
+public:
+    bool circularArrayLoop(vector<int>& nums) {
+        int n = nums.size();
+        unordered_set<int> visited_index;
+
+        auto getNextIndex = [&](int index, int curr_dir) {
+            int next_index = ((index + nums[index]) % n + n) % n;   // Python's % is never negative
+
+            int next_dir = nums[next_index] > 0 ? 1 : -1;
+
+            // direction change OR self loop
+            if (curr_dir != next_dir || index == next_index) {
+                return -1;
+            }
+
+            return next_index;
+        };
+
+        for (int i = 0; i < n; i++) {
+            if (visited_index.count(i)) {
+                continue;
+            }
+
+            int sp = i, fp = i;
+            int curr_dir = nums[i] > 0 ? 1 : -1;
+
+            while (true) {
+                visited_index.insert(sp);
+                visited_index.insert(fp);
+
+                sp = getNextIndex(sp, curr_dir);
+                fp = getNextIndex(fp, curr_dir);
+
+                if (sp == -1 || fp == -1) {
+                    break;
+                }
+
+                fp = getNextIndex(fp, curr_dir);
+
+                if (fp == -1) {
+                    break;
+                }
+
+                if (sp == fp) {
+                    return true;
+                }
+            }
+        }
+
+        return false;
+    }
+};
+
+
+vector<int> nums = {2, -1, 1, 2, 2};
+print(Solution().circularArrayLoop(nums));
+--- js
+class Solution {
+    circularArrayLoop(nums) {
+        const n = nums.length;
+        const visited_index = new Set();
+
+        function getNextIndex(index, curr_dir) {
+            const next_index = ((index + nums[index]) % n + n) % n;   // Python's % is never negative
+
+            const next_dir = nums[next_index] > 0 ? 1 : -1;
+
+            // direction change OR self loop
+            if (curr_dir !== next_dir || index === next_index) {
+                return -1;
+            }
+
+            return next_index;
+        }
+
+        for (let i = 0; i < n; i++) {
+            if (visited_index.has(i)) {
+                continue;
+            }
+
+            let sp = i, fp = i;
+            const curr_dir = nums[i] > 0 ? 1 : -1;
+
+            while (true) {
+                visited_index.add(sp);
+                visited_index.add(fp);
+
+                sp = getNextIndex(sp, curr_dir);
+                fp = getNextIndex(fp, curr_dir);
+
+                if (sp === -1 || fp === -1) {
+                    break;
+                }
+
+                fp = getNextIndex(fp, curr_dir);
+
+                if (fp === -1) {
+                    break;
+                }
+
+                if (sp === fp) {
+                    return true;
+                }
+            }
+        }
+
+        return false;
+    }
+}
+
+
+console.log(new Solution().circularArrayLoop([2, -1, 1, 2, 2]));
+
+### 160-intersection-of-two-linked-lists
+--- java
+static ListNode getIntersectionNode(ListNode headA, ListNode headB) {
+    Set<ListNode> seen = new HashSet<>();
+
+    ListNode curr = headA;
+    while (curr != null) {
+        seen.add(curr);
+        curr = curr.next;
+    }
+
+    curr = headB;
+    while (curr != null) {
+        if (seen.contains(curr)) {
+            return curr;
+        }
+        curr = curr.next;
+    }
+
+    return null;
+}
+
+
+ListNode common = buildList(8, 4, 5);
+ListNode headA = new ListNode(4, new ListNode(1, common));
+ListNode headB = new ListNode(5, new ListNode(6, new ListNode(1, common)));
+System.out.println(getIntersectionNode(headA, headB).val);
+--- cpp
+ListNode* getIntersectionNode(ListNode* headA, ListNode* headB) {
+    unordered_set<ListNode*> seen;
+
+    ListNode* curr = headA;
+    while (curr) {
+        seen.insert(curr);
+        curr = curr->next;
+    }
+
+    curr = headB;
+    while (curr) {
+        if (seen.count(curr)) {
+            return curr;
+        }
+        curr = curr->next;
+    }
+
+    return nullptr;
+}
+
+
+ListNode* common = buildList({8, 4, 5});
+ListNode* headA = new ListNode(4, new ListNode(1, common));
+ListNode* headB = new ListNode(5, new ListNode(6, new ListNode(1, common)));
+print(getIntersectionNode(headA, headB)->val);
+--- js
+function getIntersectionNode(headA, headB) {
+    const seen = new Set();
+
+    let curr = headA;
+    while (curr) {
+        seen.add(curr);
+        curr = curr.next;
+    }
+
+    curr = headB;
+    while (curr) {
+        if (seen.has(curr)) {
+            return curr;
+        }
+        curr = curr.next;
+    }
+
+    return null;
+}
+
+
+const common = buildList([8, 4, 5]);
+const headA = new ListNode(4, new ListNode(1, common));
+const headB = new ListNode(5, new ListNode(6, new ListNode(1, common)));
+console.log(getIntersectionNode(headA, headB).val);
+
+### 160-intersection-of-two-linked-lists-m2
+--- java
+class Solution {
+    private int getListLength(ListNode head) {
+        int length = 0;
+        ListNode curr = head;
+        while (curr != null) {
+            length += 1;
+            curr = curr.next;
+        }
+        return length;
+    }
+
+    public ListNode getIntersectionNode(ListNode headA, ListNode headB) {
+
+        int lenA = getListLength(headA);
+        int lenB = getListLength(headB);
+
+        // Move headA forward if A is longer
+        while (lenA > lenB) {
+            headA = headA.next;
+            lenA -= 1;
+        }
+
+        // Move headB forward if B is longer
+        while (lenB > lenA) {
+            headB = headB.next;
+            lenB -= 1;
+        }
+
+        // Move both pointers together
+        while (headA != headB) {
+            headA = headA.next;
+            headB = headB.next;
+        }
+
+        return headA;
+    }
+}
+
+
+ListNode common = buildList(8, 4, 5);
+ListNode headA = new ListNode(4, new ListNode(1, common));
+ListNode headB = new ListNode(5, new ListNode(6, new ListNode(1, common)));
+System.out.println(new Solution().getIntersectionNode(headA, headB).val);
+--- cpp
+class Solution {
+public:
+    ListNode* getIntersectionNode(ListNode* headA, ListNode* headB) {
+
+        auto getListLength = [](ListNode* head) {
+            int length = 0;
+            ListNode* curr = head;
+            while (curr) {
+                length += 1;
+                curr = curr->next;
+            }
+            return length;
+        };
+
+        int lenA = getListLength(headA);
+        int lenB = getListLength(headB);
+
+        // Move headA forward if A is longer
+        while (lenA > lenB) {
+            headA = headA->next;
+            lenA -= 1;
+        }
+
+        // Move headB forward if B is longer
+        while (lenB > lenA) {
+            headB = headB->next;
+            lenB -= 1;
+        }
+
+        // Move both pointers together
+        while (headA != headB) {
+            headA = headA->next;
+            headB = headB->next;
+        }
+
+        return headA;
+    }
+};
+
+
+ListNode* common = buildList({8, 4, 5});
+ListNode* headA = new ListNode(4, new ListNode(1, common));
+ListNode* headB = new ListNode(5, new ListNode(6, new ListNode(1, common)));
+print(Solution().getIntersectionNode(headA, headB)->val);
+--- js
+class Solution {
+    getIntersectionNode(headA, headB) {
+
+        function getListLength(head) {
+            let length = 0;
+            let curr = head;
+            while (curr) {
+                length += 1;
+                curr = curr.next;
+            }
+            return length;
+        }
+
+        let lenA = getListLength(headA);
+        let lenB = getListLength(headB);
+
+        // Move headA forward if A is longer
+        while (lenA > lenB) {
+            headA = headA.next;
+            lenA -= 1;
+        }
+
+        // Move headB forward if B is longer
+        while (lenB > lenA) {
+            headB = headB.next;
+            lenB -= 1;
+        }
+
+        // Move both pointers together
+        while (headA !== headB) {
+            headA = headA.next;
+            headB = headB.next;
+        }
+
+        return headA;
+    }
+}
+
+
+const common = buildList([8, 4, 5]);
+const headA = new ListNode(4, new ListNode(1, common));
+const headB = new ListNode(5, new ListNode(6, new ListNode(1, common)));
+console.log(new Solution().getIntersectionNode(headA, headB).val);
+
+### 24-swap-nodes-in-pairs
+--- java
+class Solution {
+    public ListNode swapPairs(ListNode head) {
+
+        ListNode dummy = new ListNode(0);
+        dummy.next = head;
+
+        ListNode prev = dummy;
+
+        while (prev.next != null && prev.next.next != null) {
+
+            ListNode first = prev.next;
+            ListNode second = prev.next.next;
+
+            // swap
+            first.next = second.next;
+            second.next = first;
+            prev.next = second;
+
+            // move forward
+            prev = first;
+        }
+
+        return dummy.next;
+    }
+}
+
+
+System.out.println(toList(new Solution().swapPairs(buildList(1, 2, 3, 4, 5))));
+--- cpp
+class Solution {
+public:
+    ListNode* swapPairs(ListNode* head) {
+
+        ListNode* dummy = new ListNode(0);
+        dummy->next = head;
+
+        ListNode* prev = dummy;
+
+        while (prev->next && prev->next->next) {
+
+            ListNode* first = prev->next;
+            ListNode* second = prev->next->next;
+
+            // swap
+            first->next = second->next;
+            second->next = first;
+            prev->next = second;
+
+            // move forward
+            prev = first;
+        }
+
+        return dummy->next;
+    }
+};
+
+
+print(toList(Solution().swapPairs(buildList({1, 2, 3, 4, 5}))));
+--- js
+class Solution {
+    swapPairs(head) {
+
+        const dummy = new ListNode(0);
+        dummy.next = head;
+
+        let prev = dummy;
+
+        while (prev.next && prev.next.next) {
+
+            const first = prev.next;
+            const second = prev.next.next;
+
+            // swap
+            first.next = second.next;
+            second.next = first;
+            prev.next = second;
+
+            // move forward
+            prev = first;
+        }
+
+        return dummy.next;
+    }
+}
+
+
+console.log(toList(new Solution().swapPairs(buildList([1, 2, 3, 4, 5]))));
+
+### 1721-swapping-nodes-in-a-linked-list
+--- java
+class Solution {
+    public ListNode swapNodes(ListNode head, int k) {
+        ListNode cur = head;
+        for (int i = 0; i < k - 1; i++) {
+            cur = cur.next;
+        }
+
+        ListNode left = cur;
+        ListNode right = head;
+        while (cur.next != null) {
+            cur = cur.next;
+            right = right.next;
+        }
+        int tmp = left.val; left.val = right.val; right.val = tmp;
+        return head;
+    }
+}
+
+
+System.out.println(toList(new Solution().swapNodes(buildList(1, 2, 3, 4, 5), 2)));
+--- cpp
+class Solution {
+public:
+    ListNode* swapNodes(ListNode* head, int k) {
+        ListNode* cur = head;
+        for (int i = 0; i < k - 1; i++) {
+            cur = cur->next;
+        }
+
+        ListNode* left = cur;
+        ListNode* right = head;
+        while (cur->next) {
+            cur = cur->next;
+            right = right->next;
+        }
+        swap(left->val, right->val);
+        return head;
+    }
+};
+
+
+print(toList(Solution().swapNodes(buildList({1, 2, 3, 4, 5}), 2)));
+--- js
+class Solution {
+    swapNodes(head, k) {
+        let cur = head;
+        for (let i = 0; i < k - 1; i++) {
+            cur = cur.next;
+        }
+
+        const left = cur;
+        let right = head;
+        while (cur.next) {
+            cur = cur.next;
+            right = right.next;
+        }
+        [left.val, right.val] = [right.val, left.val];
+        return head;
+    }
+}
+
+
+console.log(toList(new Solution().swapNodes(buildList([1, 2, 3, 4, 5]), 2)));
+
+### 2-add-two-numbers
+--- java
+class Solution {
+    public ListNode addTwoNumbers(ListNode l1, ListNode l2) {
+        ListNode result = new ListNode(0);     // dummy node
+        ListNode ptr = result;                 // pointer to build result list
+        int carry = 0;
+
+        while (l1 != null || l2 != null) {
+            int total = carry;
+
+            if (l1 != null) {
+                total += l1.val;
+                l1 = l1.next;
+            }
+
+            if (l2 != null) {
+                total += l2.val;
+                l2 = l2.next;
+            }
+
+            carry = total / 10;
+            total = total % 10;
+
+            ptr.next = new ListNode(total);
+            ptr = ptr.next;
+        }
+
+        if (carry != 0) {
+            ptr.next = new ListNode(1);
+        }
+
+        return result.next;
+    }
+}
+
+
+System.out.println(toList(new Solution().addTwoNumbers(buildList(2, 4, 3), buildList(5, 6, 4))));
+--- cpp
+class Solution {
+public:
+    ListNode* addTwoNumbers(ListNode* l1, ListNode* l2) {
+        ListNode* result = new ListNode(0);     // dummy node
+        ListNode* ptr = result;                 // pointer to build result list
+        int carry = 0;
+
+        while (l1 || l2) {
+            int total = carry;
+
+            if (l1) {
+                total += l1->val;
+                l1 = l1->next;
+            }
+
+            if (l2) {
+                total += l2->val;
+                l2 = l2->next;
+            }
+
+            carry = total / 10;
+            total = total % 10;
+
+            ptr->next = new ListNode(total);
+            ptr = ptr->next;
+        }
+
+        if (carry) {
+            ptr->next = new ListNode(1);
+        }
+
+        return result->next;
+    }
+};
+
+
+print(toList(Solution().addTwoNumbers(buildList({2, 4, 3}), buildList({5, 6, 4}))));
+--- js
+class Solution {
+    addTwoNumbers(l1, l2) {
+        const result = new ListNode(0);     // dummy node
+        let ptr = result;                   // pointer to build result list
+        let carry = 0;
+
+        while (l1 || l2) {
+            let total = carry;
+
+            if (l1) {
+                total += l1.val;
+                l1 = l1.next;
+            }
+
+            if (l2) {
+                total += l2.val;
+                l2 = l2.next;
+            }
+
+            carry = Math.floor(total / 10);
+            total = total % 10;
+
+            ptr.next = new ListNode(total);
+            ptr = ptr.next;
+        }
+
+        if (carry) {
+            ptr.next = new ListNode(1);
+        }
+
+        return result.next;
+    }
+}
+
+
+console.log(toList(new Solution().addTwoNumbers(buildList([2, 4, 3]), buildList([5, 6, 4]))));
+
+### 189-rotate-array
+--- java
+int[] nums = {10, 20, 30};
+int k = 2;
+
+k = k % nums.length;
+int[] rotated = IntStream.concat(Arrays.stream(nums, nums.length - k, nums.length), Arrays.stream(nums, 0, nums.length - k)).toArray();
+
+System.out.println(Arrays.toString(rotated));
+--- cpp
+vector<int> nums = {10, 20, 30};
+int k = 2;
+
+k = k % nums.size();
+vector<int> rotated(nums.end() - k, nums.end()); rotated.insert(rotated.end(), nums.begin(), nums.end() - k);
+
+print(rotated);
+--- js
+const nums = [10, 20, 30];
+let k = 2;
+
+k = k % nums.length;
+const rotated = [...nums.slice(-k), ...nums.slice(0, -k)];
+
+console.log(rotated);

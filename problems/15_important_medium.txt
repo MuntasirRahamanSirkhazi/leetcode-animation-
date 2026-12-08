@@ -1,0 +1,1325 @@
+@pattern Important Questions · Medium
+@key important-medium
+@when Your "must know" medium list, mixing every pattern. Name the pattern first, then solve.
+@tip Backtracking templates repeat: subsets, combinations, permutations, partitions.
+@tip Tree questions are usually DFS that returns something, or BFS by level.
+
+### 55-jump-game | 55. Jump Game | Medium
+Q: nums[i] is your max jump length from i. Can you reach the last index?
+E: You get an array nums. You start at index 0, and nums[i] is the furthest you may jump forward from index i (you can also jump less). Return True if you can reach the last index.
+E: Example: [2, 3, 1, 1, 4] → True. [3, 2, 1, 0, 4] → False (every route gets stuck on the 0).
+I: Greedy: track the farthest index you can reach. If you ever stand beyond it, you are stuck.
+---
+def canJump(nums):     # (def line added; the picture starts at maxx = 0)
+    maxx = 0
+
+    for i in range(len(nums)):
+
+        if i > maxx:
+            return False
+
+        add = i + nums[i]
+
+        maxx = max(maxx, add)
+
+        if maxx >= len(nums) - 1:
+            return True
+
+    return True
+
+
+print(canJump([2, 3, 1, 1, 4]))
+
+### 98-validate-binary-search-tree | 98. Validate Binary Search Tree | Medium
+Q: Is the tree a valid binary search tree?
+E: You get the root of a binary tree. Return True if it is a valid binary search tree: for every node, all values in its left subtree are strictly smaller than it, all values in its right subtree are strictly bigger, and both subtrees are valid search trees too.
+E: Example: [2, 1, 3] → True. [5, 1, 4, null, null, 3, 6] → False (4 is in 5's right subtree but smaller than 5).
+I: Pass down the allowed range (low, high). Going left the max becomes node.val; going right the min becomes node.val.
+---
+class Solution:
+    def isValidBST(self, root: TreeNode | None) -> bool:
+        answer=[]
+        def helper(node):
+            if not node:            # added: stop at an empty child
+                return
+
+            helper(node.left)
+            answer.append(node.val)
+            helper(node.right)
+
+        helper(root)    # fixed: picture had "return answer" here, so the check below never ran
+
+
+        for i in range(len(answer)-1):      # fixed: -1 so answer[i+1] stays inside the list
+            if answer[i]>=answer[i+1]:      # fixed: picture had <= and returned true on the first good pair
+                return False
+        return True     # fixed: was inside the loop; lowercase true / false
+
+
+print(Solution().isValidBST(build_tree([5, 3, 8, 1, 4, 7, 9])))
+
+### 105-construct-binary-tree-from-preorder-and-inorder-traversal | 105. Construct Binary Tree from Preorder and Inorder Traversal | Medium
+Q: Rebuild a tree from its preorder and inorder lists.
+E: You get two lists of the same binary tree's values (all different): its preorder traversal (node, left, right) and its inorder traversal (left, node, right). Rebuild the tree and return its root.
+E: Example: preorder = [3, 9, 20, 15, 7], inorder = [9, 3, 15, 20, 7] → the tree [3, 9, 20, null, null, 15, 7].
+I: The next preorder value is the root. Its position in inorder splits the left subtree (before it) from the right subtree (after it).
+---
+class Solution:
+    def buildTree(self, preorder: list[int], inorder: list[int]) -> TreeNode | None:
+        if not preorder or not inorder:      # added: an empty list means no tree
+            return None
+
+        rootval=preorder[0]                  # fixed: picture had prenode(0)
+        root=TreeNode(rootval)               # fixed: picture had build=treenode(rootnode)
+        mid=inorder.index(rootval)           # added: mid was never set
+
+        root.left=self.buildTree(preorder[1:mid+1],inorder[:mid])     # fixed: picture had prenode[1+mid:]; result not saved
+        root.right=self.buildTree(preorder[mid+1:],inorder[mid+1:])   # fixed: picture had prenode[:1+mid], inorder[:1+mid]
+
+        return root
+
+
+print(tree_to_list(Solution().buildTree([3, 9, 20, 15, 7], [9, 3, 15, 20, 7])))
+
+### 152-maximum-product-subarray | 152. Maximum Product Subarray | Medium
+Q: Largest product of a contiguous subarray.
+E: You get an integer array nums (it can contain negative numbers and zeros). Find the contiguous subarray with the largest product and return that product.
+E: Example: [2, 3, -2, 4] → 6, from [2, 3].
+I: Track both the max and the min product ending here, because a negative number turns the min into the max.
+---
+class Solution:
+    def maxProduct(self, nums: list[int]) -> int:
+        ans=float("-inf")     # fixed: picture had answer=0 (later called "ans")
+        leftpro=1             # fixed: picture had left=1
+        rightpro=1            # fixed: picture had right=1
+        n=len(nums)           # added
+
+
+        for i in range(n):    # fixed: picture had range(nums)
+            leftpro=1 if leftpro==0 else leftpro      # fixed: "a==0?1:a" is not Python
+            rightpro=1 if rightpro==0 else rightpro
+
+            leftpro*=nums[i]           # fixed: picture had nums[left]
+            rightpro*=nums[n-1-i]      # fixed: picture had nums[right] (walks in from the end)
+
+            ans=max(ans,max(leftpro,rightpro))
+
+        return ans
+
+
+print(Solution().maxProduct([2, 3, -2, 4, -1]))
+
+### 208-implement-trie-prefix-tree | 208. Implement Trie (Prefix Tree) | Medium
+Q: Insert words and answer "does any word start with this prefix?"
+E: Build a trie (prefix tree), a tree that stores words letter by letter. It needs three operations: insert(word) adds a word, search(word) returns True if that exact word was inserted, and startsWith(prefix) returns True if any inserted word begins with prefix.
+E: Example: after insert("apple"): search("apple") → True, search("app") → False, startsWith("app") → True.
+I: Each node is a dict of letter → child. Insert walks and creates nodes; search walks and fails on a missing letter. "end" marks a complete word.
+---
+class TrieNode:     # added: the picture's __init__ describes one node
+    def __init__(self):
+        self.children={}     # fixed: self. added
+        self.end=False       # fixed: lowercase false
+
+
+class Trie:
+
+    def __init__(self):
+        self.root=TrieNode()     # added: the trie keeps one root node
+
+    def insert(self, word: str) -> None:
+        node=self.root           # fixed: picture had root=treenode()
+
+        for c in word:
+            if c not in node.children:
+                node.children[c]=TrieNode()   # fixed: picture had children(c)=trienode()
+            node=node.children[c]             # fixed: picture had chilefen(c), inside the if
+        node.end=True            # fixed: picture had "return node.end=true"
+
+    def search(self, word: str) -> bool:
+        node=self.root
+
+        for ch in word:
+            if ch not in node.children:      # fixed: picture had "is not in"
+                return False
+            node=node.children[ch]           # fixed: () → []
+
+        return node.end
+
+    def startsWith(self, prefix: str) -> bool:
+        node=self.root
+
+        for i in prefix:         # fixed: picture had "word"
+            if i not in node.children:
+                return False
+            node=node.children[i]
+
+        return True
+
+
+trie = Trie()
+trie.insert("tree")
+trie.insert("trie")
+print(trie.search("tri"))
+print(trie.startsWith("tri"))
+
+### 128-longest-consecutive-sequence | 128. Longest Consecutive Sequence | Medium
+Q: Length of the longest run of consecutive numbers (in O(n)).
+E: You get an unsorted array of integers. Return the length of the longest set of values that form a run of consecutive numbers (like 4, 5, 6, 7), wherever they are in the array. It should take O(n) time.
+E: Example: [100, 4, 200, 1, 3, 2] → 4, from the values 1, 2, 3, 4.
+I: Put everything in a set. Only start counting from numbers whose n - 1 is not in the set (the start of a run).
+---
+class Solution:
+    def longestConsecutive(self, nums: List[int]) -> int:
+        hashmap={}
+        longest=0              # added: longest was never set
+
+        for num in nums:
+            hashmap[num]=False     # fixed: picture had hashmap(nums)=false
+
+        for num in nums:       # added: the code below sat outside any loop
+            size=1             # moved: was in the first loop
+
+            next=num+1
+            while next in hashmap and hashmap[next]==False:    # fixed: picture checked hashmap(nums)
+                hashmap[next]=True
+                size+=1
+                next+=1
+
+            prev=num-1
+            while prev in hashmap and hashmap[prev]==False:
+                hashmap[prev]=True
+                size+=1
+                prev-=1
+
+
+            longest=max(longest,size)
+
+
+        return longest     # fixed: was outside the function
+
+
+print(Solution().longestConsecutive([100, 4, 200, 1, 3, 2]))
+
+### 371-sum-of-two-integers | 371. Sum of Two Integers | Medium
+Q: Add two integers without using + or -.
+E: You get two integers a and b. Return a + b without using the + or - operators.
+E: Example: a = 2, b = 3 → 5.
+I: a ^ b adds without carrying; (a & b) << 1 is the carry. Repeat until there is no carry.
+---
+class Solution:
+    def getSum(self, a: int, b: int) -> int:
+        while b!=0:
+            c=a&b
+            a=a^b
+            b=c<<1      # fixed: picture had capital C
+
+        return a
+
+
+print(Solution().getSum(13, 9))
+
+### 16-3sum-closest | 16. 3Sum Closest | Medium
+Q: Return the sum of three numbers closest to target.
+E: You get an integer array nums and a target. Pick three numbers from different positions so that their sum is as close to target as possible, and return that sum. Exactly one closest sum exists.
+E: Example: nums = [-1, 2, 1, -4], target = 1 → 2, from -1 + 2 + 1.
+I: Like 3Sum: sort, fix i, move l and r. Keep whichever total has the smallest distance to target.
+---
+class Solution:
+    def threeSumClosest(self, nums: list[int], target: int) -> int:
+        nums.sort()
+        maxdifference=float("inf")    # fixed: picture had "maxdifffernece"
+        resultsum=nums[0]+nums[1]+nums[2]
+
+        for i in range(len(nums)-2):  # fixed: missing ":"
+            l=i+1                     # fixed: this block was not indented under the for
+            r=len(nums)-1
+
+            while l<r:
+                summ=nums[i]+nums[l]+nums[r]
+
+                if summ==target:
+                    return summ
+                elif summ<target:
+                    l+=1
+                else:
+                    r-=1
+
+                difference=abs(summ-target)     # fixed: picture had "differrnce" and abs(sum-target)
+                if difference<maxdifference:    # fixed: picture had "differenece"
+                    resultsum=summ
+                    maxdifference=difference
+
+        return resultsum      # fixed: picture had "retunn"
+
+
+print(Solution().threeSumClosest([-1, 2, 1, -4, 3], 1))
+
+### 17-letter-combinations-of-a-phone-number | 17. Letter Combinations of a Phone Number | Medium
+Q: Return every letter string the digits could spell on a phone keypad.
+E: On an old phone keypad, each digit from 2 to 9 maps to some letters: 2 = abc, 3 = def, 4 = ghi, 5 = jkl, 6 = mno, 7 = pqrs, 8 = tuv, 9 = wxyz. You get a string of these digits. Return every letter string it could spell, choosing one letter per digit.
+E: Example: "23" → ["ad", "ae", "af", "bd", "be", "bf", "cd", "ce", "cf"].
+I: Backtrack digit by digit, trying each letter of that key.
+---
+class Solution:
+    def letterCombinations(self, digits: str) -> list[str]:
+        phone={"2":"abc","3":"def","4":"ghi","5":"jkl","6":"mno","7":"pqrs","8":"tuv","9":"wxyz"}   # fixed: picture had "2" twice, "ijk" and "qprs"
+        current=[]
+        result=[]
+
+        def backtrack(i):         # fixed: picture had "backtarck"
+            if i==len(digits):    # fixed: "=" → "=="
+                result.append("".join(current))
+                return
+
+            letters=phone[digits[i]]   # fixed: () → []
+
+            for letter in letters:
+                current.append(letter)
+
+                backtrack(i+1)
+
+                current.pop()
+
+        backtrack(0)     # fixed: picture had "backtarck"
+
+        return result
+
+
+print(Solution().letterCombinations("23"))
+
+### 40-combination-sum-ii | 40. Combination Sum II | Medium
+Q: Combinations that sum to target; each number used at most once; no duplicate combinations.
+E: You get a list of candidate numbers (it may contain repeats) and a target. Return every unique combination that adds up to target, where each position in the list may be used at most once. The answer must not contain the same combination twice.
+E: Example: candidates = [10, 1, 2, 7, 6, 1, 5], target = 8 → [[1, 1, 6], [1, 2, 5], [1, 7], [2, 6]].
+I: Sort, recurse with i + 1, and skip a number equal to its left neighbour at the same depth.
+---
+class Solution:
+    def combinationSum2(self, candidates: list[int], target: int) -> list[list[int]]:
+        result=[]
+        current=[]
+
+        candidates.sort()     # fixed: picture had "candiates"
+
+        def backtracking(start,total):     # fixed: picture had "backtarcking"
+            if total==target:
+                result.append(current.copy())
+                return
+            if total>target:      # added: stop once the sum is too big
+                return
+
+            for i in range(start,len(candidates)):     # fixed: picture had "canditate"
+                if i>start and candidates[i]==candidates[i-1]:   # fixed: "=" → "==", and i>start so the first copy is still used
+                    continue
+
+                current.append(candidates[i])
+                backtracking(i+1,total+candidates[i])    # fixed: picture had "backtarck"
+                current.pop()       # fixed: picture had "curreent"
+
+        backtracking(0,0)
+
+
+        return result
+
+
+print(Solution().combinationSum2([10, 1, 2, 7, 6, 1, 5], 8))
+
+### 47-permutations-ii | 47. Permutations II | Medium
+Q: All unique permutations when the input has duplicates.
+E: You get a list of numbers that may contain repeats. Return every possible ordering of them, without listing the same ordering twice.
+E: Example: [1, 1, 2] → [[1, 1, 2], [1, 2, 1], [2, 1, 1]].
+I: Sort, then skip nums[i] if it equals nums[i - 1] and that earlier copy is not used yet.
+---
+class Solution:
+    def permuteUnique(self, nums: list[int]) -> list[list[int]]:
+        result=[]
+        current=[]
+
+        used=[False]*len(nums)     # fixed: picture had false*len(nums)
+        nums.sort()
+
+        def backtrack():           # fixed: picture had "backtarck" and no ":"
+            if len(current)==len(nums):
+                result.append(current.copy())    # fixed: picture had "curret"
+                return
+
+            for i in range(len(nums)):   # fixed: picture had len*(nums); the two checks below were above this loop
+                if used[i]:              # fixed: missing ":"
+                    continue
+
+                if i>0 and nums[i]==nums[i-1] and not used[i-1]:   # fixed: picture had nums[1-1] and used[n-1]
+                    continue
+
+                current.append(nums[i])   # fixed: picture appended the whole list
+                used[i]=True
+
+                backtrack()
+
+                current.pop()
+                used[i]=False
+
+        backtrack()
+        return result
+
+
+print(Solution().permuteUnique([1, 1, 2]))
+
+### 61-rotate-list | 61. Rotate List | Medium
+Q: Rotate a linked list to the right by k places.
+E: You get the head of a linked list and a number k. Rotate the list to the right by k places: the last node moves to the front, k times. k can be bigger than the length of the list.
+E: Example: 1 → 2 → 3 → 4 → 5 with k = 2 → 4 → 5 → 1 → 2 → 3.
+I: Find the length and the tail, connect tail → head to make a ring, then cut it length - k steps from the head.
+---
+class Solution(object):
+    def rotateRight(self, head, k):
+        if not head:            # added: an empty list has nothing to rotate
+            return head
+        tail=head
+        curr=head               # added: curr was never set
+        length=0                # added: length was never set
+        while curr:             # fixed: picture had "if curr" (counted one node)
+            length+=1
+            tail=curr           # added: remember the last node
+            curr=curr.next
+        k=k%length
+        if k==0:                # added: rotating by a full length changes nothing
+            return head
+        curr=head
+        for i in range(length-k-1):
+            curr=curr.next
+
+        currentnext=curr.next
+        curr.next=None          # fixed: lowercase none
+        tail.next=head          # fixed: picture had "prer"
+
+        return currentnext      # fixed: picture had "currnetnext"
+
+
+print(to_list(Solution().rotateRight(build_list([1, 2, 3, 4, 5]), 2)))
+
+### 77-combinations | 77. Combinations | Medium
+Q: All ways to choose k numbers from 1..n.
+E: You get two numbers n and k. Return every way to choose k different numbers from 1 to n. Order inside a combination does not matter, so [1, 2] and [2, 1] are the same and only one is listed.
+E: Example: n = 4, k = 2 → [[1, 2], [1, 3], [1, 4], [2, 3], [2, 4], [3, 4]].
+I: Backtrack: pick a number, recurse with the numbers after it, stop when the path has k numbers.
+---
+class Solution:
+    def combine(self, n: int, k: int) -> list[list[int]]:
+        answer = []
+        path = []
+
+        def backtrack(start):
+            if len(path) == k:
+                answer.append(path.copy())
+                return
+
+            for i in range(start, n + 1):
+                path.append(i)
+
+                backtrack(i + 1)
+
+                path.pop()
+
+        backtrack(1)
+
+        return answer
+
+
+print(Solution().combine(4, 2))
+
+### 81-search-in-rotated-sorted-array-ii | 81. Search in Rotated Sorted Array II | Medium
+Q: Search a rotated sorted array that may contain duplicates.
+E: A sorted array was rotated at some unknown point (a front part moved to the back), and this time it may contain repeated numbers. Return True if target is in the array, otherwise False.
+E: Example: nums = [2, 5, 6, 0, 0, 1, 2], target = 0 → True. target = 3 → False.
+I: Same as problem 33, but when nums[lo], nums[mid] and nums[hi] are all equal you cannot tell which half is sorted, so shrink both ends.
+---
+class Solution:
+    def search(self, nums: list[int], target: int) -> bool:
+        left=0
+        right=len(nums)-1
+
+        while left<=right:
+            mid=(left+right)//2
+
+            if nums[mid]==target:
+                return True     # fixed: picture had lowercase true
+
+            if nums[mid]==nums[left]==nums[right]:
+                left+=1
+                right-=1
+
+            elif nums[left]<=nums[mid]:
+                if nums[left]<target<nums[mid]:
+                    right=mid-1
+                else:
+                    left=mid+1
+
+            else:
+                if nums[mid]<target<=nums[right]:
+                    left=mid+1
+                else:
+                    right=mid-1
+
+        return False     # fixed: picture had lowercase false
+
+
+print(Solution().search([2, 5, 6, 0, 0, 1, 2], 0))
+
+### 90-subsets-ii | 90. Subsets II | Medium
+Q: All subsets when the input has duplicates (no repeated subsets).
+E: You get a list of numbers that may contain repeats. Return every possible subset, including the empty one, but do not list the same subset twice.
+E: Example: [1, 2, 2] → [[], [1], [1, 2], [1, 2, 2], [2], [2, 2]].
+I: Subsets template plus sort and skip duplicates at the same depth.
+---
+class Solution:
+    def subsetsWithDup(self, nums: list[int]) -> list[list[int]]:
+        result=[]
+        current=[]
+
+        nums.sort()
+
+
+        def backtrack(start):     # fixed: picture had "backtarck"
+            result.append(current.copy())    # fixed: picture had "currnet"
+
+            for i in range(start,len(nums)):
+                if i>start and nums[i]==nums[i-1]:    # fixed: picture had num[i]==nums[i+1]
+                    continue
+
+                current.append(nums[i])
+
+                backtrack(i+1)      # fixed: picture had backtarck[i]
+
+                current.pop()
+
+        backtrack(0)     # fixed: picture had "backtarc", inside backtrack
+
+        return result
+
+
+print(Solution().subsetsWithDup([1, 2, 2]))
+
+### 103-binary-tree-zigzag-level-order-traversal | 103. Binary Tree Zigzag Level Order Traversal | Medium
+Q: Level order, but alternate left→right and right→left.
+E: You get the root of a binary tree. Return its values level by level, but switch direction on every level: the first level left to right, the second right to left, the third left to right again, and so on.
+E: Example: [3, 9, 20, null, null, 15, 7] → [[3], [20, 9], [15, 7]].
+I: Normal BFS by level; reverse every other level before adding it.
+---
+class Solution:
+    def zigzagLevelOrder(self, root: TreeNode | None) -> list[list[int]]:
+        answer=[]
+        queue=deque([root])     # fixed: picture had "deqeue"
+        lev=0
+        while queue:
+
+            size=len(queue)
+            level=[]
+
+            for i in range(size):
+
+                node=queue.popleft()
+                level.append(node.val)
+
+                if node.left:
+                    queue.append(node.left)
+
+                if node.right:
+                    queue.append(node.right)    # fixed: picture had level.append(node.right)
+
+            if lev%2==1:           # moved: was inside the for loop
+                level.reverse()    # fixed: picture reversed answer
+
+
+            answer.append(level)   # moved: was inside the for loop
+            lev+=1                 # fixed: picture had "lev=+1"
+
+        return answer     # added
+
+
+print(Solution().zigzagLevelOrder(build_tree([3, 9, 20, 1, 2, 15, 7])))
+
+### 107-binary-tree-level-order-traversal-ii | 107. Binary Tree Level Order Traversal II | Medium
+Q: Level order from the bottom level up.
+E: You get the root of a binary tree. Return its values level by level, each level read left to right, but list the levels from the bottom of the tree up to the root.
+E: Example: [3, 9, 20, null, null, 15, 7] → [[15, 7], [9, 20], [3]].
+I: Normal BFS by level, then reverse the list of levels.
+---
+class Solution:
+    def levelOrderBottom(self, root: TreeNode | None) -> list[list[int]]:
+        queue=deque([root])    # fixed: picture had "dequeeu[]"
+        answer=[]
+
+        while queue:
+            level=[]
+            size=len(queue)    # fixed: missing "="
+
+
+            for i in range(size):
+                node=queue.popleft()
+                level.append(node.val)
+
+                if node.left:
+                    queue.append(node.left)
+
+                if node.right:
+                    queue.append(node.right)
+
+            answer.append(level)   # moved: was inside the for loop
+
+        answer.reverse()    # moved: was inside the for loop
+
+        return answer       # moved: was inside the while loop
+
+
+print(Solution().levelOrderBottom(build_tree([3, 9, 20, None, None, 15, 7])))
+
+### 113-path-sum-ii | 113. Path Sum II | Medium
+Q: Return every root-to-leaf path whose sum equals target.
+E: You get the root of a binary tree and a target sum. Return every path from the root down to a leaf (a node with no children) whose values add up to target. Each path is given as the list of its node values.
+E: Example: for [5, 4, 8, 11, null, 13, 4, 7, 2, null, null, 5, 1] and target 22 → [[5, 4, 11, 2], [5, 8, 4, 5]].
+I: DFS carrying the path; at a leaf with remaining == 0, save a copy. Pop on the way back up.
+---
+class Solution:
+    def pathSum(self, root: TreeNode | None, targetSum: int) -> list[list[int]]:
+        answer=[]
+        path=[]
+
+
+        def dfs(node,remaining):
+
+            if node is None:      # fixed: lowercase none
+                return
+
+            path.append(node.val)       # fixed: picture had path.remaining(node.val)
+            remaining-=node.val         # fixed: picture had node.value
+
+
+            if not node.left and not node.right:
+                if remaining==0:
+                    answer.append(path.copy())    # fixed: save a copy (path keeps changing)
+
+            dfs(node.left,remaining)
+            dfs(node.right,remaining)   # fixed: picture had "rmemaining"
+
+
+            path.pop()
+
+        dfs(root,targetSum)     # fixed: picture had "targetsum"
+        return answer           # added
+
+
+print(Solution().pathSum(build_tree([5, 4, 8, 11, None, 13, 4, 7, 2, None, None, 5, 1]), 22))
+
+### 131-palindrome-partitioning | 131. Palindrome Partitioning | Medium
+Q: Split the string so every piece is a palindrome; return all such splits.
+E: You get a string s. Cut it into pieces so that every piece is a palindrome (reads the same forwards and backwards). Return every possible way to do this.
+E: Example: "aab" → [["a", "a", "b"], ["aa", "b"]].
+I: Backtrack over end positions: if s[start:end + 1] is a palindrome, take it and continue from end + 1.
+---
+class Solution:
+    def partition(self, s: str) -> list[list[str]]:
+        result=[]
+        current=[]
+
+
+        def backtrack(start):       # fixed: picture had "backtarck"
+            if start==len(s):       # fixed: picture had start=len(S)
+                result.append(current.copy())
+                return
+
+            for i in range(start,len(s)):     # moved: was inside the if, after return
+                substring=s[start:i+1]        # fixed: picture had s[start,i+1]
+
+                if substring!=substring[::-1]:    # fixed: picture had == (skipped the palindromes) and "sustring"
+                    continue
+
+                current.append(substring)     # fixed: picture had "substraing"
+
+                backtrack(i+1)
+
+                current.pop()
+
+        backtrack(0)     # moved: was inside backtrack
+
+        return result
+
+
+print(Solution().partition("aab"))
+
+### 216-combination-sum-iii | 216. Combination Sum III | Medium
+Q: Use k distinct digits 1..9 that add up to n.
+E: Find every combination of k different digits from 1 to 9 that add up to n. Each digit may be used at most once in a combination, and no combination may be listed twice.
+E: Example: k = 3, n = 7 → [[1, 2, 4]]. k = 3, n = 9 → [[1, 2, 6], [1, 3, 5], [2, 3, 4]].
+I: Backtrack over the digits in increasing order; stop early when the digit is larger than what is left.
+---
+class Solution:
+    def combinationSum3(self, k: int, n: int) -> list[list[int]]:
+        result=[]
+        current=[]
+
+        def backtrack(start,total):
+            if len(current)==k and total==n:
+                result.append(current.copy())
+                return
+            if len(current)==k or total>n:    # added: stop once k numbers are used or the sum is too big
+                return
+
+            for i in range(start,10):
+                current.append(i)
+
+                backtrack(i+1,total+i)    # fixed: picture had "backtarck"
+
+                current.pop()
+
+        backtrack(1,0)    # moved: was inside backtrack
+
+        return result     # moved: was inside backtrack
+
+
+print(Solution().combinationSum3(3, 9))
+
+### 494-target-sum | 494. Target Sum | Medium
+Q: Put + or - before every number. How many ways make the target?
+E: You get an array nums and a target. Put either + or - in front of every number, then add everything up. Return how many different ways of choosing the signs give exactly target.
+E: Example: nums = [1, 1, 1, 1, 1], target = 3 → 5 (one of the five 1s gets a minus sign).
+I: DFS over (index, running total) with a memo dict so each state is solved only once.
+---
+class Solution:
+    def findTargetSumWays(self, nums: list[int], target: int) -> int:
+        dp=defaultdict(int)
+
+        dp[0]=1
+
+        for num in nums:
+            nextdp=defaultdict(int)    # fixed: picture had "defauultdic"
+
+            for total in dp:
+                count=dp[total]
+
+                nextdp[total+num]+=count
+                nextdp[total-num]+=count
+
+
+            dp=nextdp
+
+        return dp[target]     # fixed: picture had "retunn"
+
+
+print(Solution().findTargetSumWays([1, 1, 1, 1], 2))
+
+### 134-gas-station | 134. Gas Station | Medium
+Q: Which station lets you drive the full circle?
+E: Gas stations stand in a circle. Station i gives gas[i] units of fuel, and driving from station i to the next one uses cost[i] units. Your tank starts empty. Return the index of the station where you can start and drive all the way round once, or -1 if no start works. If an answer exists, it is unique.
+E: Example: gas = [1, 2, 3, 4, 5], cost = [3, 4, 5, 1, 2] → 3.
+I: If total gas < total cost it is impossible. Otherwise, whenever the tank goes negative, the answer must start after that station.
+---
+class Solution:    # (class line added; the picture starts at def)
+    def canCompleteCircuit(self, gas: list[int], cost: list[int]) -> int:
+        totalgas = 0
+        totaltravel = 0
+
+        for i in range(len(gas)):
+            totalgas += gas[i]
+            totaltravel += cost[i]
+
+        if totalgas < totaltravel:
+            return -1
+
+        start = 0
+        currentGas = 0
+
+        for i in range(len(gas)):
+            currentGas += gas[i] - cost[i]
+
+            if currentGas < 0:
+                start = i + 1
+                currentGas = 0
+
+        return start
+
+
+print(Solution().canCompleteCircuit([1, 2, 3, 4, 5], [3, 4, 5, 1, 2]))
+
+### 148-sort-list | 148. Sort List | Medium
+Q: Sort a linked list in O(n log n).
+E: You get the head of a linked list. Sort its nodes from smallest to largest value and return the new head. It should take O(n log n) time.
+E: Example: 4 → 2 → 1 → 3 → 1 → 2 → 3 → 4.
+I: Merge sort: split at the middle (slow/fast), sort both halves recursively, then merge two sorted lists.
+---
+class Solution:
+    def sortList(self, head: ListNode | None) -> ListNode | None:
+        if not head or not head.next:    # added: 0 or 1 node is already sorted
+            return head
+
+        slow=head
+        fast=head.next                   # fixed: picture had fast=head (a 2-node list never splits)
+
+
+        while fast and fast.next:        # fixed: picture had "slow and slow.next" and no ":"
+            slow=slow.next
+            fast=fast.next.next
+
+        left=slow.next
+        slow.next=None                   # fixed: lowercase none
+        right=head
+
+        left=self.sortList(left)         # fixed: self. added
+        right=self.sortList(right)
+
+        return self.mergelist(left,right)    # fixed: the merged list was not returned
+
+    def mergelist(self,l1,l2):           # fixed: self added
+        dummy=ListNode(0)                # fixed: picture had listnode(0)
+        tail=dummy
+
+        while l1 and l2:
+            if l1.val<l2.val:
+                tail.next=l1
+                l1=l1.next
+            else:
+                tail.next=l2
+                l2=l2.next
+
+
+            tail=tail.next
+
+        if l1:                 # moved: was inside the while loop
+            tail.next=l1       # fixed: picture had l1=l1.next
+        else:
+            tail.next=l2       # fixed: picture had l2=l2.next
+
+
+        return dummy.next
+
+
+print(to_list(Solution().sortList(build_list([4, 2, 1, 3, 5]))))
+
+### 162-find-peak-element | 162. Find Peak Element | Medium
+Q: Return the index of any element bigger than its neighbours.
+E: You get an array where no two neighbours are equal. A peak is an element bigger than both of its neighbours; the area outside the array counts as minus infinity, so the ends can be peaks too. Return the index of any peak, in O(log n) time.
+E: Example: [1, 2, 3, 1] → 2 (the 3). [1, 2, 1, 3, 5, 6, 4] → 1 or 5.
+I: If nums[mid] < nums[mid + 1] there is a peak on the right; otherwise one is at mid or on the left.
+---
+class Solution:
+    def findPeakElement(self, nums: list[int]) -> int:
+        left=0
+        right=len(nums)-1
+
+        while left<right:              # fixed: picture had "l<r"
+            mid=(left+right)//2        # fixed: picture had "(l+r)"
+
+            if nums[mid]<nums[mid+1]:
+                left=mid+1
+            else:
+                right=mid
+
+        return left
+
+
+print(Solution().findPeakElement([1, 2, 1, 3, 5, 6, 4]))
+
+### 442-find-all-duplicates-in-an-array | 442. Find All Duplicates in an Array | Medium
+Q: Numbers are in 1..n and each appears once or twice. Return the ones that appear twice.
+E: You get an array of n numbers, each between 1 and n, and every number appears once or twice. Return all the numbers that appear twice, in O(n) time and constant extra space.
+E: Example: [4, 3, 2, 7, 8, 2, 3, 1] → [2, 3].
+I: Use the sign of nums[x - 1] as a "seen" flag. If it is already negative when you visit x again, x is a duplicate.
+---
+class Solution:
+    def findDuplicates(self, nums: list[int]) -> list[int]:
+        result = []
+
+        for i in range(len(nums)):
+
+            index = abs(nums[i]) - 1
+
+            if nums[index] < 0:
+                result.append(index + 1)
+            else:
+                nums[index] *= -1
+
+        return result
+
+
+print(Solution().findDuplicates([4, 3, 2, 7, 8, 2, 3, 1]))
+
+### 199-binary-tree-right-side-view | 199. Binary Tree Right Side View | Medium
+Q: Values you would see standing on the right side of the tree.
+E: You get the root of a binary tree. Imagine standing on its right side: on each level you see only the rightmost node. Return the values you see, from top to bottom.
+E: Example: [1, 2, 3, null, 5, null, 4] → [1, 3, 4].
+I: BFS by level and keep the last node of each level.
+---
+class Solution:
+    def rightSideView(self, root: TreeNode | None) -> list[int]:
+        answer=[]
+        queue=deque([root])     # fixed: picture had "dequeue[]"
+
+        while queue:
+            size=len(queue)
+
+            for i in range(size):
+                node=queue.popleft()     # fixed: picture had "queup"
+
+                if i==size-1:
+                    answer.append(node.val)
+
+                if node.left:
+                    queue.append(node.left)
+
+                if node.right:
+                    queue.append(node.right)
+
+        return answer
+
+
+print(Solution().rightSideView(build_tree([1, 2, 3, None, 5, None, 4])))
+
+### 235-lowest-common-ancestor-of-a-binary-search-tree | 235. Lowest Common Ancestor of a Binary Search Tree | Medium
+Q: Lowest node that has both p and q below it, in a BST (p and q given as values here).
+E: You get a binary search tree and two of its nodes p and q (given here as values). Their lowest common ancestor is the deepest node that has both p and q in its subtree; a node counts as being in its own subtree. Return it.
+E: Example: in [6, 2, 8, 0, 4, 7, 9, null, null, 3, 5], p = 2, q = 8 → 6, and p = 2, q = 4 → 2.
+I: If both values are smaller go left, if both are bigger go right; otherwise this node is where they split.
+---
+class Solution:
+    def lowestCommonAncestor(self, root: TreeNode, p: TreeNode, q: TreeNode) -> TreeNode:
+        curr=root
+
+        while curr:     # added: keep walking down until p and q split
+            if curr.val>p.val and curr.val>q.val:
+                curr=curr.left      # fixed: picture went right (smaller values are on the left)
+            elif curr.val<p.val and curr.val<q.val:
+                curr=curr.right     # fixed: picture went left
+            else:
+                return curr
+
+
+root = build_tree([6, 2, 8, 0, 4, 7, 9, None, None, 3, 5])
+p = root.left.right.left     # node 3
+q = root.left.right.right    # node 5
+print(Solution().lowestCommonAncestor(root, p, q).val)
+
+### 236-lowest-common-ancestor-of-a-binary-tree | 236. Lowest Common Ancestor of a Binary Tree | Medium
+Q: Lowest common ancestor in a normal binary tree (p and q given as values here).
+E: Same as the BST version, but in an ordinary binary tree with no ordering of values. Given two nodes p and q (given here as values), return the deepest node that has both of them in its subtree; a node counts as being in its own subtree.
+E: Example: in [3, 5, 1, 6, 2, 0, 8, null, null, 7, 4], p = 5, q = 1 → 3, and p = 5, q = 4 → 5.
+I: Return the node if it is p or q. If both subtrees return something, this node is the answer; otherwise pass up whichever side found one.
+---
+class Solution:
+    def lowestCommonAncestor(self, root: 'TreeNode', p: 'TreeNode', q: 'TreeNode') -> 'TreeNode':
+        if root is None or root==q or root==p:    # fixed: picture had root=p; added the None check
+            return root
+
+        l=self.lowestCommonAncestor(root.left,p,q)     # fixed: self. added
+        r=self.lowestCommonAncestor(root.right,p,q)
+
+        if l and r:
+            return root
+
+        else:
+            return r or l     # fixed: "return" was missing
+
+
+root = build_tree([3, 5, 1, 6, 2, 0, 8, None, None, 7, 4])
+p = root.left.right.left     # node 7
+q = root.right.right         # node 8
+print(Solution().lowestCommonAncestor(root, p, q).val)
+
+### 328-odd-even-linked-list | 328. Odd Even Linked List | Medium
+Q: Group nodes at odd positions first, then nodes at even positions.
+E: You get the head of a linked list. Regroup it so all nodes at odd positions (1st, 3rd, 5th, ...) come first, followed by all nodes at even positions (2nd, 4th, ...). Inside each group keep the original order. Positions are counted, not values.
+E: Example: 1 → 2 → 3 → 4 → 5 → 1 → 3 → 5 → 2 → 4.
+I: Two chains, odd and even, built by skipping one node each time. Finally attach the even chain after the odd chain.
+---
+class Solution:
+    def oddEvenList(self, head: ListNode | None) -> ListNode | None:
+        odd=head
+        even=head.next          # fixed: picture had "even-head.next"
+
+        evenhead=even
+        while even and even.next:
+            odd.next=odd.next.next     # fixed: picture had odd=odd.next.next
+            odd=odd.next               # fixed: picture had odd=next
+
+            even.next=even.next.next   # fixed: picture had even=even.next.next
+            even=even.next
+
+        odd.next=evenhead
+
+
+        return head
+
+
+print(to_list(Solution().oddEvenList(build_list([1, 2, 3, 4, 5]))))
+
+### subset-sum-equals-target | Subset Sum Equals to Target | Medium
+Q: Is there a subset whose sum is exactly target?
+E: You get an array of non-negative numbers and a target. Return True if you can pick some of the numbers (each at most once) so that they add up to exactly target.
+E: Example: arr = [3, 34, 4, 12, 5, 2], target = 9 → True (4 + 5).
+I: dp[t] = can we make sum t. For each number x, go backwards over t so each number is used at most once: dp[t] |= dp[t - x].
+---
+def subsetSum(arr, target):
+    n = len(arr)
+
+    dp = [[False] * (target + 1) for _ in range(n + 1)]
+
+    for i in range(n + 1):
+        dp[i][0] = True
+
+    for i in range(1, n + 1):
+        for j in range(target + 1):
+
+            if arr[i - 1] <= j:
+                dp[i][j] = max(
+                    dp[i - 1][j],
+                    dp[i - 1][j - arr[i - 1]]
+                )
+            else:
+                dp[i][j] = dp[i - 1][j]
+
+    return dp[n][target]
+
+
+print(subsetSum([3, 4, 5, 2], 9))
+
+### 416-partition-equal-subset-sum | 416. Partition Equal Subset Sum | Medium
+Q: Can the array be split into two parts with equal sums?
+E: You get an array of positive numbers. Return True if you can split it into two groups whose sums are equal. Every number must go into exactly one of the groups.
+E: Example: [1, 5, 11, 5] → True ([1, 5, 5] and [11]). [1, 2, 3, 5] → False.
+I: Only if the total is even and some subset sums to total // 2, which is Subset Sum again.
+---
+class Solution:
+    def canPartition(self, nums):
+        total = sum(nums)
+
+        # If total is odd, equal partition is impossible
+        if total % 2 != 0:
+            return False
+
+        target = total // 2
+        n = len(nums)
+
+        dp = [[False] * (target + 1) for _ in range(n + 1)]
+
+        for i in range(n + 1):
+            dp[i][0] = True
+
+        for i in range(1, n + 1):
+            for j in range(target + 1):
+
+                if nums[i - 1] <= j:
+                    dp[i][j] = max(
+                        dp[i - 1][j],
+                        dp[i - 1][j - nums[i - 1]]
+                    )
+                else:
+                    dp[i][j] = dp[i - 1][j]
+
+        return dp[n][target]
+
+
+print(Solution().canPartition([1, 5, 11, 5]))
+
+### 451-sort-characters-by-frequency | 451. Sort Characters By Frequency | Medium
+Q: Rearrange the string so the most frequent characters come first.
+E: You get a string s. Rearrange its characters so the characters that appear most often come first, and all copies of the same character stay together. If two characters appear equally often, either may come first. Uppercase and lowercase are different characters.
+E: Example: "tree" → "eert" ("eetr" is also correct).
+I: Count letters, then bucket them by frequency and read the buckets from high to low.
+---
+def frequencySort(s):     # (def line added; the picture starts at count = ...)
+    count = defaultdict(int)
+    result = ""
+
+    for i in s:
+        count[i] += 1
+
+    heap = []
+
+    for i, j in count.items():
+        heapq.heappush(heap, (-j, i))
+
+    while heap:
+        j, i = heapq.heappop(heap)
+
+        result += i * (-j)
+
+    return result
+
+
+print(frequencySort("tree"))
+
+### 647-palindromic-substrings | 647. Palindromic Substrings | Medium
+Q: Count all palindromic substrings.
+E: You get a string s. Count how many of its substrings (blocks of neighbouring characters) are palindromes. Substrings at different positions count separately, even if they are the same text.
+E: Example: "aaa" → 6: "a", "a", "a", "aa", "aa", "aaa".
+I: Expand around every centre (odd and even); each successful expansion is one more palindrome.
+---
+class Solution:
+    def countSubstrings(self, s: str) -> int:
+        count = 0
+
+        def pal(i, j):
+            total = 0
+
+            while i >= 0 and j < len(s) and s[i] == s[j]:
+                total += 1
+                i -= 1
+                j += 1
+
+            return total
+
+        for i in range(len(s)):
+            count += pal(i, i)
+            count += pal(i, i + 1)
+
+        return count
+
+
+print(Solution().countSubstrings("aaba"))
+
+### closest-to-target | Closest Number to the Target | Easy
+Q: Find the number in the list that is closest to the target.
+E: You get a list of numbers and a target. Return the number in the list whose value is closest to target (the smallest absolute difference).
+E: Example: nums = [1, 3, 8, 10, 15], target = 12 → 10 (it is 2 away; 15 is 3 away).
+I: Keep the best so far and replace it whenever abs(num - target) is smaller than abs(closest - target).
+---
+nums = [1, 3, 5, 8, 10]
+target = 6
+
+closest = nums[0]
+
+for num in nums:
+    if abs(num - target) < abs(closest - target):
+        closest = num
+
+print(closest)
+
+### 658-find-k-closest-elements | 658. Find K Closest Elements | Medium
+Q: Return the k numbers closest to x, in sorted order.
+E: You get a sorted array, a number k and a value x. Return the k numbers from the array that are closest to x, sorted from smallest to largest. When two numbers are equally close, the smaller one wins.
+E: Example: arr = [1, 2, 3, 4, 5], k = 4, x = 3 → [1, 2, 3, 4].
+I: Binary search for the left edge of the k-wide window: compare the distance of arr[mid] and arr[mid + k] to x.
+---
+class Solution:
+    def findClosestElements(self, arr, k, x):
+        left = 0
+        right = len(arr) - k
+
+        while left < right:
+            mid = (left + right) // 2
+
+            if x - arr[mid] > arr[mid + k] - x:
+                left = mid + 1
+            else:
+                right = mid
+
+        return arr[left:left + k]
+
+
+print(Solution().findClosestElements([1, 2, 3, 4, 5, 6, 7], 3, 5))
+
+### 49-group-anagrams | 49. Group Anagrams | Medium
+Q: Group words that are anagrams of each other.
+E: You get a list of words. Two words are anagrams if they use exactly the same letters the same number of times, like "eat" and "tea". Put the words into groups of anagrams and return the groups, in any order.
+E: Example: ["eat", "tea", "tan", "ate", "nat", "bat"] → [["eat", "tea", "ate"], ["tan", "nat"], ["bat"]].
+I: Anagrams have the same sorted letters. Use that sorted string as a hashmap key.
+---
+class Solution:
+    def groupAnagrams(self, strs: list[str]) -> list[list[str]]:
+
+        answer = defaultdict(list)
+
+        for i in strs:
+
+            count = [0] * 26
+
+            for j in i:
+                count[ord(j) - ord('a')] += 1
+
+            answer[tuple(count)].append(i)
+
+        return list(answer.values())
+
+
+print(Solution().groupAnagrams(["eat", "tea", "tan", "ate", "nat", "bat"]))
+
+### 654-maximum-binary-tree | 654. Maximum Binary Tree | Medium
+Q: The maximum becomes the root; the parts to its left and right build the subtrees.
+E: You get an array of distinct numbers. Build a tree from it like this: the biggest number becomes the root; the part of the array left of it builds the left subtree, and the part right of it builds the right subtree, using the same rule again. Return the root.
+E: Example: [3, 2, 1, 6, 0, 5] → root 6, left subtree built from [3, 2, 1], right subtree built from [0, 5].
+I: Recursively find the max in nums[lo..hi], make it the root, then build the two sides.
+---
+class Solution:
+    def constructMaximumBinaryTree(self, nums):
+
+        if not nums:
+            return None
+
+        maxVal = max(nums)
+        index = nums.index(maxVal)
+
+        root = TreeNode(maxVal)
+
+        root.left = self.constructMaximumBinaryTree(nums[:index])
+        root.right = self.constructMaximumBinaryTree(nums[index + 1:])
+
+        return root
+
+
+print(tree_to_list(Solution().constructMaximumBinaryTree([3, 2, 1, 6, 0, 5])))
+
+### 437-path-sum-iii | 437. Path Sum III | Medium
+Q: Count downward paths (starting anywhere) that sum to target.
+E: You get the root of a binary tree and a target sum. Count the paths whose values add up to target. A path may start and end at any node, but it must go downwards (from parent to child only).
+E: Example: for [10, 5, -3, 3, 2, null, 11, 3, -2, null, 1] and target 8 → 3: 5 → 3, 5 → 2 → 1 and -3 → 11.
+I: Prefix sums on a tree: count how many earlier prefixes equal running - target, and undo the count when going back up.
+---
+class Solution:
+    def pathSum(self, root, targetSum):
+        # (these 4 setup lines added; the picture shows only dfs)
+        count = 0
+        hashmap = defaultdict(int)
+        hashmap[0] = 1
+
+        def dfs(node, prefix):
+            nonlocal count
+
+            if not node:
+                return
+
+            prefix += node.val
+
+            diff = prefix - targetSum
+
+            if diff in hashmap:
+                count += hashmap[diff]
+
+            hashmap[prefix] += 1
+
+            dfs(node.left, prefix)
+            dfs(node.right, prefix)
+
+            hashmap[prefix] -= 1
+
+        dfs(root, 0)
+        return count
+
+
+print(Solution().pathSum(build_tree([10, 5, -3, 3, 2, None, 11, 3, -2, None, 1]), 8))
+
+### 662-maximum-width-of-binary-tree | 662. Maximum Width of Binary Tree | Medium
+Q: Widest level, counting the gaps between the end nodes.
+E: You get the root of a binary tree. The width of a level is the distance from its leftmost node to its rightmost node, counting the empty spots between them as if the tree were complete. Return the largest width of any level.
+E: Example: [1, 3, 2, 5, 3, null, 9] → 4: the last level spans 5, 3, (empty), 9.
+I: Number the nodes like a heap (left = 2 × col, right = 2 × col + 1). The width of a level is last col - first col + 1.
+---
+class Solution:
+    def widthOfBinaryTree(self, root):
+        if not root:
+            return 0
+
+        queue = deque([(root, 0)])
+        maxWidth = 0
+
+        while queue:
+            size = len(queue)
+
+            first = queue[0][1]
+            last = queue[-1][1]
+
+            width = last - first + 1
+            maxWidth = max(maxWidth, width)
+
+            for _ in range(size):
+                node, index = queue.popleft()
+
+                if node.left:
+                    queue.append((node.left, 2 * index + 1))
+
+                if node.right:
+                    queue.append((node.right, 2 * index + 2))
+
+        return maxWidth
+
+
+print(Solution().widthOfBinaryTree(build_tree([1, 3, 2, 5, 3, None, 9])))
+
+### 767-reorganize-string | 767. Reorganize String | Medium
+Q: Rearrange so no two neighbours are the same letter (or return "").
+E: You get a string s. Rearrange its characters so that no two neighbouring characters are the same, and return any such arrangement. If it cannot be done, return "".
+E: Example: "aab" → "aba". "aaab" → "".
+I: Always place the most frequent letter left (max-heap), but hold it back one turn so it cannot be placed twice in a row.
+---
+class Solution:
+    def reorganizeString(self, s: str) -> str:
+
+        hashmap = Counter(s)
+
+        maxFreq = 0
+        letter = ""
+
+        # Find the most frequent character
+        for char, freq in hashmap.items():
+            if freq > maxFreq:
+                maxFreq = freq
+                letter = char
+
+        # Check if reorganization is possible
+        if maxFreq > (len(s) + 1) // 2:
+            return ""
+
+        result = [""] * len(s)
+
+        # Fill even indices with most frequent character
+        index = 0
+
+        while hashmap[letter] > 0:
+            result[index] = letter
+            index += 2
+            hashmap[letter] -= 1
+
+        # Fill remaining characters
+        for char in hashmap:
+            while hashmap[char] > 0:
+
+                if index >= len(s):
+                    index = 1
+
+                result[index] = char
+                index += 2
+                hashmap[char] -= 1
+
+        return "".join(result)
+
+
+print(Solution().reorganizeString("aaabbc"))
+
+### 852-peak-index-in-a-mountain-array | 852. Peak Index in a Mountain Array | Medium
+Q: The array goes up then down. Return the index of the top.
+E: You get a mountain array: the values strictly increase up to one top element and then strictly decrease. Return the index of the top, in O(log n) time.
+E: Example: [0, 2, 1, 0] → 1. [0, 10, 5, 2] → 1.
+I: If arr[mid] < arr[mid + 1] you are still climbing, so the peak is to the right.
+---
+class Solution:
+    def peakIndexInMountainArray(self, arr):
+        left = 1
+        right = len(arr) - 2
+
+        while left <= right:
+            mid = (left + right) // 2
+
+            if arr[mid - 1] < arr[mid] > arr[mid + 1]:
+                return mid
+
+            elif arr[mid - 1] < arr[mid]:
+                left = mid + 1
+
+            else:
+                right = mid - 1
+
+
+print(Solution().peakIndexInMountainArray([0, 2, 5, 7, 4, 1]))
+
+### @ref 209-minimum-size-subarray-sum-m2
+### @ref 713-subarray-product-less-than-k-m2
+### @ref 373-find-k-pairs-with-smallest-sums-m2
+### @ref 253-meeting-rooms-ii
+### @ref 973-k-closest-points-to-origin
+### @ref 210-course-schedule-ii

@@ -1,0 +1,840 @@
+@@@ 338-counting-bits
+class Solution:
+    def countBits(self, n: int) -> list[int]:
+        def number(i):
+            binary=""                  # added: binary was never created
+            while i!=0:                # added: loop until every bit is read
+                bit=i&1
+                binary=binary +str(bit)    # fixed: picture had "Str"
+                i=i>>1
+
+            return binary.count("1")   # fixed: picture had "bianry"
+
+        answer=[]       # moved: was inside the for loop (emptied every time)
+        for i in range(n+1):
+            j=number(i)
+
+            answer.append(j)   # fixed: stray "S" at the end removed
+
+        return answer   # fixed: picture had "answers"
+
+
+print(Solution().countBits(8))
+@@@ 617-merge-two-binary-trees
+class Solution:
+    def mergeTrees(self, root1: TreeNode | None, root2: TreeNode | None) -> TreeNode | None:
+        if root1 is None:
+            return root2
+        if root2 is None:
+            return root1
+
+        root1.val=root1.val+root2.val    # fixed: picture had l1 / l2 for root1 / root2
+        root1.left=self.mergeTrees(root1.left,root2.left)     # fixed: result was not saved; self. added
+        root1.right=self.mergeTrees(root1.right,root2.right)  # fixed: picture had mergetrees(l2.right,l2.right)
+        return root1    # added: the picture never returned the tree
+
+
+root = Solution().mergeTrees(build_tree([1, 3, 2, 5]), build_tree([2, 1, 3, None, 4, None, 7]))
+print(tree_to_list(root))
+@@@ 637-average-of-levels-in-binary-tree
+class Solution:
+    def averageOfLevels(self, root: TreeNode | None) -> list[float]:
+        answer=[]
+        queue=deque([root])     # fixed: picture had deque{} (empty, root missing)
+
+        while queue:
+            level=[]
+            size=len(queue)
+
+            for i in range(size):
+                node=queue.popleft()
+                level.append(node.val)
+
+                if node.left:
+                    queue.append(node.left)
+
+                if node.right:
+                    queue.append(node.right)
+
+            # removed: answer.append(level) (it added the whole level list as well as the average)
+
+            avg=sum(level)/len(level)
+
+            answer.append(avg)
+
+        return answer
+
+
+print(Solution().averageOfLevels(build_tree([3, 9, 20, None, None, 15, 7])))
+@@@ 977-squares-of-a-sorted-array
+class Solution:
+    def sortedSquares(self, nums: list[int]) -> list[int]:
+        for i in range(len(nums)):      # fixed: picture had "in len(nums)"
+            nums[i]=nums[i]*nums[i]
+
+        l=0
+        r=len(nums)-1
+        result=[0]*len(nums)            # fixed: picture had [] (result[i] needs the slots to exist)
+        for i in range(len(nums)-1,-1,-1):   # fixed: fill from the back (the biggest square is at one of the ends)
+
+            if nums[l]>nums[r]:         # fixed: picture had nums(l)<nums(r)
+                result[i]=nums[l]       # fixed: () → []
+                l+=1
+            else:
+                result[i]=nums[r]       # fixed: picture had result(len(nums)-1)
+                r-=1
+
+        return result     # fixed: picture had "answer", inside the loop
+
+
+print(Solution().sortedSquares([-4, -1, 0, 3, 10]))
+@@@ 112-path-sum-m2 | 112. Path Sum (Method 2) | Easy | after=112-path-sum
+class Solution:
+    def hasPathSum(self, root: Optional[TreeNode], targetSum: int) -> bool:
+        if root is None:          # fixed: picture had "if is root none"
+            return False          # fixed: lowercase false
+
+        targetSum-=root.val       # fixed: picture had "target"
+
+        if targetSum==0 and not root.left and not root.right:   # fixed: the path must end at a leaf
+            return True           # fixed: lowercase true
+
+        l=self.hasPathSum(root.left,targetSum)    # fixed: self. and the targetSum argument were missing
+        r=self.hasPathSum(root.right,targetSum)
+
+        return l or r
+
+
+print(Solution().hasPathSum(build_tree([5, 4, 8, 11, None, 13, 4, 7, 2]), 22))
+@@@ 252-meeting-rooms
+class Solution:
+    def canAttendMeetings(self, intervals: List[List[int]]) -> bool:
+        intervals.sort()          # fixed: picture had "interval"
+        result=[]
+
+        for start,end in intervals:
+            if not result or start>=result[-1][1]:    # fixed: "and" → "or"; >= because (0,8),(8,10) is fine
+                result.append((start,end))           # fixed: picture had append(strat,end)
+            else:
+                return False      # fixed: picture had just "false"
+        return True               # fixed: lowercase true
+
+
+print(Solution().canAttendMeetings([(0, 30), (5, 10), (15, 20)]))
+@@@ 253-meeting-rooms-ii
+class Solution:     # added: class line
+    def minMeetingRooms(self, intervals):    # fixed: picture named it can_attend_meetings
+        one=[]
+        sec=[]
+
+        for i,j in intervals:
+            one.append(i)
+            sec.append(j)
+
+        one.sort()
+        sec.sort()
+
+        s,e=0,0
+        count=0       # added: count was never set
+        result=0      # added: result was never set
+
+        while s<len(intervals):    # added: the picture compared only once
+            if one[s]<sec[e]:
+                s+=1
+                count+=1
+            else:
+                e+=1
+                count-=1
+
+            result=max(result,count)
+
+        return result     # added
+
+
+print(Solution().minMeetingRooms([(0, 30), (5, 10), (15, 20), (25, 35)]))
+@@@ 98-validate-binary-search-tree
+class Solution:
+    def isValidBST(self, root: TreeNode | None) -> bool:
+        answer=[]
+        def helper(node):
+            if not node:            # added: stop at an empty child
+                return
+
+            helper(node.left)
+            answer.append(node.val)
+            helper(node.right)
+
+        helper(root)    # fixed: picture had "return answer" here, so the check below never ran
+
+
+        for i in range(len(answer)-1):      # fixed: -1 so answer[i+1] stays inside the list
+            if answer[i]>=answer[i+1]:      # fixed: picture had <= and returned true on the first good pair
+                return False
+        return True     # fixed: was inside the loop; lowercase true / false
+
+
+print(Solution().isValidBST(build_tree([5, 3, 8, 1, 4, 7, 9])))
+@@@ 105-construct-binary-tree-from-preorder-and-inorder-traversal
+class Solution:
+    def buildTree(self, preorder: list[int], inorder: list[int]) -> TreeNode | None:
+        if not preorder or not inorder:      # added: an empty list means no tree
+            return None
+
+        rootval=preorder[0]                  # fixed: picture had prenode(0)
+        root=TreeNode(rootval)               # fixed: picture had build=treenode(rootnode)
+        mid=inorder.index(rootval)           # added: mid was never set
+
+        root.left=self.buildTree(preorder[1:mid+1],inorder[:mid])     # fixed: picture had prenode[1+mid:]; result not saved
+        root.right=self.buildTree(preorder[mid+1:],inorder[mid+1:])   # fixed: picture had prenode[:1+mid], inorder[:1+mid]
+
+        return root
+
+
+print(tree_to_list(Solution().buildTree([3, 9, 20, 15, 7], [9, 3, 15, 20, 7])))
+@@@ 152-maximum-product-subarray
+class Solution:
+    def maxProduct(self, nums: list[int]) -> int:
+        ans=float("-inf")     # fixed: picture had answer=0 (later called "ans")
+        leftpro=1             # fixed: picture had left=1
+        rightpro=1            # fixed: picture had right=1
+        n=len(nums)           # added
+
+
+        for i in range(n):    # fixed: picture had range(nums)
+            leftpro=1 if leftpro==0 else leftpro      # fixed: "a==0?1:a" is not Python
+            rightpro=1 if rightpro==0 else rightpro
+
+            leftpro*=nums[i]           # fixed: picture had nums[left]
+            rightpro*=nums[n-1-i]      # fixed: picture had nums[right] (walks in from the end)
+
+            ans=max(ans,max(leftpro,rightpro))
+
+        return ans
+
+
+print(Solution().maxProduct([2, 3, -2, 4, -1]))
+@@@ 208-implement-trie-prefix-tree
+class TrieNode:     # added: the picture's __init__ describes one node
+    def __init__(self):
+        self.children={}     # fixed: self. added
+        self.end=False       # fixed: lowercase false
+
+
+class Trie:
+
+    def __init__(self):
+        self.root=TrieNode()     # added: the trie keeps one root node
+
+    def insert(self, word: str) -> None:
+        node=self.root           # fixed: picture had root=treenode()
+
+        for c in word:
+            if c not in node.children:
+                node.children[c]=TrieNode()   # fixed: picture had children(c)=trienode()
+            node=node.children[c]             # fixed: picture had chilefen(c), inside the if
+        node.end=True            # fixed: picture had "return node.end=true"
+
+    def search(self, word: str) -> bool:
+        node=self.root
+
+        for ch in word:
+            if ch not in node.children:      # fixed: picture had "is not in"
+                return False
+            node=node.children[ch]           # fixed: () → []
+
+        return node.end
+
+    def startsWith(self, prefix: str) -> bool:
+        node=self.root
+
+        for i in prefix:         # fixed: picture had "word"
+            if i not in node.children:
+                return False
+            node=node.children[i]
+
+        return True
+
+
+trie = Trie()
+trie.insert("tree")
+trie.insert("trie")
+print(trie.search("tri"))
+print(trie.startsWith("tri"))
+@@@ 209-minimum-size-subarray-sum-m2 | 209. Minimum Size Subarray Sum (Method 2) | Medium | after=209-minimum-size-subarray-sum
+class Solution:
+    def minSubArrayLen(self, target: int, nums: List[int]) -> int:
+        l=0                     # added: l was never set
+        curr_sum=0              # added: curr_sum was never set
+        mininum=float("inf")    # added: mininum was never set
+
+        for i,r in enumerate(nums):    # fixed: picture had "i,r enmurate nums"
+            curr_sum+=r
+
+            while curr_sum>=target:    # fixed: moved inside the for loop
+                mininum=min(mininum,i-l+1)    # fixed: picture had "miniusm"
+                curr_sum-=nums[l]
+                l+=1
+
+        return mininum if mininum!=float("inf") else 0    # fixed: 0 when no window reaches target
+
+
+print(Solution().minSubArrayLen(7, [2, 3, 1, 2, 4, 3]))
+@@@ 713-subarray-product-less-than-k-m2 | 713. Subarray Product Less Than K (Method 2) | Medium | after=713-subarray-product-less-than-k
+def numSubarrayProductLessThanK(nums, k):    # (def line added; the picture starts at left = 0)
+    left = 0
+    product = 1
+    result = 0
+
+    for right in range(len(nums)):
+        product *= nums[right]
+
+        while left <= right and product >= k:
+            product //= nums[left]
+            left += 1
+
+        result += right - left + 1
+
+    return result
+
+
+print(numSubarrayProductLessThanK([10, 5, 2, 6], 100))
+@@@ 128-longest-consecutive-sequence
+class Solution:
+    def longestConsecutive(self, nums: List[int]) -> int:
+        hashmap={}
+        longest=0              # added: longest was never set
+
+        for num in nums:
+            hashmap[num]=False     # fixed: picture had hashmap(nums)=false
+
+        for num in nums:       # added: the code below sat outside any loop
+            size=1             # moved: was in the first loop
+
+            next=num+1
+            while next in hashmap and hashmap[next]==False:    # fixed: picture checked hashmap(nums)
+                hashmap[next]=True
+                size+=1
+                next+=1
+
+            prev=num-1
+            while prev in hashmap and hashmap[prev]==False:
+                hashmap[prev]=True
+                size+=1
+                prev-=1
+
+
+            longest=max(longest,size)
+
+
+        return longest     # fixed: was outside the function
+
+
+print(Solution().longestConsecutive([100, 4, 200, 1, 3, 2]))
+@@@ 16-3sum-closest
+class Solution:
+    def threeSumClosest(self, nums: list[int], target: int) -> int:
+        nums.sort()
+        maxdifference=float("inf")    # fixed: picture had "maxdifffernece"
+        resultsum=nums[0]+nums[1]+nums[2]
+
+        for i in range(len(nums)-2):  # fixed: missing ":"
+            l=i+1                     # fixed: this block was not indented under the for
+            r=len(nums)-1
+
+            while l<r:
+                summ=nums[i]+nums[l]+nums[r]
+
+                if summ==target:
+                    return summ
+                elif summ<target:
+                    l+=1
+                else:
+                    r-=1
+
+                difference=abs(summ-target)     # fixed: picture had "differrnce" and abs(sum-target)
+                if difference<maxdifference:    # fixed: picture had "differenece"
+                    resultsum=summ
+                    maxdifference=difference
+
+        return resultsum      # fixed: picture had "retunn"
+
+
+print(Solution().threeSumClosest([-1, 2, 1, -4, 3], 1))
+@@@ 17-letter-combinations-of-a-phone-number
+class Solution:
+    def letterCombinations(self, digits: str) -> list[str]:
+        phone={"2":"abc","3":"def","4":"ghi","5":"jkl","6":"mno","7":"pqrs","8":"tuv","9":"wxyz"}   # fixed: picture had "2" twice, "ijk" and "qprs"
+        current=[]
+        result=[]
+
+        def backtrack(i):         # fixed: picture had "backtarck"
+            if i==len(digits):    # fixed: "=" → "=="
+                result.append("".join(current))
+                return
+
+            letters=phone[digits[i]]   # fixed: () → []
+
+            for letter in letters:
+                current.append(letter)
+
+                backtrack(i+1)
+
+                current.pop()
+
+        backtrack(0)     # fixed: picture had "backtarck"
+
+        return result
+
+
+print(Solution().letterCombinations("23"))
+@@@ 40-combination-sum-ii
+class Solution:
+    def combinationSum2(self, candidates: list[int], target: int) -> list[list[int]]:
+        result=[]
+        current=[]
+
+        candidates.sort()     # fixed: picture had "candiates"
+
+        def backtracking(start,total):     # fixed: picture had "backtarcking"
+            if total==target:
+                result.append(current.copy())
+                return
+            if total>target:      # added: stop once the sum is too big
+                return
+
+            for i in range(start,len(candidates)):     # fixed: picture had "canditate"
+                if i>start and candidates[i]==candidates[i-1]:   # fixed: "=" → "==", and i>start so the first copy is still used
+                    continue
+
+                current.append(candidates[i])
+                backtracking(i+1,total+candidates[i])    # fixed: picture had "backtarck"
+                current.pop()       # fixed: picture had "curreent"
+
+        backtracking(0,0)
+
+
+        return result
+
+
+print(Solution().combinationSum2([10, 1, 2, 7, 6, 1, 5], 8))
+@@@ 47-permutations-ii
+class Solution:
+    def permuteUnique(self, nums: list[int]) -> list[list[int]]:
+        result=[]
+        current=[]
+
+        used=[False]*len(nums)     # fixed: picture had false*len(nums)
+        nums.sort()
+
+        def backtrack():           # fixed: picture had "backtarck" and no ":"
+            if len(current)==len(nums):
+                result.append(current.copy())    # fixed: picture had "curret"
+                return
+
+            for i in range(len(nums)):   # fixed: picture had len*(nums); the two checks below were above this loop
+                if used[i]:              # fixed: missing ":"
+                    continue
+
+                if i>0 and nums[i]==nums[i-1] and not used[i-1]:   # fixed: picture had nums[1-1] and used[n-1]
+                    continue
+
+                current.append(nums[i])   # fixed: picture appended the whole list
+                used[i]=True
+
+                backtrack()
+
+                current.pop()
+                used[i]=False
+
+        backtrack()
+        return result
+
+
+print(Solution().permuteUnique([1, 1, 2]))
+@@@ 61-rotate-list
+class Solution(object):
+    def rotateRight(self, head, k):
+        if not head:            # added: an empty list has nothing to rotate
+            return head
+        tail=head
+        curr=head               # added: curr was never set
+        length=0                # added: length was never set
+        while curr:             # fixed: picture had "if curr" (counted one node)
+            length+=1
+            tail=curr           # added: remember the last node
+            curr=curr.next
+        k=k%length
+        if k==0:                # added: rotating by a full length changes nothing
+            return head
+        curr=head
+        for i in range(length-k-1):
+            curr=curr.next
+
+        currentnext=curr.next
+        curr.next=None          # fixed: lowercase none
+        tail.next=head          # fixed: picture had "prer"
+
+        return currentnext      # fixed: picture had "currnetnext"
+
+
+print(to_list(Solution().rotateRight(build_list([1, 2, 3, 4, 5]), 2)))
+@@@ 90-subsets-ii
+class Solution:
+    def subsetsWithDup(self, nums: list[int]) -> list[list[int]]:
+        result=[]
+        current=[]
+
+        nums.sort()
+
+
+        def backtrack(start):     # fixed: picture had "backtarck"
+            result.append(current.copy())    # fixed: picture had "currnet"
+
+            for i in range(start,len(nums)):
+                if i>start and nums[i]==nums[i-1]:    # fixed: picture had num[i]==nums[i+1]
+                    continue
+
+                current.append(nums[i])
+
+                backtrack(i+1)      # fixed: picture had backtarck[i]
+
+                current.pop()
+
+        backtrack(0)     # fixed: picture had "backtarc", inside backtrack
+
+        return result
+
+
+print(Solution().subsetsWithDup([1, 2, 2]))
+@@@ 103-binary-tree-zigzag-level-order-traversal
+class Solution:
+    def zigzagLevelOrder(self, root: TreeNode | None) -> list[list[int]]:
+        answer=[]
+        queue=deque([root])     # fixed: picture had "deqeue"
+        lev=0
+        while queue:
+
+            size=len(queue)
+            level=[]
+
+            for i in range(size):
+
+                node=queue.popleft()
+                level.append(node.val)
+
+                if node.left:
+                    queue.append(node.left)
+
+                if node.right:
+                    queue.append(node.right)    # fixed: picture had level.append(node.right)
+
+            if lev%2==1:           # moved: was inside the for loop
+                level.reverse()    # fixed: picture reversed answer
+
+
+            answer.append(level)   # moved: was inside the for loop
+            lev+=1                 # fixed: picture had "lev=+1"
+
+        return answer     # added
+
+
+print(Solution().zigzagLevelOrder(build_tree([3, 9, 20, 1, 2, 15, 7])))
+@@@ 107-binary-tree-level-order-traversal-ii
+class Solution:
+    def levelOrderBottom(self, root: TreeNode | None) -> list[list[int]]:
+        queue=deque([root])    # fixed: picture had "dequeeu[]"
+        answer=[]
+
+        while queue:
+            level=[]
+            size=len(queue)    # fixed: missing "="
+
+
+            for i in range(size):
+                node=queue.popleft()
+                level.append(node.val)
+
+                if node.left:
+                    queue.append(node.left)
+
+                if node.right:
+                    queue.append(node.right)
+
+            answer.append(level)   # moved: was inside the for loop
+
+        answer.reverse()    # moved: was inside the for loop
+
+        return answer       # moved: was inside the while loop
+
+
+print(Solution().levelOrderBottom(build_tree([3, 9, 20, None, None, 15, 7])))
+@@@ 113-path-sum-ii
+class Solution:
+    def pathSum(self, root: TreeNode | None, targetSum: int) -> list[list[int]]:
+        answer=[]
+        path=[]
+
+
+        def dfs(node,remaining):
+
+            if node is None:      # fixed: lowercase none
+                return
+
+            path.append(node.val)       # fixed: picture had path.remaining(node.val)
+            remaining-=node.val         # fixed: picture had node.value
+
+
+            if not node.left and not node.right:
+                if remaining==0:
+                    answer.append(path.copy())    # fixed: save a copy (path keeps changing)
+
+            dfs(node.left,remaining)
+            dfs(node.right,remaining)   # fixed: picture had "rmemaining"
+
+
+            path.pop()
+
+        dfs(root,targetSum)     # fixed: picture had "targetsum"
+        return answer           # added
+
+
+print(Solution().pathSum(build_tree([5, 4, 8, 11, None, 13, 4, 7, 2, None, None, 5, 1]), 22))
+@@@ 131-palindrome-partitioning
+class Solution:
+    def partition(self, s: str) -> list[list[str]]:
+        result=[]
+        current=[]
+
+
+        def backtrack(start):       # fixed: picture had "backtarck"
+            if start==len(s):       # fixed: picture had start=len(S)
+                result.append(current.copy())
+                return
+
+            for i in range(start,len(s)):     # moved: was inside the if, after return
+                substring=s[start:i+1]        # fixed: picture had s[start,i+1]
+
+                if substring!=substring[::-1]:    # fixed: picture had == (skipped the palindromes) and "sustring"
+                    continue
+
+                current.append(substring)     # fixed: picture had "substraing"
+
+                backtrack(i+1)
+
+                current.pop()
+
+        backtrack(0)     # moved: was inside backtrack
+
+        return result
+
+
+print(Solution().partition("aab"))
+@@@ 216-combination-sum-iii
+class Solution:
+    def combinationSum3(self, k: int, n: int) -> list[list[int]]:
+        result=[]
+        current=[]
+
+        def backtrack(start,total):
+            if len(current)==k and total==n:
+                result.append(current.copy())
+                return
+            if len(current)==k or total>n:    # added: stop once k numbers are used or the sum is too big
+                return
+
+            for i in range(start,10):
+                current.append(i)
+
+                backtrack(i+1,total+i)    # fixed: picture had "backtarck"
+
+                current.pop()
+
+        backtrack(1,0)    # moved: was inside backtrack
+
+        return result     # moved: was inside backtrack
+
+
+print(Solution().combinationSum3(3, 9))
+@@@ 148-sort-list
+class Solution:
+    def sortList(self, head: ListNode | None) -> ListNode | None:
+        if not head or not head.next:    # added: 0 or 1 node is already sorted
+            return head
+
+        slow=head
+        fast=head.next                   # fixed: picture had fast=head (a 2-node list never splits)
+
+
+        while fast and fast.next:        # fixed: picture had "slow and slow.next" and no ":"
+            slow=slow.next
+            fast=fast.next.next
+
+        left=slow.next
+        slow.next=None                   # fixed: lowercase none
+        right=head
+
+        left=self.sortList(left)         # fixed: self. added
+        right=self.sortList(right)
+
+        return self.mergelist(left,right)    # fixed: the merged list was not returned
+
+    def mergelist(self,l1,l2):           # fixed: self added
+        dummy=ListNode(0)                # fixed: picture had listnode(0)
+        tail=dummy
+
+        while l1 and l2:
+            if l1.val<l2.val:
+                tail.next=l1
+                l1=l1.next
+            else:
+                tail.next=l2
+                l2=l2.next
+
+
+            tail=tail.next
+
+        if l1:                 # moved: was inside the while loop
+            tail.next=l1       # fixed: picture had l1=l1.next
+        else:
+            tail.next=l2       # fixed: picture had l2=l2.next
+
+
+        return dummy.next
+
+
+print(to_list(Solution().sortList(build_list([4, 2, 1, 3, 5]))))
+@@@ 210-course-schedule-ii
+class Solution:
+    def findOrder(self, numCourses: int, prerequisites: list[list[int]]) -> list[int]:
+        graph=defaultdict(list)     # fixed: picture had defaultdict(int)
+        indegree={}
+
+        for i in range(numCourses):     # fixed: picture had "in numCourses"
+            indegree[i]=0
+
+        for a,b in prerequisites:       # fixed: picture had "prerequiste"
+            graph[b].append(a)          # fixed: picture had graph(b).append(b)
+            indegree[a]+=1
+
+        queue=deque()     # fixed: picture had [] (popleft needs a deque)
+
+        for course in indegree:
+            if indegree[course]==0:
+                queue.append(course)
+        answer=[]
+        while queue:
+            curr=queue.popleft()        # fixed: missing ")"
+            answer.append(curr)
+
+            for nei in graph[curr]:
+                indegree[nei]-=1        # fixed: picture had "if indegree[nie]-=1:"
+                if indegree[nei]==0:    # removed: indegree[nie]=0
+                    queue.append(nei)
+        if len(answer)!=numCourses:     # fixed: picture had len(answer)=numscourse inside the loop
+            return []
+
+        return answer
+
+
+print(Solution().findOrder(4, [[1, 0], [2, 0], [3, 1], [3, 2]]))
+@@@ 235-lowest-common-ancestor-of-a-binary-search-tree
+class Solution:
+    def lowestCommonAncestor(self, root: TreeNode, p: TreeNode, q: TreeNode) -> TreeNode:
+        curr=root
+
+        while curr:     # added: keep walking down until p and q split
+            if curr.val>p.val and curr.val>q.val:
+                curr=curr.left      # fixed: picture went right (smaller values are on the left)
+            elif curr.val<p.val and curr.val<q.val:
+                curr=curr.right     # fixed: picture went left
+            else:
+                return curr
+
+
+root = build_tree([6, 2, 8, 0, 4, 7, 9, None, None, 3, 5])
+p = root.left.right.left     # node 3
+q = root.left.right.right    # node 5
+print(Solution().lowestCommonAncestor(root, p, q).val)
+@@@ 236-lowest-common-ancestor-of-a-binary-tree
+class Solution:
+    def lowestCommonAncestor(self, root: 'TreeNode', p: 'TreeNode', q: 'TreeNode') -> 'TreeNode':
+        if root is None or root==q or root==p:    # fixed: picture had root=p; added the None check
+            return root
+
+        l=self.lowestCommonAncestor(root.left,p,q)     # fixed: self. added
+        r=self.lowestCommonAncestor(root.right,p,q)
+
+        if l and r:
+            return root
+
+        else:
+            return r or l     # fixed: "return" was missing
+
+
+root = build_tree([3, 5, 1, 6, 2, 0, 8, None, None, 7, 4])
+p = root.left.right.left     # node 7
+q = root.right.right         # node 8
+print(Solution().lowestCommonAncestor(root, p, q).val)
+@@@ 328-odd-even-linked-list
+class Solution:
+    def oddEvenList(self, head: ListNode | None) -> ListNode | None:
+        odd=head
+        even=head.next          # fixed: picture had "even-head.next"
+
+        evenhead=even
+        while even and even.next:
+            odd.next=odd.next.next     # fixed: picture had odd=odd.next.next
+            odd=odd.next               # fixed: picture had odd=next
+
+            even.next=even.next.next   # fixed: picture had even=even.next.next
+            even=even.next
+
+        odd.next=evenhead
+
+
+        return head
+
+
+print(to_list(Solution().oddEvenList(build_list([1, 2, 3, 4, 5]))))
+@@@ 373-find-k-pairs-with-smallest-sums-m2 | 373. Find K Pairs with Smallest Sums (Method 2: heap + visited) | Medium | after=373-find-k-pairs-with-smallest-sums
+class Solution:
+    def kSmallestPairs(self, nums1: list[int], nums2: list[int], k: int) -> list[list[int]]:
+        heap=[]
+        visited=set()      # fixed: picture had "visitied"
+        answer=[]
+
+        heapq.heappush(heap,(nums1[0]+nums2[0],0,0))   # fixed: picture had head.haeppush(num1[0]+num[0],0,0)
+        visited.add((0,0))
+
+        while k and heap:
+            a,i,j=heapq.heappop(heap)              # fixed: picture had a,b,c=heap.heappop(heap)
+            answer.append([nums1[i],nums2[j]])     # fixed: picture had nums[b],nums[c]
+
+            if i+1<len(nums1) and (i+1,j) not in visited:     # fixed: picture had k<len(heap) and if(...); moved into the loop
+                heapq.heappush(heap,(nums1[i+1]+nums2[j],i+1,j))
+                visited.add((i+1,j))
+
+            if j+1<len(nums2) and (i,j+1) not in visited:     # fixed: same as above
+                heapq.heappush(heap,(nums1[i]+nums2[j+1],i,j+1))
+                visited.add((i,j+1))
+
+            k-=1     # moved: was outside the loop
+
+        return answer     # fixed: picture had "asnwer"
+
+
+print(Solution().kSmallestPairs([1, 7, 11], [2, 4, 6], 3))
+@@@ inorder-traversal
+# From your notes ("Bts to array → Inorder"), typed as text, not a picture
+arr=[]                    # fixed: "Arr" → arr
+
+def dfs(node):            # fixed: notes had "Dfs(node)"
+    if not node:          # added: stop at an empty child
+        return
+    dfs(node.left)        # fixed: notes had Dfs(left.node)
+    arr.append(node.val)
+    dfs(node.right)       # fixed: notes had Dfs(right.node)
+
+
+dfs(build_tree([4, 2, 6, 1, 3, 5, 7]))
+print(arr)

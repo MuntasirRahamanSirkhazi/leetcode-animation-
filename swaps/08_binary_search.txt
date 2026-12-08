@@ -1,0 +1,173 @@
+@@@ 704-binary-search
+def binarySearch(nums, target):
+
+    left = 0
+    right = len(nums) - 1
+
+    while left <= right:
+
+        mid = (left + right) // 2
+
+        if nums[mid] == target:
+            return mid
+
+        elif nums[mid] < target:
+            left = mid + 1
+
+        else:
+            right = mid - 1
+
+    return -1
+
+
+print(binarySearch([-4, -1, 0, 3, 5, 9, 12, 17, 21], 12))
+@@@ 34-find-first-and-last-position-of-element-in-sorted-array
+class Solution(object):
+    def searchRange(self, nums, target):
+
+        def findFirst():
+            left = 0
+            right = len(nums) - 1
+            answer = -1
+
+            while left <= right:
+                mid = (left + right) // 2
+
+                if nums[mid] == target:
+                    answer = mid
+                    right = mid - 1
+
+                elif nums[mid] < target:
+                    left = mid + 1
+
+                else:
+                    right = mid - 1
+
+            return answer
+
+        def findLast():
+            left = 0
+            right = len(nums) - 1
+            answer = -1
+
+            while left <= right:
+                mid = (left + right) // 2
+
+                if nums[mid] == target:
+                    answer = mid
+                    left = mid + 1
+
+                elif nums[mid] < target:
+                    left = mid + 1
+
+                else:
+                    right = mid - 1
+
+            return answer
+
+        return [findFirst(), findLast()]
+
+
+print(Solution().searchRange([5, 7, 7, 8, 8, 8, 10], 8))
+@@@ 33-search-in-rotated-sorted-array
+class Solution(object):
+    def search(self, nums, target):
+
+        left = 0
+        right = len(nums) - 1
+
+        while left <= right:
+
+            mid = (left + right) // 2
+
+            if nums[mid] == target:
+                return mid
+
+            # Left half is sorted
+            if nums[left] <= nums[mid]:
+
+                # Target is inside left half
+                if nums[left] <= target < nums[mid]:
+                    right = mid - 1
+                else:
+                    left = mid + 1
+
+            # Right half is sorted
+            else:
+
+                # Target is inside right half
+                if nums[mid] < target <= nums[right]:
+                    left = mid + 1
+                else:
+                    right = mid - 1
+
+        return -1
+
+
+print(Solution().search([4, 5, 6, 7, 0, 1, 2], 0))
+@@@ 153-find-minimum-in-rotated-sorted-array
+class Solution(object):
+    def findMin(self, nums):
+
+        left = 0
+        right = len(nums) - 1
+
+        while left < right:
+
+            mid = (left + right) // 2
+
+            if nums[mid] > nums[right]:
+                left = mid + 1
+            else:
+                right = mid
+
+        return nums[left]
+
+
+print(Solution().findMin([4, 5, 6, 7, 0, 1, 2]))
+@@@ find-maximum-in-rotated-sorted-array
+class Solution(object):
+    def findMax(self, nums):
+
+        left = 0
+        right = len(nums) - 1
+
+        while left < right:
+
+            mid = (left + right + 1) // 2
+
+            if nums[mid] > nums[left]:
+                left = mid
+            else:
+                right = mid - 1
+
+        return nums[left]
+
+
+print(Solution().findMax([4, 5, 6, 7, 0, 1, 2]))
+@@@ 875-koko-eating-bananas
+class Solution:
+    def minEatingSpeed(self, piles: List[int], h: int) -> int:
+        def k_works(k):
+            hours = 0
+            for p in piles:
+                hours += ceil(p / k)
+
+            return hours <= h
+
+        l = 1
+        r = max(piles)
+
+        while l < r:
+            k = (l+r) // 2
+            if k_works(k):
+                r = k
+            else:
+                l = k + 1
+
+        return r
+
+        # Time: O(n * log(max(piles))
+
+
+print(Solution().minEatingSpeed([3, 6, 7, 11], 8))

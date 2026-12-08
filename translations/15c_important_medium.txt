@@ -1,0 +1,690 @@
+Converted versions of problems/15_important_medium.txt, part 3 (same names and order as the Python).
+max() of two True/False values is the same as "or", so Java/C++/JavaScript use ||.
+
+### 442-find-all-duplicates-in-an-array
+--- java
+class Solution {
+    public List<Integer> findDuplicates(int[] nums) {
+        List<Integer> result = new ArrayList<>();
+
+        for (int i = 0; i < nums.length; i++) {
+
+            int index = Math.abs(nums[i]) - 1;
+
+            if (nums[index] < 0) {
+                result.add(index + 1);
+            } else {
+                nums[index] *= -1;
+            }
+        }
+
+        return result;
+    }
+}
+
+
+System.out.println(new Solution().findDuplicates(new int[]{4, 3, 2, 7, 8, 2, 3, 1}));
+--- cpp
+class Solution {
+public:
+    vector<int> findDuplicates(vector<int>& nums) {
+        vector<int> result;
+
+        for (int i = 0; i < nums.size(); i++) {
+
+            int index = abs(nums[i]) - 1;
+
+            if (nums[index] < 0) {
+                result.push_back(index + 1);
+            } else {
+                nums[index] *= -1;
+            }
+        }
+
+        return result;
+    }
+};
+
+
+vector<int> nums = {4, 3, 2, 7, 8, 2, 3, 1};
+print(Solution().findDuplicates(nums));
+--- js
+class Solution {
+    findDuplicates(nums) {
+        const result = [];
+
+        for (let i = 0; i < nums.length; i++) {
+
+            const index = Math.abs(nums[i]) - 1;
+
+            if (nums[index] < 0) {
+                result.push(index + 1);
+            } else {
+                nums[index] *= -1;
+            }
+        }
+
+        return result;
+    }
+}
+
+
+console.log(new Solution().findDuplicates([4, 3, 2, 7, 8, 2, 3, 1]));
+
+### 199-binary-tree-right-side-view
+--- java
+class Solution {
+    public List<Integer> rightSideView(TreeNode root) {
+        List<Integer> answer = new ArrayList<>();
+        Deque<TreeNode> queue = new ArrayDeque<>(List.of(root));
+
+        while (!queue.isEmpty()) {
+            int size = queue.size();
+
+            for (int i = 0; i < size; i++) {
+                TreeNode node = queue.pollFirst();
+
+                if (i == size - 1) {
+                    answer.add(node.val);
+                }
+
+                if (node.left != null) {
+                    queue.addLast(node.left);
+                }
+
+                if (node.right != null) {
+                    queue.addLast(node.right);
+                }
+            }
+        }
+
+        return answer;
+    }
+}
+
+
+System.out.println(new Solution().rightSideView(buildTree(1, 2, 3, null, 5, null, 4)));
+--- cpp
+class Solution {
+public:
+    vector<int> rightSideView(TreeNode* root) {
+        vector<int> answer;
+        deque<TreeNode*> queue = {root};
+
+        while (!queue.empty()) {
+            int size = queue.size();
+
+            for (int i = 0; i < size; i++) {
+                TreeNode* node = queue.front();
+                queue.pop_front();
+
+                if (i == size - 1) {
+                    answer.push_back(node->val);
+                }
+
+                if (node->left) {
+                    queue.push_back(node->left);
+                }
+
+                if (node->right) {
+                    queue.push_back(node->right);
+                }
+            }
+        }
+
+        return answer;
+    }
+};
+
+
+print(Solution().rightSideView(buildTree({1, 2, 3, null, 5, null, 4})));
+--- js
+class Solution {
+    rightSideView(root) {
+        const answer = [];
+        const queue = [root];   // a plain array as the queue: push to the back, shift from the front
+
+        while (queue.length > 0) {
+            const size = queue.length;
+
+            for (let i = 0; i < size; i++) {
+                const node = queue.shift();
+
+                if (i === size - 1) {
+                    answer.push(node.val);
+                }
+
+                if (node.left) {
+                    queue.push(node.left);
+                }
+
+                if (node.right) {
+                    queue.push(node.right);
+                }
+            }
+        }
+
+        return answer;
+    }
+}
+
+
+console.log(new Solution().rightSideView(buildTree([1, 2, 3, null, 5, null, 4])));
+
+### 235-lowest-common-ancestor-of-a-binary-search-tree
+--- java
+class Solution {
+    public TreeNode lowestCommonAncestor(TreeNode root, TreeNode p, TreeNode q) {
+        TreeNode curr = root;
+
+        while (curr != null) {
+            if (curr.val > p.val && curr.val > q.val) {
+                curr = curr.left;
+            } else if (curr.val < p.val && curr.val < q.val) {
+                curr = curr.right;
+            } else {
+                return curr;
+            }
+        }
+        return null;
+    }
+}
+
+
+TreeNode root = buildTree(6, 2, 8, 0, 4, 7, 9, null, null, 3, 5);
+TreeNode p = root.left.right.left;     // node 3
+TreeNode q = root.left.right.right;    // node 5
+System.out.println(new Solution().lowestCommonAncestor(root, p, q).val);
+--- cpp
+class Solution {
+public:
+    TreeNode* lowestCommonAncestor(TreeNode* root, TreeNode* p, TreeNode* q) {
+        TreeNode* curr = root;
+
+        while (curr) {
+            if (curr->val > p->val && curr->val > q->val) {
+                curr = curr->left;
+            } else if (curr->val < p->val && curr->val < q->val) {
+                curr = curr->right;
+            } else {
+                return curr;
+            }
+        }
+        return nullptr;
+    }
+};
+
+
+TreeNode* root = buildTree({6, 2, 8, 0, 4, 7, 9, null, null, 3, 5});
+TreeNode* p = root->left->right->left;     // node 3
+TreeNode* q = root->left->right->right;    // node 5
+print(Solution().lowestCommonAncestor(root, p, q)->val);
+--- js
+class Solution {
+    lowestCommonAncestor(root, p, q) {
+        let curr = root;
+
+        while (curr) {
+            if (curr.val > p.val && curr.val > q.val) {
+                curr = curr.left;
+            } else if (curr.val < p.val && curr.val < q.val) {
+                curr = curr.right;
+            } else {
+                return curr;
+            }
+        }
+    }
+}
+
+
+const root = buildTree([6, 2, 8, 0, 4, 7, 9, null, null, 3, 5]);
+const p = root.left.right.left;     // node 3
+const q = root.left.right.right;    // node 5
+console.log(new Solution().lowestCommonAncestor(root, p, q).val);
+
+### 236-lowest-common-ancestor-of-a-binary-tree
+--- java
+class Solution {
+    public TreeNode lowestCommonAncestor(TreeNode root, TreeNode p, TreeNode q) {
+        if (root == null || root == q || root == p) {
+            return root;
+        }
+
+        TreeNode l = this.lowestCommonAncestor(root.left, p, q);
+        TreeNode r = this.lowestCommonAncestor(root.right, p, q);
+
+        if (l != null && r != null) {
+            return root;
+
+        } else {
+            return r != null ? r : l;
+        }
+    }
+}
+
+
+TreeNode root = buildTree(3, 5, 1, 6, 2, 0, 8, null, null, 7, 4);
+TreeNode p = root.left.right.left;     // node 7
+TreeNode q = root.right.right;         // node 8
+System.out.println(new Solution().lowestCommonAncestor(root, p, q).val);
+--- cpp
+class Solution {
+public:
+    TreeNode* lowestCommonAncestor(TreeNode* root, TreeNode* p, TreeNode* q) {
+        if (root == nullptr || root == q || root == p) {
+            return root;
+        }
+
+        TreeNode* l = this->lowestCommonAncestor(root->left, p, q);
+        TreeNode* r = this->lowestCommonAncestor(root->right, p, q);
+
+        if (l && r) {
+            return root;
+
+        } else {
+            return r ? r : l;
+        }
+    }
+};
+
+
+TreeNode* root = buildTree({3, 5, 1, 6, 2, 0, 8, null, null, 7, 4});
+TreeNode* p = root->left->right->left;     // node 7
+TreeNode* q = root->right->right;          // node 8
+print(Solution().lowestCommonAncestor(root, p, q)->val);
+--- js
+class Solution {
+    lowestCommonAncestor(root, p, q) {
+        if (root === null || root === q || root === p) {
+            return root;
+        }
+
+        const l = this.lowestCommonAncestor(root.left, p, q);
+        const r = this.lowestCommonAncestor(root.right, p, q);
+
+        if (l && r) {
+            return root;
+
+        } else {
+            return r || l;
+        }
+    }
+}
+
+
+const root = buildTree([3, 5, 1, 6, 2, 0, 8, null, null, 7, 4]);
+const p = root.left.right.left;     // node 7
+const q = root.right.right;         // node 8
+console.log(new Solution().lowestCommonAncestor(root, p, q).val);
+
+### 328-odd-even-linked-list
+--- java
+class Solution {
+    public ListNode oddEvenList(ListNode head) {
+        ListNode odd = head;
+        ListNode even = head.next;
+
+        ListNode evenhead = even;
+        while (even != null && even.next != null) {
+            odd.next = odd.next.next;
+            odd = odd.next;
+
+            even.next = even.next.next;
+            even = even.next;
+        }
+
+        odd.next = evenhead;
+
+
+        return head;
+    }
+}
+
+
+System.out.println(toList(new Solution().oddEvenList(buildList(1, 2, 3, 4, 5))));
+--- cpp
+class Solution {
+public:
+    ListNode* oddEvenList(ListNode* head) {
+        ListNode* odd = head;
+        ListNode* even = head->next;
+
+        ListNode* evenhead = even;
+        while (even && even->next) {
+            odd->next = odd->next->next;
+            odd = odd->next;
+
+            even->next = even->next->next;
+            even = even->next;
+        }
+
+        odd->next = evenhead;
+
+
+        return head;
+    }
+};
+
+
+print(toList(Solution().oddEvenList(buildList({1, 2, 3, 4, 5}))));
+--- js
+class Solution {
+    oddEvenList(head) {
+        let odd = head;
+        let even = head.next;
+
+        const evenhead = even;
+        while (even && even.next) {
+            odd.next = odd.next.next;
+            odd = odd.next;
+
+            even.next = even.next.next;
+            even = even.next;
+        }
+
+        odd.next = evenhead;
+
+
+        return head;
+    }
+}
+
+
+console.log(toList(new Solution().oddEvenList(buildList([1, 2, 3, 4, 5]))));
+
+### subset-sum-equals-target
+--- java
+static boolean subsetSum(int[] arr, int target) {
+    int n = arr.length;
+
+    boolean[][] dp = new boolean[n + 1][target + 1];
+
+    for (int i = 0; i <= n; i++) {
+        dp[i][0] = true;
+    }
+
+    for (int i = 1; i <= n; i++) {
+        for (int j = 0; j <= target; j++) {
+
+            if (arr[i - 1] <= j) {
+                dp[i][j] = (
+                    dp[i - 1][j] ||
+                    dp[i - 1][j - arr[i - 1]]
+                );
+            } else {
+                dp[i][j] = dp[i - 1][j];
+            }
+        }
+    }
+
+    return dp[n][target];
+}
+
+
+System.out.println(subsetSum(new int[]{3, 4, 5, 2}, 9));
+--- cpp
+bool subsetSum(vector<int> arr, int target) {
+    int n = arr.size();
+
+    vector<vector<bool>> dp(n + 1, vector<bool>(target + 1, false));
+
+    for (int i = 0; i <= n; i++) {
+        dp[i][0] = true;
+    }
+
+    for (int i = 1; i <= n; i++) {
+        for (int j = 0; j <= target; j++) {
+
+            if (arr[i - 1] <= j) {
+                dp[i][j] = (
+                    dp[i - 1][j] ||
+                    dp[i - 1][j - arr[i - 1]]
+                );
+            } else {
+                dp[i][j] = dp[i - 1][j];
+            }
+        }
+    }
+
+    return dp[n][target];
+}
+
+
+print(subsetSum({3, 4, 5, 2}, 9));
+--- js
+function subsetSum(arr, target) {
+    const n = arr.length;
+
+    const dp = Array.from({ length: n + 1 }, () => new Array(target + 1).fill(false));
+
+    for (let i = 0; i <= n; i++) {
+        dp[i][0] = true;
+    }
+
+    for (let i = 1; i <= n; i++) {
+        for (let j = 0; j <= target; j++) {
+
+            if (arr[i - 1] <= j) {
+                dp[i][j] = (
+                    dp[i - 1][j] ||
+                    dp[i - 1][j - arr[i - 1]]
+                );
+            } else {
+                dp[i][j] = dp[i - 1][j];
+            }
+        }
+    }
+
+    return dp[n][target];
+}
+
+
+console.log(subsetSum([3, 4, 5, 2], 9));
+
+### 416-partition-equal-subset-sum
+--- java
+class Solution {
+    public boolean canPartition(int[] nums) {
+        int total = Arrays.stream(nums).sum();
+
+        // If total is odd, equal partition is impossible
+        if (total % 2 != 0) {
+            return false;
+        }
+
+        int target = total / 2;
+        int n = nums.length;
+
+        boolean[][] dp = new boolean[n + 1][target + 1];
+
+        for (int i = 0; i <= n; i++) {
+            dp[i][0] = true;
+        }
+
+        for (int i = 1; i <= n; i++) {
+            for (int j = 0; j <= target; j++) {
+
+                if (nums[i - 1] <= j) {
+                    dp[i][j] = (
+                        dp[i - 1][j] ||
+                        dp[i - 1][j - nums[i - 1]]
+                    );
+                } else {
+                    dp[i][j] = dp[i - 1][j];
+                }
+            }
+        }
+
+        return dp[n][target];
+    }
+}
+
+
+System.out.println(new Solution().canPartition(new int[]{1, 5, 11, 5}));
+--- cpp
+class Solution {
+public:
+    bool canPartition(vector<int>& nums) {
+        int total = accumulate(nums.begin(), nums.end(), 0);
+
+        // If total is odd, equal partition is impossible
+        if (total % 2 != 0) {
+            return false;
+        }
+
+        int target = total / 2;
+        int n = nums.size();
+
+        vector<vector<bool>> dp(n + 1, vector<bool>(target + 1, false));
+
+        for (int i = 0; i <= n; i++) {
+            dp[i][0] = true;
+        }
+
+        for (int i = 1; i <= n; i++) {
+            for (int j = 0; j <= target; j++) {
+
+                if (nums[i - 1] <= j) {
+                    dp[i][j] = (
+                        dp[i - 1][j] ||
+                        dp[i - 1][j - nums[i - 1]]
+                    );
+                } else {
+                    dp[i][j] = dp[i - 1][j];
+                }
+            }
+        }
+
+        return dp[n][target];
+    }
+};
+
+
+vector<int> nums = {1, 5, 11, 5};
+print(Solution().canPartition(nums));
+--- js
+class Solution {
+    canPartition(nums) {
+        const total = nums.reduce((a, b) => a + b, 0);
+
+        // If total is odd, equal partition is impossible
+        if (total % 2 !== 0) {
+            return false;
+        }
+
+        const target = Math.floor(total / 2);
+        const n = nums.length;
+
+        const dp = Array.from({ length: n + 1 }, () => new Array(target + 1).fill(false));
+
+        for (let i = 0; i <= n; i++) {
+            dp[i][0] = true;
+        }
+
+        for (let i = 1; i <= n; i++) {
+            for (let j = 0; j <= target; j++) {
+
+                if (nums[i - 1] <= j) {
+                    dp[i][j] = (
+                        dp[i - 1][j] ||
+                        dp[i - 1][j - nums[i - 1]]
+                    );
+                } else {
+                    dp[i][j] = dp[i - 1][j];
+                }
+            }
+        }
+
+        return dp[n][target];
+    }
+}
+
+
+console.log(new Solution().canPartition([1, 5, 11, 5]));
+
+### 451-sort-characters-by-frequency
+--- java
+static String frequencySort(String s) {
+    Map<Character, Integer> count = new LinkedHashMap<>();
+    String result = "";
+
+    for (char i : s.toCharArray()) {
+        count.put(i, count.getOrDefault(i, 0) + 1);
+    }
+
+    PriorityQueue<int[]> heap = new PriorityQueue<>(Arrays::compare);
+
+    for (Map.Entry<Character, Integer> e : count.entrySet()) {
+        char i = e.getKey(); int j = e.getValue();
+        heap.offer(new int[]{-j, i});
+    }
+
+    while (!heap.isEmpty()) {
+        int[] top = heap.poll();
+        int j = top[0]; char i = (char) top[1];
+
+        result += String.valueOf(i).repeat(-j);
+    }
+
+    return result;
+}
+
+
+System.out.println(frequencySort("tree"));
+--- cpp
+#include <queue>
+
+string frequencySort(string s) {
+    unordered_map<char, int> count;
+    string result = "";
+
+    for (char i : s) {
+        count[i] += 1;
+    }
+
+    priority_queue<pair<int, char>, vector<pair<int, char>>, greater<>> heap;
+
+    for (auto [i, j] : count) {
+        heap.push({-j, i});
+    }
+
+    while (!heap.empty()) {
+        auto [j, i] = heap.top();
+        heap.pop();
+
+        result += string(-j, i);
+    }
+
+    return result;
+}
+
+
+print(frequencySort("tree"));
+--- js
+// PriorityQueue comes from @datastructures-js/priority-queue
+
+function frequencySort(s) {
+    const count = new Map();
+    let result = "";
+
+    for (const i of s) {
+        count.set(i, (count.get(i) || 0) + 1);
+    }
+
+    const heap = new PriorityQueue((a, b) => a[0] - b[0] || (a[1] < b[1] ? -1 : a[1] > b[1] ? 1 : 0));
+
+    for (const [i, j] of count.entries()) {
+        heap.enqueue([-j, i]);
+    }
+
+    while (!heap.isEmpty()) {
+        const [j, i] = heap.dequeue();
+
+        result += i.repeat(-j);
+    }
+
+    return result;
+}
+
+
+console.log(frequencySort("tree"));

@@ -1,0 +1,677 @@
+Converted versions of problems/09_tree_traversal.txt (same names and order as the Python).
+buildTree / treeToList build and print trees from LeetCode-style level-order lists.
+
+### 104-maximum-depth-of-binary-tree
+--- java
+class Solution {
+    public int maxDepth(TreeNode root) {
+
+        if (root == null) {
+            return 0;
+        }
+
+        int left = this.maxDepth(root.left);
+        int right = this.maxDepth(root.right);
+
+        return 1 + Math.max(left, right);
+    }
+}
+
+
+System.out.println(new Solution().maxDepth(buildTree(3, 9, 20, null, null, 15, 7)));
+--- cpp
+class Solution {
+public:
+    int maxDepth(TreeNode* root) {
+
+        if (!root) {
+            return 0;
+        }
+
+        int left = this->maxDepth(root->left);
+        int right = this->maxDepth(root->right);
+
+        return 1 + max(left, right);
+    }
+};
+
+
+print(Solution().maxDepth(buildTree({3, 9, 20, null, null, 15, 7})));
+--- js
+class Solution {
+    maxDepth(root) {
+
+        if (!root) {
+            return 0;
+        }
+
+        const left = this.maxDepth(root.left);
+        const right = this.maxDepth(root.right);
+
+        return 1 + Math.max(left, right);
+    }
+}
+
+
+console.log(new Solution().maxDepth(buildTree([3, 9, 20, null, null, 15, 7])));
+
+### 226-invert-binary-tree
+--- java
+class Solution {
+    public TreeNode invertTree(TreeNode root) {
+
+        if (root == null) {
+            return null;
+        }
+
+        TreeNode temp = root.left;
+        root.left = root.right;
+        root.right = temp;
+
+        this.invertTree(root.left);
+        this.invertTree(root.right);
+
+        return root;
+    }
+}
+
+
+TreeNode root = buildTree(4, 2, 7, 1, 3, 6, 9);
+System.out.println(treeToList(new Solution().invertTree(root)));
+--- cpp
+class Solution {
+public:
+    TreeNode* invertTree(TreeNode* root) {
+
+        if (!root) {
+            return nullptr;
+        }
+
+        swap(root->left, root->right);
+
+        this->invertTree(root->left);
+        this->invertTree(root->right);
+
+        return root;
+    }
+};
+
+
+TreeNode* root = buildTree({4, 2, 7, 1, 3, 6, 9});
+print(treeToList(Solution().invertTree(root)));
+--- js
+class Solution {
+    invertTree(root) {
+
+        if (!root) {
+            return null;
+        }
+
+        [root.left, root.right] = [root.right, root.left];
+
+        this.invertTree(root.left);
+        this.invertTree(root.right);
+
+        return root;
+    }
+}
+
+
+const root = buildTree([4, 2, 7, 1, 3, 6, 9]);
+console.log(treeToList(new Solution().invertTree(root)));
+
+### 543-diameter-of-binary-tree
+--- java
+class Solution {
+    private int answer;
+
+    // Java has no nested functions, so dfs is a method of the class
+    private int dfs(TreeNode node) {
+
+        if (node == null) {
+            return 0;
+        }
+
+        int left = dfs(node.left);
+        int right = dfs(node.right);
+
+        this.answer = Math.max(this.answer, left + right);
+
+        return 1 + Math.max(left, right);
+    }
+
+    public int diameterOfBinaryTree(TreeNode root) {
+        this.answer = 0;
+
+        dfs(root);
+
+        return this.answer;
+    }
+}
+
+
+System.out.println(new Solution().diameterOfBinaryTree(buildTree(1, 2, 3, 4, 5)));
+--- cpp
+class Solution {
+public:
+    int diameterOfBinaryTree(TreeNode* root) {
+
+        int answer = 0;
+
+        function<int(TreeNode*)> dfs = [&](TreeNode* node) {
+
+            if (!node) {
+                return 0;
+            }
+
+            int left = dfs(node->left);
+            int right = dfs(node->right);
+
+            answer = max(answer, left + right);
+
+            return 1 + max(left, right);
+        };
+
+        dfs(root);
+
+        return answer;
+    }
+};
+
+
+print(Solution().diameterOfBinaryTree(buildTree({1, 2, 3, 4, 5})));
+--- js
+class Solution {
+    diameterOfBinaryTree(root) {
+
+        this.answer = 0;
+
+        const dfs = (node) => {
+
+            if (!node) {
+                return 0;
+            }
+
+            const left = dfs(node.left);
+            const right = dfs(node.right);
+
+            this.answer = Math.max(this.answer, left + right);
+
+            return 1 + Math.max(left, right);
+        };
+
+        dfs(root);
+
+        return this.answer;
+    }
+}
+
+
+console.log(new Solution().diameterOfBinaryTree(buildTree([1, 2, 3, 4, 5])));
+
+### inorder-traversal
+--- java
+// From your notes ("Bts to array → Inorder"), typed as text, not a picture
+List<Integer> arr = new ArrayList<>();
+
+static void dfs(TreeNode node) {
+    if (node == null) {
+        return;
+    }
+    dfs(node.left);
+    arr.add(node.val);
+    dfs(node.right);
+}
+
+
+dfs(buildTree(4, 2, 6, 1, 3, 5, 7));
+System.out.println(arr);
+--- cpp
+// From your notes ("Bts to array → Inorder"), typed as text, not a picture
+vector<int> arr;
+
+void dfs(TreeNode* node) {
+    if (!node) {
+        return;
+    }
+    dfs(node->left);
+    arr.push_back(node->val);
+    dfs(node->right);
+}
+
+
+dfs(buildTree({4, 2, 6, 1, 3, 5, 7}));
+print(arr);
+--- js
+// From your notes ("Bts to array → Inorder"), typed as text, not a picture
+const arr = [];
+
+function dfs(node) {
+    if (!node) {
+        return;
+    }
+    dfs(node.left);
+    arr.push(node.val);
+    dfs(node.right);
+}
+
+
+dfs(buildTree([4, 2, 6, 1, 3, 5, 7]));
+console.log(arr);
+
+### preorder-postorder-traversal
+--- java
+// This tree holds letters, so here TreeNode.val is a String.
+
+// 1. Preorder — Root → Left → Right
+static void preorder(TreeNode root) {
+
+    if (root == null) {
+        return;
+    }
+
+    System.out.println(root.val);
+
+    preorder(root.left);
+    preorder(root.right);
+}
+
+
+// 2. Inorder — Left → Root → Right
+static void inorder(TreeNode root) {
+
+    if (root == null) {
+        return;
+    }
+
+    inorder(root.left);
+
+    System.out.println(root.val);
+
+    inorder(root.right);
+}
+
+
+// 3. Postorder — Left → Right → Root
+static void postorder(TreeNode root) {
+
+    if (root == null) {
+        return;
+    }
+
+    postorder(root.left);
+    postorder(root.right);
+
+    System.out.println(root.val);
+}
+
+
+TreeNode root = buildTree("A", "B", "C", "D", "E", null, "F");
+preorder(root);
+inorder(root);
+postorder(root);
+--- cpp
+// This tree holds letters, so here TreeNode::val is a string.
+
+// 1. Preorder — Root → Left → Right
+void preorder(TreeNode* root) {
+
+    if (!root) {
+        return;
+    }
+
+    print(root->val);
+
+    preorder(root->left);
+    preorder(root->right);
+}
+
+
+// 2. Inorder — Left → Root → Right
+void inorder(TreeNode* root) {
+
+    if (!root) {
+        return;
+    }
+
+    inorder(root->left);
+
+    print(root->val);
+
+    inorder(root->right);
+}
+
+
+// 3. Postorder — Left → Right → Root
+void postorder(TreeNode* root) {
+
+    if (!root) {
+        return;
+    }
+
+    postorder(root->left);
+    postorder(root->right);
+
+    print(root->val);
+}
+
+
+TreeNode* root = buildTree({"A", "B", "C", "D", "E", null, "F"});
+preorder(root);
+inorder(root);
+postorder(root);
+--- js
+// 1. Preorder — Root → Left → Right
+function preorder(root) {
+
+    if (!root) {
+        return;
+    }
+
+    console.log(root.val);
+
+    preorder(root.left);
+    preorder(root.right);
+}
+
+
+// 2. Inorder — Left → Root → Right
+function inorder(root) {
+
+    if (!root) {
+        return;
+    }
+
+    inorder(root.left);
+
+    console.log(root.val);
+
+    inorder(root.right);
+}
+
+
+// 3. Postorder — Left → Right → Root
+function postorder(root) {
+
+    if (!root) {
+        return;
+    }
+
+    postorder(root.left);
+    postorder(root.right);
+
+    console.log(root.val);
+}
+
+
+const root = buildTree(["A", "B", "C", "D", "E", null, "F"]);
+preorder(root);
+inorder(root);
+postorder(root);
+
+### 102-binary-tree-level-order-traversal
+--- java
+import java.util.*;
+
+static List<List<Integer>> levelOrder(TreeNode root) {
+
+    if (root == null) {
+        return new ArrayList<>();
+    }
+
+    Deque<TreeNode> queue = new ArrayDeque<>(List.of(root));
+    List<List<Integer>> answer = new ArrayList<>();
+
+    while (!queue.isEmpty()) {
+
+        int size = queue.size();
+        List<Integer> level = new ArrayList<>();
+
+        for (int i = 0; i < size; i++) {
+
+            TreeNode node = queue.pollFirst();
+            level.add(node.val);
+
+            if (node.left != null) {
+                queue.addLast(node.left);
+            }
+
+            if (node.right != null) {
+                queue.addLast(node.right);
+            }
+        }
+
+        answer.add(level);
+    }
+
+    return answer;
+}
+
+
+System.out.println(levelOrder(buildTree(3, 9, 20, null, null, 15, 7)));
+--- cpp
+#include <deque>
+
+vector<vector<int>> levelOrder(TreeNode* root) {
+
+    if (!root) {
+        return {};
+    }
+
+    deque<TreeNode*> queue = {root};
+    vector<vector<int>> answer;
+
+    while (!queue.empty()) {
+
+        int size = queue.size();
+        vector<int> level;
+
+        for (int i = 0; i < size; i++) {
+
+            TreeNode* node = queue.front();
+            queue.pop_front();
+            level.push_back(node->val);
+
+            if (node->left) {
+                queue.push_back(node->left);
+            }
+
+            if (node->right) {
+                queue.push_back(node->right);
+            }
+        }
+
+        answer.push_back(level);
+    }
+
+    return answer;
+}
+
+
+print(levelOrder(buildTree({3, 9, 20, null, null, 15, 7})));
+--- js
+// A plain array works as the queue: push adds to the back, shift removes from the front.
+
+function levelOrder(root) {
+
+    if (!root) {
+        return [];
+    }
+
+    const queue = [root];
+    const answer = [];
+
+    while (queue.length > 0) {
+
+        const size = queue.length;
+        const level = [];
+
+        for (let i = 0; i < size; i++) {
+
+            const node = queue.shift();
+            level.push(node.val);
+
+            if (node.left) {
+                queue.push(node.left);
+            }
+
+            if (node.right) {
+                queue.push(node.right);
+            }
+        }
+
+        answer.push(level);
+    }
+
+    return answer;
+}
+
+
+console.log(levelOrder(buildTree([3, 9, 20, null, null, 15, 7])));
+
+### 112-path-sum
+--- java
+class Solution {
+
+    public boolean hasPathSum(TreeNode root, int targetSum) {
+        if (root == null) {
+            return false;
+        }
+
+        // 1. Pre-order action: Deduct current node's value
+        targetSum -= root.val;
+
+        // 2. If it's a leaf, check if targetSum reached 0
+        if (root.left == null && root.right == null) {
+            return targetSum == 0;
+        }
+
+        // 3. Pass remaining targetSum down to children
+        return this.hasPathSum(root.left, targetSum) || this.hasPathSum(
+            root.right, targetSum
+        );
+    }
+}
+
+
+System.out.println(new Solution().hasPathSum(buildTree(5, 4, 8, 11, null, 13, 4, 7, 2), 22));
+--- cpp
+class Solution {
+public:
+
+    bool hasPathSum(TreeNode* root, int targetSum) {
+        if (!root) {
+            return false;
+        }
+
+        // 1. Pre-order action: Deduct current node's value
+        targetSum -= root->val;
+
+        // 2. If it's a leaf, check if targetSum reached 0
+        if (!root->left && !root->right) {
+            return targetSum == 0;
+        }
+
+        // 3. Pass remaining targetSum down to children
+        return this->hasPathSum(root->left, targetSum) || this->hasPathSum(
+            root->right, targetSum
+        );
+    }
+};
+
+
+print(Solution().hasPathSum(buildTree({5, 4, 8, 11, null, 13, 4, 7, 2}), 22));
+--- js
+class Solution {
+
+    hasPathSum(root, targetSum) {
+        if (!root) {
+            return false;
+        }
+
+        // 1. Pre-order action: Deduct current node's value
+        targetSum -= root.val;
+
+        // 2. If it's a leaf, check if targetSum reached 0
+        if (!root.left && !root.right) {
+            return targetSum === 0;
+        }
+
+        // 3. Pass remaining targetSum down to children
+        return this.hasPathSum(root.left, targetSum) || this.hasPathSum(
+            root.right, targetSum
+        );
+    }
+}
+
+
+console.log(new Solution().hasPathSum(buildTree([5, 4, 8, 11, null, 13, 4, 7, 2]), 22));
+
+### 112-path-sum-m2
+--- java
+class Solution {
+    public boolean hasPathSum(TreeNode root, int targetSum) {
+        if (root == null) {
+            return false;
+        }
+
+        targetSum -= root.val;
+
+        if (targetSum == 0 && root.left == null && root.right == null) {
+            return true;
+        }
+
+        boolean l = this.hasPathSum(root.left, targetSum);
+        boolean r = this.hasPathSum(root.right, targetSum);
+
+        return l || r;
+    }
+}
+
+
+System.out.println(new Solution().hasPathSum(buildTree(5, 4, 8, 11, null, 13, 4, 7, 2), 22));
+--- cpp
+class Solution {
+public:
+    bool hasPathSum(TreeNode* root, int targetSum) {
+        if (root == nullptr) {
+            return false;
+        }
+
+        targetSum -= root->val;
+
+        if (targetSum == 0 && !root->left && !root->right) {
+            return true;
+        }
+
+        bool l = this->hasPathSum(root->left, targetSum);
+        bool r = this->hasPathSum(root->right, targetSum);
+
+        return l || r;
+    }
+};
+
+
+print(Solution().hasPathSum(buildTree({5, 4, 8, 11, null, 13, 4, 7, 2}), 22));
+--- js
+class Solution {
+    hasPathSum(root, targetSum) {
+        if (root === null) {
+            return false;
+        }
+
+        targetSum -= root.val;
+
+        if (targetSum === 0 && !root.left && !root.right) {
+            return true;
+        }
+
+        const l = this.hasPathSum(root.left, targetSum);
+        const r = this.hasPathSum(root.right, targetSum);
+
+        return l || r;
+    }
+}
+
+
+console.log(new Solution().hasPathSum(buildTree([5, 4, 8, 11, null, 13, 4, 7, 2]), 22));

@@ -1,0 +1,294 @@
+@@@ 643-maximum-average-subarray-i
+class Solution:
+    def findMaxAverage(self, nums: List[int], k: int) -> float:
+        n = len(nums)
+        cur_sum = 0
+
+        for i in range(k):
+            cur_sum += nums[i]
+
+        max_avg = cur_sum / k
+
+        l = 0
+        for r in range(k, n):
+            cur_sum += nums[r]
+            cur_sum -= nums[l]
+            l += 1  # Don't forget to slide the left boundary!
+
+            avg = cur_sum / k
+            max_avg = max(max_avg, avg)
+
+        return max_avg
+
+
+print(Solution().findMaxAverage([1, 12, -5, -6, 50, 3], 4))
+@@@ 209-minimum-size-subarray-sum
+class Solution:
+    def minSubArrayLen(self, target: int, nums: List[int]) -> int:
+        min_length = float('inf')
+        summ = 0
+        l = 0
+
+        for r in range(len(nums)):
+            summ += nums[r]
+
+            while summ >= target:
+                min_length = min(min_length, r-l+1)
+                summ -= nums[l]
+                l += 1
+
+        return min_length if min_length < float('inf') else 0
+        # Time: O(n)
+        # Space: O(1)
+
+
+print(Solution().minSubArrayLen(7, [2, 3, 1, 2, 4, 3]))
+@@@ 3-longest-substring-without-repeating-characters
+class Solution:
+    def lengthOfLongestSubstring(self, s: str):
+        charSet = set()
+        l = 0
+        res = 0
+
+        for r in range(len(s)):
+            while s[r] in charSet:
+                charSet.remove(s[l])
+                l += 1
+            charSet.add(s[r])
+            res = max(res, r - l + 1)
+        return res
+
+
+print(Solution().lengthOfLongestSubstring("abcabcbb"))
+@@@ 904-fruit-into-baskets
+class Solution:
+    def totalFruit(self, fruits: List[int]) -> int:
+        count = collections.defaultdict(int) # fruitType -> countInBasket
+        l, total, res = 0, 0, 0
+        for r in range(len(fruits)):
+            count[fruits[r]] += 1   # picture had fruit[r] (typo) - fixed so it runs
+            total += 1
+
+            while len(count) > 2:
+                f = fruits[l]
+                count[f] -= 1
+                total -= 1
+                l += 1
+                if not count[f]:
+                    count.pop(f)
+
+            res = max(res, total)
+        return res   # added: the picture ends before the return
+
+
+print(Solution().totalFruit([1, 2, 3, 2, 2, 1, 3]))
+@@@ 1004-max-consecutive-ones-iii
+import collections
+
+class Solution(object):
+    def longestOnes(self, nums, k):
+
+        count = collections.defaultdict(int)
+
+        left = 0
+        total = 0
+        answer = 0
+
+        for right in range(len(nums)):
+
+            count[nums[right]] += 1
+            total += 1
+
+            while count[0] > k:
+
+                num = nums[left]
+
+                count[num] -= 1
+                total -= 1
+                left += 1
+
+            answer = max(answer, total)
+
+        return answer
+
+
+print(Solution().longestOnes([1, 1, 0, 0, 1, 1, 1, 0, 1], 2))
+@@@ 424-longest-repeating-character-replacement
+import collections
+
+class Solution(object):
+    def characterReplacement(self, s, k):
+
+        count = collections.defaultdict(int)
+
+        left = 0
+        max_freq = 0
+        answer = 0
+
+        for right in range(len(s)):
+
+            count[s[right]] += 1
+
+            max_freq = max(max_freq, count[s[right]])
+
+            while (right - left + 1) - max_freq > k:
+
+                count[s[left]] -= 1
+                left += 1
+
+            answer = max(answer, right - left + 1)
+
+        return answer
+
+
+print(Solution().characterReplacement("AABABBA", 1))
+@@@ 567-permutation-in-string
+import collections
+
+class Solution(object):
+    def checkInclusion(self, s1, s2):
+
+        need = collections.defaultdict(int)
+        window = collections.defaultdict(int)
+
+        for char in s1:
+            need[char] += 1
+
+        left = 0
+
+        for right in range(len(s2)):
+
+            window[s2[right]] += 1
+
+            # Keep window same size as s1
+            while right - left + 1 > len(s1):
+
+                window[s2[left]] -= 1
+                if window[s2[left]] == 0:    # added: drop letters whose count is 0,
+                    del window[s2[left]]     #        or window == need is never True
+                left += 1
+
+            # Check if frequencies are same
+            if window == need:
+                return True
+
+        return False
+
+
+print(Solution().checkInclusion("ab", "eidbaooo"))
+@@@ 713-subarray-product-less-than-k
+class Solution(object):
+    def numSubarrayProductLessThanK(self, nums, k):
+
+        if k <= 1:
+            return 0
+
+        left = 0
+        product = 1
+        answer = 0
+
+        for right in range(len(nums)):
+
+            product *= nums[right]
+
+            while product >= k:
+                product //= nums[left]
+                left += 1
+
+            answer += right - left + 1
+
+        return answer
+
+
+print(Solution().numSubarrayProductLessThanK([10, 5, 2, 6], 100))
+@@@ 239-sliding-window-maximum
+class Solution(object):
+
+    def getMax(self, arr):
+
+        stack = []
+
+        for num in arr:
+
+            while stack and stack[-1] < num:
+                stack.pop()
+
+            stack.append(num)
+
+        return stack[0]
+
+
+    def maxSlidingWindow(self, nums, k):
+
+        answer = []
+
+        for i in range(len(nums) - k + 1):
+
+            window = nums[i:i + k]
+
+            maximum = self.getMax(window)
+
+            answer.append(maximum)
+
+        return answer
+
+
+print(Solution().maxSlidingWindow([1, 3, -1, -3, 5, 3, 6, 7], 3))
+@@@ majority-element-longest-run | Majority Element + Longest Run of It | Easy | after=239-sliding-window-maximum
+Q: Find the majority element (Boyer-Moore voting), then the longest contiguous run of that element.
+I: Function 1 keeps a candidate and a vote count. Function 2 scans once, growing curr_len while the value matches and resetting it to 0 otherwise.
+---
+def majorityElement(num: list[int]) -> int:
+    majority = num[0]
+    votes = 1
+
+    for x in num[1:]:
+        if votes == 0:
+            votes += 1
+            majority = x
+        elif majority == x:
+            votes += 1
+        else:
+            votes -= 1
+
+    return majority
+
+
+# Function 2: Find the longest contiguous subarray of that candidate
+def longest_subarray_of_element(nums: list[int], target: int) -> int:
+    max_len = 0
+    curr_len = 0
+
+    for num in nums:
+        if num == target:
+            curr_len += 1
+            max_len = max(max_len, curr_len)
+        else:
+            curr_len = 0
+
+    return max_len
+
+
+nums = [2, 2, 1, 2, 2, 2, 1]
+m = majorityElement(nums)
+print(m, longest_subarray_of_element(nums, m))
+@@@ 121-best-time-to-buy-and-sell-stock
+class Solution:
+
+    def maxProfit(self, prices: list[int]) -> int:
+        l = 0  # Buy day
+        max_profit = 0
+
+        for r in range(1, len(prices)):  # Sell day
+            # Did we find a profitable transaction?
+            if prices[r] > prices[l]:
+                profit = prices[r] - prices[l]
+                max_profit = max(max_profit, profit)
+            else:
+                # We found an even cheaper price to buy! Move left pointer here
+                l = r
+
+        return max_profit
+
+
+print(Solution().maxProfit([7, 1, 5, 3, 6, 4]))

@@ -1,0 +1,464 @@
+@@@ 876-middle-of-the-linked-list
+class Solution(object):
+    def middleNode(self, head):
+        slow = head
+        fast = head
+
+        while fast and fast.next:
+            slow = slow.next
+            fast = fast.next.next
+
+        return slow
+
+
+head = build_list([1, 2, 3, 4, 5, 6])
+print(Solution().middleNode(head).val)
+@@@ 141-linked-list-cycle
+class Solution(object):
+    def hasCycle(self, head):
+        slow = head
+        fast = head
+
+        while fast and fast.next:
+            slow = slow.next
+            fast = fast.next.next
+
+            if slow == fast:
+                return True
+
+        return False
+
+
+head = build_list([3, 2, 0, -4])
+head.next.next.next.next = head.next
+print(Solution().hasCycle(head))
+@@@ 142-linked-list-cycle-ii
+class Solution:
+    def detectCycle(self, head: Optional[ListNode]) -> Optional[ListNode]:
+        # Start both from head
+        slow = head
+        fast = head
+
+        # Advance both at different speeds until they meet once
+        while fast and fast.next:
+            fast = fast.next.next
+            slow = slow.next
+
+            # As soon as they meet, start from the head again
+            # and move at the same speed
+            if slow == fast:
+                while head != slow:
+                    head = head.next
+                    slow = slow.next
+                return slow
+
+        return None
+
+
+head = build_list([3, 2, 0, -4, 5])
+head.next.next.next.next.next = head.next.next
+print(Solution().detectCycle(head).val)
+@@@ 202-happy-number
+def is_happy(n):
+    seen = set()  # Remember numbers we've seen
+
+    while True:
+        # Step 1: Convert number to list of digits
+        # Example: 19 → ['1', '9'] → [1, 9]
+        digits = [int(d) for d in str(n)]
+
+        # Step 2: Sum of squares of each digit
+        # 1² + 9² = 1 + 81 = 82
+        total = 0
+        for digit in digits:
+            total += digit ** 2
+
+        # Step 3: Check if happy (reached 1)
+        if total == 1:
+            return True
+
+        # Step 4: Check if we saw this number before (loop!)
+        if total in seen:
+            return False
+
+        # Step 5: Remember this number and continue
+        seen.add(total)
+        n = total  # Use this number for next round
+
+
+print(is_happy(19))
+@@@ 202-happy-number-m2 | 202. Happy Number (Method 2: math) | Easy | after=202-happy-number
+def is_happy(n):
+    used_integers = set()  # Remember numbers we've seen (to detect loops)
+
+    while True:
+        # Step 1: Calculate sum of squares of digits
+        total_sum = 0
+        while n != 0:
+            digit = n % 10           # Get last digit (e.g., 37 % 10 = 7)
+            total_sum += digit ** 2  # Add square of digit
+            n = n // 10              # Remove last digit (e.g., 37 // 10 = 3)
+
+        # Step 2: Check if we reached 1 (happy!)
+        if total_sum == 1:
+            return True
+
+        # Step 3: Check if we've seen this number before (infinite loop!)
+        if total_sum in used_integers:
+            return False
+
+        # Step 4: Remember this number and continue
+        used_integers.add(total_sum)
+        n = total_sum  # Repeat with the new number
+
+
+# Test it!
+print(is_happy(19))
+@@@ 287-find-the-duplicate-number
+class Solution:
+    def findDuplicate(self, nums: List[int]) -> int:
+        seen = set()          # Remember numbers we've seen
+
+        for i in nums:        # Go through each number
+            if i in seen:     # Have we seen this before?
+                return i      # Found the duplicate!
+
+            seen.add(i)       # Remember this number
+
+
+print(Solution().findDuplicate([1, 3, 4, 2, 2]))
+@@@ 287-find-the-duplicate-number-m2 | 287. Find the Duplicate Number (Method 2: fast & slow) | Medium | after=287-find-the-duplicate-number
+class Solution:
+    def findDuplicate(self, nums: List[int]) -> int:
+        # Phase 1: Find intersection point of two runners
+        slow = nums[0]
+        fast = nums[0]
+
+        while True:
+            slow = nums[slow]        # Move 1 step
+            fast = nums[nums[fast]]  # Move 2 steps
+            if slow == fast:
+                break
+
+        # Phase 2: Find entrance to the cycle (the duplicate)
+        slow = nums[0]  # Reset to start
+        while slow != fast:
+            slow = nums[slow]  # Both move 1 step
+            fast = nums[fast]
+
+        return slow
+
+
+print(Solution().findDuplicate([1, 3, 4, 2, 2]))
+@@@ singly-linked-list-traversal | Singly Linked List: Traversal (6 methods) | Easy | after=287-find-the-duplicate-number-m2
+Q: Walk through a singly linked list: print it, collect values, count nodes, search, get by index, and recurse.
+I: Every traversal is the same loop: start at head, do something with current, then current = current.next until it is None.
+---
+# Method 1: Basic Traversal (While Loop)
+def traverse(head):
+    current = head           # Start at the head
+
+    while current:           # Keep going until we hit None
+        print(current.val)   # Do something with current node
+        current = current.next  # Move to next node
+
+    print("Done!")
+
+# Example
+head = ListNode(1)
+head.next = ListNode(2)
+head.next.next = ListNode(3)
+
+traverse(head)
+# Output: 1, 2, 3, Done!
+
+
+# Method 2: Collect All Values into a List
+def get_values(head):
+    values = []
+    current = head
+
+    while current:
+        values.append(current.val)
+        current = current.next
+
+    return values
+
+# Example
+head = ListNode(1, ListNode(2, ListNode(3)))
+print(get_values(head))  # [1, 2, 3]
+
+
+# Method 3: Count Nodes
+def count_nodes(head):
+    count = 0
+    current = head
+
+    while current:
+        count += 1
+        current = current.next
+
+    return count
+
+# Example
+head = ListNode(1, ListNode(2, ListNode(3)))
+print(count_nodes(head))  # 3
+
+
+# Method 4: Find a Specific Value
+def find_value(head, target):
+    current = head
+
+    while current:
+        if current.val == target:
+            return True      # Found it!
+        current = current.next
+
+    return False             # Not found
+
+# Example
+head = ListNode(1, ListNode(2, ListNode(3)))
+print(find_value(head, 2))  # True
+print(find_value(head, 5))  # False
+
+
+# Method 5: Get Node at Specific Index
+def get_at_index(head, index):
+    current = head
+    count = 0
+
+    while current:
+        if count == index:
+            return current.val
+        count += 1
+        current = current.next
+
+    return None  # Index out of bounds
+
+# Example
+head = ListNode(10, ListNode(20, ListNode(30)))
+print(get_at_index(head, 1))  # 20 (index 1)
+
+
+# Method 6: Recursive Traversal
+def traverse_recursive(node):
+    if node is None:        # Base case: end of list
+        return
+
+    print(node.val)         # Do something
+    traverse_recursive(node.next)  # Go to next
+
+# Example
+head = ListNode(1, ListNode(2, ListNode(3)))
+traverse_recursive(head)
+# Output: 1, 2, 3
+@@@ singly-linked-list-insert
+def insert_at_head(head, val):
+    # Create new node
+    new_node = ListNode(val)
+
+    # New node points to old head
+    new_node.next = head
+
+    # New node becomes the new head
+    return new_node  # Return new head!
+
+# Example
+head = ListNode(2, ListNode(3, ListNode(4)))
+print("Before:", end=" "); print_list(head)  # 2 → 3 → 4
+
+head = insert_at_head(head, 1)
+print("After:", end=" "); print_list(head)   # 1 → 2 → 3 → 4
+
+
+def insert_at_tail(head, val):
+    new_node = ListNode(val)
+
+    # If list is empty, new node is the head
+    if head is None:
+        return new_node
+
+    # Traverse to find the last node
+    current = head
+    while current.next:      # Stop at last node (where next is None)
+        current = current.next
+
+    # Last node points to new node
+    current.next = new_node
+
+    return head  # Head doesn't change
+
+
+def insert_at_position(head, val, position):
+    # Insert at beginning
+    if position == 0:
+        return insert_at_head(head, val)
+
+    new_node = ListNode(val)
+    current = head
+
+    # Move to node BEFORE insertion point
+    for i in range(position - 1):
+        if current is None:  # Position out of bounds
+            return head
+        current = current.next
+
+    # If position is valid
+    if current:
+        # New node points to next node
+        new_node.next = current.next
+        # Current node points to new node
+        current.next = new_node
+
+    return head
+
+
+head = insert_at_tail(head, 6)
+print_list(head)
+head = insert_at_position(head, 5, 4)
+print_list(head)
+@@@ singly-linked-list-delete
+def delete_head(head):
+    # If list is empty
+    if head is None:
+        return None
+
+    # New head is the next node
+    new_head = head.next
+
+    # Optional: clean up old head
+    head.next = None
+
+    return new_head  # Return new head!
+
+
+def delete_tail(head):
+    # If empty or only one node
+    if head is None or head.next is None:
+        return None
+
+    current = head
+
+    # Go to second last node (where next.next is None)
+    while current.next.next:
+        current = current.next
+
+    # Remove last node
+    current.next = None
+
+    return head
+
+
+def delete_at_position(head, position):
+    # If empty list
+    if head is None:
+        return None
+
+    # Delete head (position 0)
+    if position == 0:
+        return head.next
+
+    current = head
+
+    # Go to node BEFORE the one to delete
+    for i in range(position - 1):
+        if current.next is None:  # Position out of bounds
+            return head
+        current = current.next
+
+    # If position is valid
+    if current.next:
+        # Skip the node to delete
+        current.next = current.next.next
+
+    return head
+
+
+def delete_by_value(head, val):
+    # If empty
+    if head is None:
+        return None
+
+    # If head has the value
+    if head.val == val:
+        return head.next
+
+    current = head
+
+    # Search for the value
+    while current.next:
+        if current.next.val == val:
+            # Found it! Skip this node
+            current.next = current.next.next
+            return head  # Done!
+        current = current.next
+
+
+head = build_list([1, 2, 3, 4, 5, 6])
+head = delete_head(head)
+print_list(head)
+head = delete_tail(head)
+print_list(head)
+head = delete_at_position(head, 1)
+print_list(head)
+head = delete_by_value(head, 4)
+print_list(head)
+@@@ 203-remove-linked-list-elements
+def delete_all_by_value(head, val):
+    # Handle empty list
+    if head is None:
+        return None
+
+    # Handle multiple values at head
+    while head and head.val == val:
+        head = head.next
+
+    current = head
+
+    # Delete from rest of list
+    while current and current.next:
+        if current.next.val == val:
+            current.next = current.next.next  # Skip it
+            # Don't move current, check next again
+        else:
+            current = current.next  # Move forward
+
+    return head
+
+
+print_list(delete_all_by_value(build_list([1, 2, 6, 3, 6, 4]), 6))
+@@@ 19-remove-nth-node-from-end-of-list
+class Solution:
+    def removeNthFromEnd(self, head: Optional[ListNode], n: int) -> Optional[ListNode]:
+        # Step 1: Find length of list
+        length = 0
+        current = head
+        while current:
+            length += 1
+            current = current.next
+
+        # Step 2: Convert "nth from end" to "position from start"
+        # n=1 from end = last element = position length-1
+        # n=2 from end = second last = position length-2
+        position = length - n  # 0-indexed position to delete
+
+        # Step 3: Use your delete_at_position logic!
+
+        # Delete head (position 0)
+        if position == 0:
+            return head.next
+
+        current = head
+
+        # Go to node BEFORE the one to delete
+        for i in range(position - 1):
+            current = current.next
+
+        # Skip the node to delete
+        if current.next:
+            current.next = current.next.next
+
+        return head
+
+
+print(to_list(Solution().removeNthFromEnd(build_list([1, 2, 3, 4, 5]), 2)))

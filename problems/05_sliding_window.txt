@@ -1,0 +1,420 @@
+@pattern Sliding Window
+@key sliding-window
+@when "Subarray" or "substring" (a contiguous block) plus "longest / shortest / maximum / minimum / distinct / at most k".
+@tip Grow the window by moving r; shrink it from l while it breaks the rule.
+@tip Window length is r - l + 1. There are len(nums) - k + 1 windows of size k.
+@tip Fixed size k: add nums[r], remove nums[r - k].
+@tip Suggested order: 643 → 209 → 3 → 904 → 1004 → 424 → 567 → 713 → 239.
+
+### 643-maximum-average-subarray-i | 643. Maximum Average Subarray I | Easy
+Q: Find the maximum average of any subarray of length k.
+E: You get an integer array nums and a number k. Among all contiguous subarrays of exactly k elements, find the one with the largest average and return that average.
+E: Example: nums = [1, 12, -5, -6, 50, 3], k = 4 → 12.75, from [12, -5, -6, 50] (sum 51 / 4).
+I: Fixed-size window: sum the first k, then slide by adding nums[r] and removing the element that leaves.
+V: https://youtu.be/UdUUnoiLkPg
+---
+class Solution:
+    def findMaxAverage(self, nums: List[int], k: int) -> float:
+        n = len(nums)
+        cur_sum = 0
+
+        for i in range(k):
+            cur_sum += nums[i]
+
+        max_avg = cur_sum / k
+
+        l = 0
+        for r in range(k, n):
+            cur_sum += nums[r]
+            cur_sum -= nums[l]
+            l += 1  # Don't forget to slide the left boundary!
+
+            avg = cur_sum / k
+            max_avg = max(max_avg, avg)
+
+        return max_avg
+
+
+print(Solution().findMaxAverage([1, 12, -5, -6, 50, 3], 4))
+
+### 209-minimum-size-subarray-sum | 209. Minimum Size Subarray Sum | Medium
+Q: Smallest length of a subarray whose sum is at least target.
+E: You get an array of positive numbers and a target. Find the shortest contiguous subarray whose sum is at least target, and return its length. Return 0 if even the whole array is not enough.
+E: Example: target = 7, nums = [2, 3, 1, 2, 4, 3] → 2, because [4, 3] sums to 7.
+I: Grow r and add. While the sum is big enough, record the length and shrink from l.
+V: https://youtu.be/RG17VCQOFpg
+---
+class Solution:
+    def minSubArrayLen(self, target: int, nums: List[int]) -> int:
+        min_length = float('inf')
+        summ = 0
+        l = 0
+
+        for r in range(len(nums)):
+            summ += nums[r]
+
+            while summ >= target:
+                min_length = min(min_length, r-l+1)
+                summ -= nums[l]
+                l += 1
+
+        return min_length if min_length < float('inf') else 0
+        # Time: O(n)
+        # Space: O(1)
+
+
+print(Solution().minSubArrayLen(7, [2, 3, 1, 2, 4, 3]))
+
+### 209-minimum-size-subarray-sum-m2 | 209. Minimum Size Subarray Sum (Method 2) | Medium
+Q: Smallest length of a subarray whose sum is at least target.
+E: You get an array of positive numbers and a target. Find the shortest contiguous subarray whose sum is at least target, and return its length. Return 0 if even the whole array is not enough.
+E: Example: target = 7, nums = [2, 3, 1, 2, 4, 3] → 2, because [4, 3] sums to 7.
+I: Grow r and add. While the sum is big enough, record the length and shrink from l.
+V: https://youtu.be/RG17VCQOFpg
+---
+class Solution:
+    def minSubArrayLen(self, target: int, nums: List[int]) -> int:
+        l=0                     # added: l was never set
+        curr_sum=0              # added: curr_sum was never set
+        mininum=float("inf")    # added: mininum was never set
+
+        for i,r in enumerate(nums):    # fixed: picture had "i,r enmurate nums"
+            curr_sum+=r
+
+            while curr_sum>=target:    # fixed: moved inside the for loop
+                mininum=min(mininum,i-l+1)    # fixed: picture had "miniusm"
+                curr_sum-=nums[l]
+                l+=1
+
+        return mininum if mininum!=float("inf") else 0    # fixed: 0 when no window reaches target
+
+
+print(Solution().minSubArrayLen(7, [2, 3, 1, 2, 4, 3]))
+
+### 3-longest-substring-without-repeating-characters | 3. Longest Substring Without Repeating Characters | Medium
+Q: Length of the longest substring with no repeated characters.
+E: You get a string s. Find the longest substring (a block of neighbouring characters) in which no character appears twice, and return its length.
+E: Example: "abcabcbb" → 3 ("abc"). "pwwkew" → 3 ("wke").
+I: Keep the window's characters in a set. If s[r] is already inside, remove from the left until it is gone, then add s[r].
+V: https://youtu.be/wiGpQwVHdE0
+---
+class Solution:
+    def lengthOfLongestSubstring(self, s: str):
+        charSet = set()
+        l = 0
+        res = 0
+
+        for r in range(len(s)):
+            while s[r] in charSet:
+                charSet.remove(s[l])
+                l += 1
+            charSet.add(s[r])
+            res = max(res, r - l + 1)
+        return res
+
+
+print(Solution().lengthOfLongestSubstring("abcabcbb"))
+
+### 904-fruit-into-baskets | 904. Fruit Into Baskets | Medium
+Q: Longest subarray with at most 2 different values (two baskets, one fruit type each).
+E: A row of trees is given as an array fruits, where fruits[i] is the type of fruit on tree i. You have two baskets, and each basket holds only one type of fruit (any amount). Starting at any tree, you pick one fruit from every tree moving right and must stop when a tree's fruit fits in neither basket. Return the most fruit you can pick, which is the longest subarray with at most 2 different values.
+E: Example: fruits = [1, 2, 3, 2, 2] → 4, picking [2, 3, 2, 2].
+I: Count fruit types in the window with a hashmap. When there are more than 2 types, shrink from l and delete types whose count hits 0.
+V: https://youtu.be/Oi09pnLLy78
+---
+class Solution:
+    def totalFruit(self, fruits: List[int]) -> int:
+        count = collections.defaultdict(int) # fruitType -> countInBasket
+        l, total, res = 0, 0, 0
+        for r in range(len(fruits)):
+            count[fruits[r]] += 1   # picture had fruit[r] (typo) - fixed so it runs
+            total += 1
+
+            while len(count) > 2:
+                f = fruits[l]
+                count[f] -= 1
+                total -= 1
+                l += 1
+                if not count[f]:
+                    count.pop(f)
+
+            res = max(res, total)
+        return res   # added: the picture ends before the return
+
+
+print(Solution().totalFruit([1, 2, 3, 2, 2, 1, 3]))
+
+### 1004-max-consecutive-ones-iii | 1004. Max Consecutive Ones III | Medium
+Q: Longest run of 1s if you may flip at most k zeros.
+E: You get an array of 0s and 1s and a number k. You may flip at most k of the 0s into 1s. Return the length of the longest block of consecutive 1s you can get.
+E: Example: nums = [1, 1, 1, 0, 0, 0, 1, 1, 1, 1, 0], k = 2 → 6 (flip the two 0s at indexes 5 and 10 to get 1, 1, 1, 1, 1, 1 from index 5 to 10).
+I: The window may contain at most k zeros. Count zeros as r grows; while there are too many, move l forward.
+---
+import collections
+
+class Solution(object):
+    def longestOnes(self, nums, k):
+
+        count = collections.defaultdict(int)
+
+        left = 0
+        total = 0
+        answer = 0
+
+        for right in range(len(nums)):
+
+            count[nums[right]] += 1
+            total += 1
+
+            while count[0] > k:
+
+                num = nums[left]
+
+                count[num] -= 1
+                total -= 1
+                left += 1
+
+            answer = max(answer, total)
+
+        return answer
+
+
+print(Solution().longestOnes([1, 1, 0, 0, 1, 1, 1, 0, 1], 2))
+
+### 424-longest-repeating-character-replacement | 424. Longest Repeating Character Replacement | Medium
+Q: Longest substring of one repeated letter if you may change at most k letters.
+E: You get a string of uppercase letters and a number k. You may change at most k letters into any other letter. Return the length of the longest substring that can be made of one single repeated letter.
+E: Example: s = "AABABBA", k = 1 → 4: change the A in "BABB" to get "BBBB".
+I: A window is valid while (length - count of its most common letter) <= k. Track the max frequency; shrink when the window breaks the rule.
+---
+import collections
+
+class Solution(object):
+    def characterReplacement(self, s, k):
+
+        count = collections.defaultdict(int)
+
+        left = 0
+        max_freq = 0
+        answer = 0
+
+        for right in range(len(s)):
+
+            count[s[right]] += 1
+
+            max_freq = max(max_freq, count[s[right]])
+
+            while (right - left + 1) - max_freq > k:
+
+                count[s[left]] -= 1
+                left += 1
+
+            answer = max(answer, right - left + 1)
+
+        return answer
+
+
+print(Solution().characterReplacement("AABABBA", 1))
+
+### 567-permutation-in-string | 567. Permutation in String | Medium
+Q: Does s2 contain some ordering (permutation) of s1 as a substring?
+E: You get two strings s1 and s2. Return True if s2 contains a block of neighbouring characters that is a rearrangement (permutation) of s1, meaning the same letters with the same counts in any order.
+E: Example: s1 = "ab", s2 = "eidbaooo" → True, because s2 contains "ba".
+I: Slide a window the size of s1 over s2 and keep letter counts. If the window's counts equal s1's counts, you found it.
+---
+import collections
+
+class Solution(object):
+    def checkInclusion(self, s1, s2):
+
+        need = collections.defaultdict(int)
+        window = collections.defaultdict(int)
+
+        for char in s1:
+            need[char] += 1
+
+        left = 0
+
+        for right in range(len(s2)):
+
+            window[s2[right]] += 1
+
+            # Keep window same size as s1
+            while right - left + 1 > len(s1):
+
+                window[s2[left]] -= 1
+                if window[s2[left]] == 0:    # added: drop letters whose count is 0,
+                    del window[s2[left]]     #        or window == need is never True
+                left += 1
+
+            # Check if frequencies are same
+            if window == need:
+                return True
+
+        return False
+
+
+print(Solution().checkInclusion("ab", "eidbaooo"))
+
+### 713-subarray-product-less-than-k | 713. Subarray Product Less Than K | Medium
+Q: Count subarrays whose product is strictly less than k.
+E: You get an array of positive integers and a number k. Count how many contiguous subarrays have a product strictly less than k.
+E: Example: nums = [10, 5, 2, 6], k = 100 → 8: [10], [5], [2], [6], [10, 5], [5, 2], [2, 6], [5, 2, 6].
+I: Multiply in nums[r]; while the product is too big, divide out nums[l]. Every window ending at r adds r - l + 1 valid subarrays.
+---
+class Solution(object):
+    def numSubarrayProductLessThanK(self, nums, k):
+
+        if k <= 1:
+            return 0
+
+        left = 0
+        product = 1
+        answer = 0
+
+        for right in range(len(nums)):
+
+            product *= nums[right]
+
+            while product >= k:
+                product //= nums[left]
+                left += 1
+
+            answer += right - left + 1
+
+        return answer
+
+
+print(Solution().numSubarrayProductLessThanK([10, 5, 2, 6], 100))
+
+### 713-subarray-product-less-than-k-m2 | 713. Subarray Product Less Than K (Method 2) | Medium
+Q: Count subarrays whose product is strictly less than k.
+E: You get an array of positive integers and a number k. Count how many contiguous subarrays have a product strictly less than k.
+E: Example: nums = [10, 5, 2, 6], k = 100 → 8: [10], [5], [2], [6], [10, 5], [5, 2], [2, 6], [5, 2, 6].
+I: Multiply in nums[r]; while the product is too big, divide out nums[l]. Every window ending at r adds r - l + 1 valid subarrays.
+---
+def numSubarrayProductLessThanK(nums, k):    # (def line added; the picture starts at left = 0)
+    left = 0
+    product = 1
+    result = 0
+
+    for right in range(len(nums)):
+        product *= nums[right]
+
+        while left <= right and product >= k:
+            product //= nums[left]
+            left += 1
+
+        result += right - left + 1
+
+    return result
+
+
+print(numSubarrayProductLessThanK([10, 5, 2, 6], 100))
+
+### 239-sliding-window-maximum | 239. Sliding Window Maximum | Hard
+Q: Return the maximum of every window of size k.
+E: You get an array nums and a window size k. A window of k neighbouring elements slides from the left end to the right end, one step at a time. Return the maximum number inside the window at each position.
+E: Example: nums = [1, 3, -1, -3, 5, 3, 6, 7], k = 3 → [3, 3, 5, 5, 6, 7].
+I: Keep a deque of indexes whose values are decreasing. The front is always the window's max; drop it once it slides out of the window.
+---
+class Solution(object):
+
+    def getMax(self, arr):
+
+        stack = []
+
+        for num in arr:
+
+            while stack and stack[-1] < num:
+                stack.pop()
+
+            stack.append(num)
+
+        return stack[0]
+
+
+    def maxSlidingWindow(self, nums, k):
+
+        answer = []
+
+        for i in range(len(nums) - k + 1):
+
+            window = nums[i:i + k]
+
+            maximum = self.getMax(window)
+
+            answer.append(maximum)
+
+        return answer
+
+
+print(Solution().maxSlidingWindow([1, 3, -1, -3, 5, 3, 6, 7], 3))
+
+### majority-element-longest-run | Majority Element + Longest Run of It | Easy
+Q: Find the majority element (Boyer-Moore voting), then the longest contiguous run of that element.
+E: You get an array in which one value appears more than half of the time (the majority element). First find that value. Then find the longest stretch of neighbouring positions that all hold that value, and return its length too.
+E: Example: nums = [2, 2, 1, 2, 2, 2, 1] → the majority element is 2, and its longest run is 3 (positions 3 to 5).
+I: Function 1 keeps a candidate and a vote count. Function 2 scans once, growing curr_len while the value matches and resetting it to 0 otherwise.
+---
+def majorityElement(num: list[int]) -> int:
+    majority = num[0]
+    votes = 1
+
+    for x in num[1:]:
+        if votes == 0:
+            votes += 1
+            majority = x
+        elif majority == x:
+            votes += 1
+        else:
+            votes -= 1
+
+    return majority
+
+
+# Function 2: Find the longest contiguous subarray of that candidate
+def longest_subarray_of_element(nums: list[int], target: int) -> int:
+    max_len = 0
+    curr_len = 0
+
+    for num in nums:
+        if num == target:
+            curr_len += 1
+            max_len = max(max_len, curr_len)
+        else:
+            curr_len = 0
+
+    return max_len
+
+
+nums = [2, 2, 1, 2, 2, 2, 1]
+m = majorityElement(nums)
+print(m, longest_subarray_of_element(nums, m))
+
+### 121-best-time-to-buy-and-sell-stock | 121. Best Time to Buy and Sell Stock | Easy
+Q: Buy on one day, sell on a later day. Maximum profit?
+E: You get an array prices where prices[i] is a stock's price on day i. You may buy once and then sell once on a later day. Return the largest profit you can make, or 0 if no trade makes money.
+E: Example: prices = [7, 1, 5, 3, 6, 4] → 5: buy at 1 on day 1, sell at 6 on day 4.
+I: l is the cheapest buy day so far, r scans forward as the sell day. A lower price moves l to r.
+---
+class Solution:
+
+    def maxProfit(self, prices: list[int]) -> int:
+        l = 0  # Buy day
+        max_profit = 0
+
+        for r in range(1, len(prices)):  # Sell day
+            # Did we find a profitable transaction?
+            if prices[r] > prices[l]:
+                profit = prices[r] - prices[l]
+                max_profit = max(max_profit, profit)
+            else:
+                # We found an even cheaper price to buy! Move left pointer here
+                l = r
+
+        return max_profit
+
+
+print(Solution().maxProfit([7, 1, 5, 3, 6, 4]))
+

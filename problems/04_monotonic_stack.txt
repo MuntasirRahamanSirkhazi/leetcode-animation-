@@ -1,0 +1,280 @@
+@pattern Monotonic Stack
+@key monotonic-stack
+@when "Next greater / next smaller element", "how many days until warmer", histograms: keep a stack whose values are always increasing or always decreasing.
+@tip Next greater element: keep a decreasing stack and pop while stack top < current.
+@tip Next smaller element: keep an increasing stack and pop while stack top > current.
+@tip Previous greater/smaller: loop backwards, for i in range(n - 1, -1, -1).
+@tip Store indexes on the stack when you need distances (i - j).
+@tip Suggested order: 739 → 496 → 503 → 84 → 907.
+
+### 739-daily-temperatures | 739. Daily Temperatures | Medium
+Q: For each day, how many days until a warmer temperature? (0 if never.)
+E: You get a list of daily temperatures. For each day, return how many days you have to wait until a strictly warmer day. If no warmer day ever comes, put 0 for that day.
+E: Example: [73, 74, 75, 71, 69, 72, 76, 73] → [1, 1, 4, 2, 1, 1, 0, 0].
+I: Keep a stack of indexes with decreasing temperatures. A warmer day pops every colder index j and answers it with i - j.
+V: https://youtu.be/ekFs9Nb2RNQ
+---
+class Solution(object):
+    def dailyTemperatures(self, temperatures):
+        n = len(temperatures)
+
+        stack = []
+        answer = [0] * n
+
+        for i in range(n):
+            while stack and temperatures[stack[-1]] < temperatures[i]:
+                previous_index = stack.pop()
+
+                answer[previous_index] = i - previous_index
+
+            stack.append(i)
+
+        return answer
+
+
+print(Solution().dailyTemperatures([73, 74, 75, 71, 69, 72, 76, 73]))
+
+### 496-next-greater-element-i | 496. Next Greater Element I | Easy
+Q: For each number in nums1, find the first bigger number to its right in nums2 (or -1).
+E: You get two arrays of distinct numbers, where nums1 is a subset of nums2. For each number x in nums1, find x in nums2 and look to its right for the first number bigger than x. Return those numbers in the order of nums1, using -1 when there is no bigger number to the right.
+E: Example: nums1 = [4, 1, 2], nums2 = [1, 3, 4, 2] → [-1, 3, -1].
+I: Scan nums2 with a decreasing stack. When x is bigger than the top, x is the next greater element of every value you pop. Save them in a hashmap.
+V: https://youtu.be/BX38sNbRaMs
+---
+class Solution(object):
+    def nextGreaterElement(self, nums1, nums2):
+        stack = []
+        next_greater = {}
+
+        # Build the hashmap
+        for num in nums2:
+            while stack and stack[-1] < num:
+                smaller = stack.pop()
+                next_greater[smaller] = num
+
+            stack.append(num)
+
+        # Build the answer array
+        answer = []
+
+        for num in nums1:
+            if num in next_greater:
+                answer.append(next_greater[num])
+            else:
+                answer.append(-1)
+
+        return answer
+
+
+print(Solution().nextGreaterElement([4, 1, 2], [1, 3, 4, 2]))
+
+### 503-next-greater-element-ii | 503. Next Greater Element II | Medium
+Q: Same as Next Greater Element, but the array is circular.
+E: You get a circular array: after the last element, the search wraps back to the first. For every element, return the first number bigger than it found by moving right (and wrapping around), or -1 if no number is bigger.
+E: Example: nums = [1, 2, 1] → [2, -1, 2]. The last 1 wraps around and finds 2.
+I: Loop twice over the array (i % n) so values near the end can find a bigger number at the start. Only push indexes during the first pass.
+V: https://youtu.be/WKg2D9HY52Q
+---
+class Solution(object):
+    def nextGreaterElements(self, nums):
+        n = len(nums)
+
+        stack = []
+        answer = [-1] * n
+
+        # Loop twice to simulate a circular array
+        for i in range(2 * n):
+            index = i % n
+            num = nums[index]
+
+            while stack and nums[stack[-1]] < num:
+                smaller_index = stack.pop()
+                answer[smaller_index] = num
+
+            # Only add each index once
+            if i < n:
+                stack.append(index)
+
+        return answer
+
+
+print(Solution().nextGreaterElements([1, 2, 1]))
+
+### 503-next-greater-element-ii-m2 | 503. Next Greater Element II (Method 2: doubled array) | Medium
+Q: Same as Next Greater Element, but the array is circular.
+E: You get a circular array: after the last element, the search wraps back to the first. For every element, return the first number bigger than it found by moving right (and wrapping around), or -1 if no number is bigger.
+E: Example: nums = [1, 2, 1] → [2, -1, 2]. The last 1 wraps around and finds 2.
+I: Loop twice over the array (i % n) so values near the end can find a bigger number at the start. Only push indexes during the first pass.
+V: https://youtu.be/WKg2D9HY52Q
+---
+class Solution(object):
+    def nextGreaterElements(self, nums):
+        n = len(nums)
+
+        array = nums + nums
+        stack = []
+        answer = [-1] * n
+
+        for i in range(len(array)):
+
+            while stack and nums[stack[-1]] < array[i]:
+                index = stack.pop()
+                answer[index] = array[i]
+
+            if i < n:
+                stack.append(i)
+
+        return answer
+
+
+print(Solution().nextGreaterElements([1, 2, 1]))
+
+### 84-largest-rectangle-in-histogram | 84. Largest Rectangle in Histogram | Hard
+Q: Find the area of the largest rectangle in a histogram.
+E: You get an array of bar heights for a histogram where every bar is 1 unit wide. Find the largest rectangle that fits completely inside the bars and return its area. The rectangle can span several neighbouring bars, but it can be no taller than the shortest bar it covers.
+E: Example: heights = [2, 1, 5, 6, 2, 3] → 10, from the bars 5 and 6: width 2 × height 5.
+I: Keep (start index, height) pairs with increasing heights. A shorter bar pops taller ones (each popped bar's rectangle ends here) and inherits the earliest start.
+V: https://youtu.be/ysy1o-QEj3k
+---
+class Solution(object):
+    def largestRectangleArea(self, heights):
+
+        # Previous smaller element index
+        def getLeftSmaller(heights):
+            n = len(heights)
+            left = [-1] * n
+            stack = []
+
+            for i in range(n):
+
+                while stack and heights[stack[-1]] >= heights[i]:
+                    stack.pop()
+
+                if stack:
+                    left[i] = stack[-1]
+
+                stack.append(i)
+
+            return left
+
+
+        # Next smaller element index
+        def getRightSmaller(heights):
+            n = len(heights)
+            right = [n] * n
+            stack = []
+
+            for i in range(n - 1, -1, -1):
+
+                while stack and heights[stack[-1]] >= heights[i]:
+                    stack.pop()
+
+                if stack:
+                    right[i] = stack[-1]
+
+                stack.append(i)
+
+            return right
+
+
+        left = getLeftSmaller(heights)
+        right = getRightSmaller(heights)
+
+        max_area = 0
+
+        for i in range(len(heights)):
+
+            width = right[i] - left[i] - 1
+
+            area = heights[i] * width
+
+            max_area = max(max_area, area)
+
+        return max_area
+
+
+print(Solution().largestRectangleArea([2, 1, 5, 6, 2, 3]))
+
+### 907-sum-of-subarray-minimums | 907. Sum of Subarray Minimums | Medium
+Q: Sum min(subarray) over every subarray.
+E: You get an integer array arr. For every contiguous subarray, take its smallest number. Return the sum of all those minimums (on LeetCode, modulo 10⁹ + 7).
+E: Example: arr = [3, 1, 2, 4] → 17. The subarrays' minimums are 3, 1, 2, 4, 1, 1, 2, 1, 1, 1.
+I: For each arr[i], count how many subarrays have it as the minimum: (distance to the previous smaller) × (distance to the next smaller-or-equal). Both distances come from monotonic stacks.
+V: https://youtu.be/HRQB7-D2bi0
+---
+class Solution(object):
+    def sumSubarrayMins(self, arr):
+
+        # Previous strictly smaller element
+        def getLeftSmaller(arr):
+            n = len(arr)
+            left = [-1] * n
+            stack = []
+
+            for i in range(n):
+
+                while stack and arr[stack[-1]] >= arr[i]:
+                    stack.pop()
+
+                if stack:
+                    left[i] = stack[-1]
+
+                stack.append(i)
+
+            return left
+
+        # Next smaller or equal element
+        def getRightSmaller(arr):
+            n = len(arr)
+            right = [n] * n
+            stack = []
+
+            for i in range(n - 1, -1, -1):
+                while stack and arr[stack[-1]] > arr[i]:
+                    stack.pop()
+
+                if stack:
+                    right[i] = stack[-1]
+
+                stack.append(i)
+
+            return right
+
+
+        left = getLeftSmaller(arr)
+        right = getRightSmaller(arr)
+
+        total = 0
+
+        for i in range(len(arr)):
+            left_count = i - left[i]
+            right_count = right[i] - i
+
+            total += arr[i] * left_count * right_count
+
+        return total
+
+
+print(Solution().sumSubarrayMins([3, 1, 2, 4]))
+
+### 20-valid-parentheses | 20. Valid Parentheses | Easy
+Q: Is every bracket closed by the right type, in the right order?
+E: You get a string made only of the brackets ( ) [ ] { }. It is valid if every opening bracket is closed by the same type of bracket, and brackets close in the right order (the most recently opened one closes first). Return True if it is valid.
+E: Example: "()[]{}" → True, "([)]" → False, "{[]}" → True.
+I: Push opening brackets. A closing bracket must match the top of the stack; at the end the stack must be empty.
+---
+def isValid(s: str) -> bool:
+    stack = []
+    mapping = {')': '(', ']': '[', '}': '{'}
+    for ch in s:
+        if ch in mapping:
+            if not stack or stack[-1] != mapping[ch]:
+                return False
+            stack.pop()
+        else:
+            stack.append(ch)
+    return len(stack) == 0
+
+
+print(isValid("{[()]}"))
+

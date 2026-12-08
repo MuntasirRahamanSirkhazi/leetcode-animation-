@@ -1,0 +1,242 @@
+@pattern Two Pointers
+@key two-pointers
+@when Sorted array, pair or triplet sums, palindromes, or "move things in place": put one pointer at each end (or both at the start) and move them toward each other.
+@tip Sorted array + pair sum: move left if the sum is too small, move right if it is too big.
+@tip Palindrome: compare s[left] and s[right], then step both inward.
+@tip Container With Most Water: compute the area from both ends, then move the shorter side.
+@tip Reverse an array or string: swap the front and back, then move inward.
+@tip Almost every solution has a while loop with an increment and a decrement.
+
+### 167-two-sum-ii-input-array-is-sorted | 167. Two Sum II - Input Array Is Sorted | Medium
+Q: The array is sorted. Return the 1-based indices of the two numbers that add up to target.
+E: You get an array sorted from smallest to largest and a target. Exactly one pair of numbers adds up to target. Return their positions counted from 1 (not from 0), smaller position first. Use only constant extra space.
+E: Example: numbers = [2, 7, 11, 15], target = 9 → [1, 2], because 2 + 7 = 9.
+I: Left pointer at the start, right at the end. If the sum is too small move left up; if too big move right down; if equal you are done.
+---
+class Solution:
+    def twoSum(self, numbers: List[int], target: int) -> List[int]:
+        left, right = 0, len(numbers) - 1
+
+        while left < right:
+            curr = numbers[left] + numbers[right]
+
+            if curr == target:
+                return [left + 1, right + 1]   # 1-indexed
+            elif curr < target:
+                left += 1
+            else:
+                right -= 1
+
+
+print(Solution().twoSum([1, 3, 4, 6, 8, 11], 10))
+
+### 15-3sum | 15. 3Sum | Medium
+Q: Return every unique triplet that sums to 0.
+E: You get an integer array nums. Return every triplet [a, b, c] taken from three different positions whose sum is 0. The answer must not contain the same triplet twice, even if the array has repeated numbers.
+E: Example: nums = [-1, 0, 1, 2, -1, -4] → [[-1, -1, 2], [-1, 0, 1]].
+I: Sort first. Fix nums[i], then run Two Sum II with l and r on the rest. Skip equal neighbours so a triplet is not added twice.
+V: https://youtu.be/cRBSOz49fQk
+---
+class Solution:
+    def threeSum(self, nums: List[int]) -> List[List[int]]:
+        nums.sort()
+        result = set()
+
+        for i in range(len(nums) - 2):
+            left = i + 1
+            right = len(nums) - 1
+
+            while left < right:
+                total = nums[i] + nums[left] + nums[right]
+
+                if total == 0:
+                    result.add((nums[i], nums[left], nums[right]))
+                    left += 1
+                    right -= 1
+                elif total > 0:
+                    right -= 1
+                else:
+                    left += 1
+
+        return list(result)
+
+
+print(Solution().threeSum([-1, 0, 1, 2, -1, -4]))
+
+### 11-container-with-most-water | 11. Container With Most Water | Medium
+Q: Pick two lines that hold the most water: (r - l) * min(height[l], height[r]).
+E: You get an array height where height[i] is a vertical line standing at position i. Pick two lines; together with the x-axis they form a container. The water it holds is (distance between the lines) × (height of the shorter line). Return the most water any pair of lines can hold.
+E: Example: height = [1, 8, 6, 2, 5, 4, 8, 3, 7] → 49, using the lines at positions 1 and 8: (8 - 1) × min(8, 7) = 49.
+I: Start with the widest container. The shorter side limits the area, so move the shorter side inward and keep the max.
+---
+class Solution:
+    def maxArea(self, height: List[int]) -> int:
+        maximum = 0
+        left, right = 0, len(height) - 1
+
+        while left < right:
+            h = min(height[left], height[right])
+            width = right - left
+
+            area = h * width
+            maximum = max(maximum, area)
+
+            if height[left] < height[right]:
+                left += 1
+            else:
+                right -= 1
+
+        return maximum
+
+
+print(Solution().maxArea([1, 8, 6, 2, 5, 4, 8, 3, 7]))
+
+### 42-trapping-rain-water | 42. Trapping Rain Water | Hard
+Q: Given bar heights, how much rain water is trapped between them?
+E: You get an array of bar heights, each bar 1 unit wide, standing side by side. After it rains, water collects in the dips between taller bars. Return the total units of water trapped.
+E: Example: height = [0, 1, 0, 2, 1, 0, 1, 3, 2, 1, 2, 1] → 6.
+I: Track the highest bar seen from the left and from the right. Always move the side with the smaller max: the water above that bar is its max minus its height.
+V: https://youtu.be/sWDbCmvtaqo
+---
+class Solution:
+    def trap(self, a):
+        if not a:
+            return 0
+
+        res = 0
+        l = 0
+        r = len(a) - 1
+
+        lhb = a[0]          # left highest bar
+        rhb = a[-1]         # right highest bar
+
+        while l <= r:
+            if lhb <= rhb:
+                if a[l] >= lhb:
+                    lhb = a[l]
+                else:
+                    res += lhb - a[l]
+                l += 1
+            else:
+                if a[r] >= rhb:
+                    rhb = a[r]
+                else:
+                    res += rhb - a[r]
+                r -= 1
+
+        return res
+
+
+print(Solution().trap([0, 1, 0, 2, 1, 0, 1, 3, 2, 1, 2, 1]))
+
+### 75-sort-colors | 75. Sort Colors | Medium
+Q: Sort an array of 0s, 1s and 2s in place (Dutch National Flag).
+E: You get an array containing only 0s, 1s and 2s (think red, white, blue). Sort it in place so all 0s come first, then all 1s, then all 2s. You may not use a library sort; ideally do it in one pass.
+E: Example: nums = [2, 0, 2, 1, 1, 0] → [0, 0, 1, 1, 2, 2].
+I: low marks where the next 0 goes, high where the next 2 goes, mid scans. 0 → swap with low and move both; 1 → just move mid; 2 → swap with high and move high down.
+V: https://youtu.be/6sMssUHgaBs
+---
+class Solution:
+    def sortColors(self, nums):
+        start = 0
+        mid = 0
+        end = len(nums) - 1
+
+        while mid <= end:
+
+            if nums[mid] == 0:
+                # swap nums[start] and nums[mid]
+                nums[start], nums[mid] = nums[mid], nums[start]
+                start += 1
+                mid += 1
+
+            elif nums[mid] == 1:
+                mid += 1
+
+            else:  # nums[mid] == 2
+                # swap nums[mid] and nums[end]
+                nums[mid], nums[end] = nums[end], nums[mid]
+                end -= 1
+
+
+nums = [2, 0, 2, 1, 1, 0]
+Solution().sortColors(nums)
+print(nums)
+
+### 125-valid-palindrome | 125. Valid Palindrome | Easy
+Q: Ignoring case and anything that is not a letter or digit, is the string a palindrome?
+E: You get a string s. First turn uppercase letters into lowercase and throw away everything that is not a letter or a digit (spaces, commas, colons...). Return True if what is left reads the same forwards and backwards.
+E: Example: "A man, a plan, a canal: Panama" → True, because it becomes "amanaplanacanalpanama".
+I: Move l and r inward, skipping characters where .isalnum() is False ("is this a letter or a number?"), and compare lowercase letters.
+---
+class Solution:
+    def isPalindrome(self, s: str) -> bool:
+        left = 0
+        right = len(s) - 1
+
+        while left < right:
+
+            if not s[left].isalnum():
+                left += 1
+                continue
+
+            if not s[right].isalnum():
+                right -= 1
+                continue
+
+            if s[left].lower() != s[right].lower():
+                return False
+
+            left += 1
+            right -= 1
+
+        return True
+
+
+print(Solution().isPalindrome("Was it a cat I saw?"))
+
+### 881-boats-to-save-people | 881. Boats to Save People | Medium
+Q: Each boat carries at most two people with total weight <= limit. Minimum number of boats?
+E: You get an array people where people[i] is a person's weight, and a limit. Every boat can carry at most two people at a time, and their total weight must be at most limit. Nobody is heavier than limit. Return the smallest number of boats needed to carry everyone.
+E: Example: people = [3, 2, 2, 1], limit = 3 → 3 boats: (1, 2), (2) and (3).
+I: Sort. Always put the heaviest person in a boat; if the lightest one fits too, send them together.
+V: https://youtu.be/PCGdb-46H_w
+---
+class Solution:
+    def numRescueBoats(self, people: List[int], limit: int) -> int:
+        people.sort()  # Sort the array first
+        l = 0
+        r = len(people) - 1
+        boats = 0
+
+        while l <= r:
+            if people[l] + people[r] <= limit:
+                l += 1  # Lightest person can go with heaviest
+            r -= 1  # Heaviest person always goes on a boat
+            boats += 1
+
+        return boats
+
+
+print(Solution().numRescueBoats([3, 5, 3, 4, 2, 1], 5))
+
+### 283-move-zeroes | 283. Move Zeroes | Easy
+Q: Move every 0 to the end while keeping the order of the other numbers.
+E: You get an integer array nums. Move every 0 to the end of the array, while the other numbers keep their original order. Do it in place, without making a copy of the array.
+E: Example: nums = [0, 1, 0, 3, 12] → [1, 3, 12, 0, 0].
+I: Both pointers start at 0. r scans; whenever nums[r] is not zero, swap it to position l and move l forward.
+---
+class Solution:
+    def moveZeroes(self, nums: List[int]) -> None:
+        l = 0
+
+        for r in range(len(nums)):
+            if nums[r] != 0:
+                nums[l], nums[r] = nums[r], nums[l]
+                l += 1
+
+
+nums = [0, 1, 0, 3, 12]
+Solution().moveZeroes(nums)
+print(nums)
+

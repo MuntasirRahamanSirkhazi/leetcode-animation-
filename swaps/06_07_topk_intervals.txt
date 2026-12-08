@@ -1,0 +1,194 @@
+@@@ 215-kth-largest-element-in-an-array
+class Solution:
+    def findKthLargest(self, nums, k):
+        heap = []
+
+        for num in nums:
+            heapq.heappush(heap, num)
+            if len(heap) > k:
+                heapq.heappop(heap)
+
+        return heap[0]
+
+
+print(Solution().findKthLargest([5, 2, 9, 1, 7, 6], 3))
+@@@ 347-top-k-frequent-elements
+import heapq
+
+class Solution(object):
+    def topKFrequent(self, nums, k):
+
+        frequency = {}
+
+        # Count frequency
+        for num in nums:
+            if num not in frequency:
+                frequency[num] = 0
+
+            frequency[num] += 1
+
+        heap = []
+
+        # Put frequency and number into heap
+        for num in frequency:
+
+            heapq.heappush(heap, (frequency[num], num))
+
+            # Keep only k elements
+            if len(heap) > k:
+                heapq.heappop(heap)
+
+        answer = []
+
+        while heap:
+            freq, num = heapq.heappop(heap)
+            answer.append(num)
+
+        return answer
+
+
+print(Solution().topKFrequent([1, 1, 1, 2, 2, 3, 4, 4, 4, 4], 2))
+@@@ k-smallest-elements
+# Your note's two lines (push -num, pop when bigger than k) inside a loop:
+def k_smallest(nums, k):
+    heap = []
+    for num in nums:
+        heapq.heappush(heap, -num)
+
+        if len(heap) > k:
+            heapq.heappop(heap)
+    return sorted(-x for x in heap)
+
+
+print(k_smallest([7, 10, 4, 3, 20, 15], 3))
+@@@ 373-find-k-pairs-with-smallest-sums
+import heapq
+
+class Solution(object):
+    def kSmallestPairs(self, nums1, nums2, k):
+
+        heap = []
+
+        # Put every pair into heap
+        for i in range(len(nums1)):
+            for j in range(len(nums2)):
+
+                total = nums1[i] + nums2[j]
+
+                heapq.heappush(heap, (total, i, j))
+
+        answer = []
+
+        # Get k smallest pairs from heap
+        while heap and len(answer) < k:
+
+            total, i, j = heapq.heappop(heap)
+
+            answer.append([nums1[i], nums2[j]])
+
+        return answer
+
+
+print(Solution().kSmallestPairs([1, 7, 11], [2, 4, 6], 3))
+@@@ 23-merge-k-sorted-lists
+class Solution:
+    def mergeKLists(self, lists: List[ListNode]) -> ListNode:
+        if not lists or len(lists) == 0:
+            return None
+
+        while len(lists) > 1:
+            mergedLists = []
+
+            for i in range(0, len(lists), 2):
+                l1 = lists[i]
+                l2 = lists[i + 1] if (i + 1) < len(lists) else None
+                mergedLists.append(self.mergeList(l1, l2))
+            lists = mergedLists
+        return lists[0]
+
+    def mergeList(self, l1, l2):
+        #todo
+        dummy = ListNode()
+        tail = dummy
+
+        while l1 and l2:
+            if l1.val < l2.val:
+                tail.next = l1
+                l1 = l1.next
+            else:
+                tail.next = l2
+                l2 = l2.next
+            tail = tail.next
+        if l1:
+            tail.next = l1
+        if l2:
+            tail.next = l2
+        return dummy.next
+
+
+lists = [build_list([1, 4, 5]), build_list([1, 3, 4]), build_list([2, 6])]
+print(to_list(Solution().mergeKLists(lists)))
+@@@ 56-merge-intervals
+class Solution(object):
+    def merge(self, intervals):
+
+        intervals.sort()
+
+        result = []
+
+        for start, end in intervals:
+
+            if not result or start > result[-1][1]:
+                result.append([start, end])
+
+            else:
+                result[-1][1] = max(result[-1][1], end)
+
+        return result
+
+
+print(Solution().merge([[1, 3], [8, 10], [2, 6], [15, 18], [9, 11]]))
+@@@ 57-insert-interval
+class Solution(object):
+    def insert(self, intervals, newInterval):
+
+        intervals.append(newInterval)
+        intervals.sort()
+
+        result = []
+
+        for start, end in intervals:
+
+            if not result or start > result[-1][1]:
+                result.append([start, end])
+
+            else:
+                result[-1][1] = max(result[-1][1], end)
+
+        return result
+
+
+print(Solution().insert([[1, 2], [3, 5], [6, 7], [8, 10], [12, 16]], [4, 8]))
+@@@ 435-non-overlapping-intervals
+class Solution(object):
+    def eraseOverlapIntervals(self, intervals):
+
+        intervals.sort()
+
+        result = []
+        count = 0
+
+        for start, end in intervals:
+
+            if not result or start >= result[-1][1]:
+                result.append([start, end])
+
+            else:
+                count += 1
+
+                result[-1][1] = min(result[-1][1], end)
+
+        return count
+
+
+print(Solution().eraseOverlapIntervals([[1, 2], [2, 3], [3, 4], [1, 3]]))

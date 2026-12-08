@@ -1,0 +1,696 @@
+@@@ doubly-linked-list
+def traverse_forward(head):
+    current = head
+    while current:
+        print(current.val, end=" ")
+        current = current.next
+    print()
+
+# Example: 1 ↔ 2 ↔ 3
+# Output: 1 2 3
+
+
+def traverse_backward(tail):
+    current = tail
+    while current:
+        print(current.val, end=" ")
+        current = current.prev  # Go backward!
+    print()
+
+# Example: 1 ↔ 2 ↔ 3
+# Output: 3 2 1
+
+
+def insert_at_head(head, val):
+    new_node = Node(val)
+
+    if head is None:
+        return new_node  # First node
+
+    # Connect new node to old head
+    new_node.next = head
+    head.prev = new_node  # Old head points back!
+
+    return new_node  # New head
+
+
+def insert_at_tail(head, val):
+    new_node = Node(val)
+
+    if head is None:
+        return new_node
+
+    # Go to last node
+    current = head
+    while current.next:
+        current = current.next
+
+    # Connect
+    current.next = new_node
+    new_node.prev = current  # Point back!
+
+    return head
+
+
+def insert_at_position(head, val, position):
+    if position == 0:
+        return insert_at_head(head, val)
+
+    new_node = Node(val)
+    current = head
+
+    # Go to position
+    for _ in range(position - 1):
+        if current is None:
+            return head
+        current = current.next
+
+    if current is None:
+        return head
+
+    # Save next node
+    next_node = current.next
+
+    # Insert new node
+    current.next = new_node
+    new_node.prev = current
+
+    new_node.next = next_node
+    if next_node:           # Check if not at end
+        next_node.prev = new_node
+
+    return head
+
+
+head = None
+head = insert_at_tail(head, 2)
+head = insert_at_tail(head, 4)
+head = insert_at_head(head, 1)
+head = insert_at_position(head, 3, 2)
+traverse_forward(head)
+tail = head.next.next.next
+traverse_backward(tail)
+@@@ doubly-linked-list-delete | Doubly Linked List: Deletion | Medium | after=doubly-linked-list
+Q: Delete from the head, the tail, a position, and delete a given node of a doubly linked list.
+I: Unlinking a node in a doubly linked list fixes two pointers: prev_node.next = next_node and next_node.prev = prev_node.
+---
+def delete_head(head):
+    if head is None or head.next is None:
+        return None
+
+    new_head = head.next
+    new_head.prev = None  # Remove backward link!
+
+    return new_head
+
+
+def delete_tail(head):
+    if head is None or head.next is None:
+        return None
+
+    # Go to last node
+    current = head
+    while current.next:
+        current = current.next
+
+    # Remove last node
+    current.prev.next = None
+
+    return head
+
+
+def delete_at_position(head, position):
+    if head is None:
+        return None
+
+    # Delete head
+    if position == 0:
+        return delete_head(head)
+
+    current = head
+
+    # Go to node to delete
+    for _ in range(position):
+        if current is None:
+            return head
+        current = current.next
+
+    if current is None:
+        return head
+
+    # Get neighbors
+    prev_node = current.prev
+    next_node = current.next
+
+    # Connect prev to next
+    if prev_node:
+        prev_node.next = next_node
+    if next_node:
+        next_node.prev = prev_node
+
+    return head
+
+
+def delete_given_node(node_to_delete):
+    """
+    Delete a given node in O(1) time!
+    Works for any node except head and tail.
+    """
+    # Edge case: if node is None
+    if node_to_delete is None:
+        return
+
+    # Edge case: if it's the only node
+    if node_to_delete.prev is None and node_to_delete.next is None:
+        return  # Can't delete, list becomes empty
+
+    # Get neighbors
+    prev_node = node_to_delete.prev
+    next_node = node_to_delete.next
+
+    # Connect prev to next (skip current)
+    if prev_node:
+        prev_node.next = next_node
+
+    # Connect next to prev (backward, skip current)
+    if next_node:
+        next_node.prev = prev_node
+
+    # Clean up (optional, for garbage collection)
+    node_to_delete.prev = None
+    node_to_delete.next = None
+
+
+a, b, c, d, e, f = Node(1), Node(2), Node(3), Node(4), Node(5), Node(6)
+a.next, b.prev, b.next, c.prev, c.next, d.prev = b, a, c, b, d, c
+d.next, e.prev, e.next, f.prev = e, d, f, e
+head = a
+head = delete_head(head)
+head = delete_tail(head)
+head = delete_at_position(head, 1)
+delete_given_node(d)
+print(to_list(head))
+@@@ reverse-doubly-linked-list
+def reverse(head):
+
+    curr = head
+    new_head = None
+
+    while curr:
+
+        # save next node
+        next_node = curr.next
+
+        # swap the links
+        curr.next = curr.prev
+        curr.prev = next_node
+
+        # current node becomes possible new head
+        new_head = curr
+
+        # move forward using original next
+        curr = next_node
+
+    return new_head
+
+
+a, b, c, d = Node(1), Node(2), Node(3), Node(4)
+a.next, b.prev, b.next, c.prev, c.next, d.prev = b, a, c, b, d, c
+print(to_list(reverse(a)))
+@@@ 206-reverse-linked-list
+def reverseList(head):
+    prev = None
+    curr = head
+
+    while curr:
+        nxt = curr.next
+        curr.next = prev
+        prev = curr
+        curr = nxt
+
+    return prev
+
+
+head = build_list([1, 2, 3, 4, 5])
+print(to_list(reverseList(head)))
+@@@ merge-linked-lists | Merge Two Linked Lists (unsorted) | Easy | after=206-reverse-linked-list
+Q: Join list B onto the end of list A.
+I: Walk to the last node of A and point its next at the head of B.
+---
+def mergeUnsorted(A, B):
+    if not A:
+        return B
+    if not B:
+        return A
+
+    current = A
+    while current.next:
+        current = current.next
+
+    current.next = B
+    return A
+
+
+print(to_list(mergeUnsorted(build_list([3, 1, 4]), build_list([9, 2]))))
+@@@ split-linked-list
+def splitList(head):
+    if not head or not head.next:
+        return head, None
+
+    slow = head
+    fast = head
+
+    while fast.next and fast.next.next:
+        slow = slow.next
+        fast = fast.next.next
+
+    second = slow.next
+    slow.next = None
+
+    return head, second
+
+
+first, second = splitList(build_list([1, 2, 3, 4, 5, 6]))
+print(to_list(first), to_list(second))
+@@@ 21-merge-two-sorted-lists
+def mergeTwoLists(l1, l2):
+    dummy = ListNode(0)
+    tail = dummy
+
+    while l1 and l2:
+        if l1.val < l2.val:
+            tail.next = l1
+            l1 = l1.next
+        else:
+            tail.next = l2
+            l2 = l2.next
+
+        tail = tail.next
+
+    # attach remaining part
+    if l1:
+        tail.next = l1
+    else:
+        tail.next = l2
+
+    return dummy.next
+
+
+a = build_list([1, 3, 5, 7])
+b = build_list([2, 4, 6])
+print(to_list(mergeTwoLists(a, b)))
+@@@ 143-reorder-list
+class Solution:
+    def reorderList(self, head: ListNode) -> None:
+        if not head or not head.next:
+            return
+
+        # Step 1: Find middle
+        slow, fast = head, head
+        while fast.next and fast.next.next:
+            slow = slow.next
+            fast = fast.next.next
+
+        # Step 2: Reverse second half
+        prev, curr = None, slow.next
+        slow.next = None  # Break into two lists
+
+        while curr:
+            temp = curr.next
+            curr.next = prev
+            prev = curr
+            curr = temp
+
+        # Step 3: Merge
+        first, second = head, prev
+
+        while second:
+            temp1, temp2 = first.next, second.next
+            first.next = second
+            second.next = temp1
+            first, second = temp1, temp2
+
+
+head = build_list([1, 2, 3, 4, 5])
+Solution().reorderList(head)
+print(to_list(head))
+@@@ 234-palindrome-linked-list
+class ListNode:
+    def __init__(self, val=0, next=None):
+        self.val = val
+        self.next = next
+        self.prev = None   # added for doubly list
+
+
+def isPalindrome(head):
+    if not head:
+        return True
+
+    # Step 1: Convert to doubly linked list
+    prev = None
+    curr = head
+    while curr:
+        curr.prev = prev
+        prev = curr
+        curr = curr.next
+
+    # prev is now the tail
+    left = head
+    right = prev
+
+    # Step 2: Two pointer check
+    while left != right and left.prev != right:
+        if left.val != right.val:
+            return False
+        left = left.next
+        right = right.prev
+
+    return True
+
+
+head = ListNode(1, ListNode(2, ListNode(3, ListNode(2, ListNode(1)))))
+print(isPalindrome(head))
+@@@ 234-palindrome-linked-list-m2 | 234. Palindrome Linked List (Method 2: reverse half) | Easy | after=234-palindrome-linked-list
+def isPalindrome(head):
+    if not head or not head.next:
+        return True
+
+    # Step 1: Find middle
+    slow = head
+    fast = head
+
+    while fast and fast.next:
+        slow = slow.next
+        fast = fast.next.next
+
+    # Step 2: Reverse second half
+    prev = None
+    curr = slow
+
+    while curr:
+        nxt = curr.next
+        curr.next = prev
+        prev = curr
+        curr = nxt
+
+    # Step 3: Compare halves
+    left = head
+    right = prev
+
+    while right:
+        if left.val != right.val:
+            return False
+        left = left.next
+        right = right.next
+
+    return True
+
+
+print(isPalindrome(build_list([1, 2, 3, 2, 1])))
+@@@ 92-reverse-linked-list-ii
+class Solution(object):
+    def reverseBetween(self, head, left, right):
+
+        if left == right:
+            return head
+
+        dummy = ListNode(0)
+        dummy.next = head
+
+        before = dummy
+
+        # Move before to node before "left"
+        for i in range(left - 1):
+            before = before.next
+
+        # Reverse from left to right
+        prev = None
+        current = before.next
+
+        for i in range(right - left + 1):
+            next_node = current.next
+            current.next = prev
+            prev = current
+            current = next_node
+
+        # Connect everything back
+        before.next.next = current
+        before.next = prev
+
+        return dummy.next
+
+
+print(to_list(Solution().reverseBetween(build_list([1, 2, 3, 4, 5]), 2, 4)))
+@@@ 92-reverse-linked-list-ii-m2 | 92. Reverse Linked List II (Method 2) | Medium | after=92-reverse-linked-list-ii
+class Solution:
+    def reverseBetween(self, head, left, right):
+        # Dummy node before head
+        dummy = ListNode(0)
+        dummy.next = head
+
+        # Pointers
+        leftPre = dummy
+        currNode = head
+
+        # Move to the "left" position
+        for i in range(left - 1):
+            leftPre = leftPre.next
+            currNode = currNode.next
+
+        # Save the start of the sublist
+        subListHead = currNode
+
+        # Reverse from left to right
+        preNode = None
+
+        for i in range(right - left + 1):
+            nextNode = currNode.next
+            currNode.next = preNode
+            preNode = currNode
+            currNode = nextNode
+
+        # Join the pieces
+        leftPre.next = preNode
+        subListHead.next = currNode
+
+        return dummy.next
+
+
+print(to_list(Solution().reverseBetween(build_list([1, 2, 3, 4, 5]), 2, 4)))
+@@@ 92-reverse-linked-list-ii-m3 | 92. Reverse Linked List II (Method 3: array) | Medium | after=92-reverse-linked-list-ii-m2
+class Solution:
+    def reverseBetween(self, head, left, right):
+        arr = []
+
+        # Linked list -> array
+        curr = head
+        while curr:
+            arr.append(curr.val)
+            curr = curr.next
+
+        # Reverse required section
+        arr[left - 1:right] = arr[left - 1:right][::-1]
+
+        # Array -> linked list values
+        curr = head
+        i = 0
+
+        while curr:
+            curr.val = arr[i]
+            i += 1
+            curr = curr.next
+
+        return head
+
+
+print(to_list(Solution().reverseBetween(build_list([1, 2, 3, 4, 5]), 2, 4)))
+@@@ 457-circular-array-loop
+class Solution:
+    def circularArrayLoop(self, nums):
+        n = len(nums)
+        visited_index = set()
+
+        def getNextIndex(index, curr_dir):
+            next_index = (index + nums[index]) % n
+
+            next_dir = 1 if nums[next_index] > 0 else -1
+
+            # direction change OR self loop
+            if curr_dir != next_dir or index == next_index:
+                return -1
+
+            return next_index
+
+        for i in range(n):
+            if i in visited_index:
+                continue
+
+            sp, fp = i, i
+            curr_dir = 1 if nums[i] > 0 else -1
+
+            while True:
+                visited_index.add(sp)
+                visited_index.add(fp)
+
+                sp = getNextIndex(sp, curr_dir)
+                fp = getNextIndex(fp, curr_dir)
+
+                if sp == -1 or fp == -1:
+                    break
+
+                fp = getNextIndex(fp, curr_dir)
+
+                if fp == -1:
+                    break
+
+                if sp == fp:
+                    return True
+
+        return False
+
+
+print(Solution().circularArrayLoop([2, -1, 1, 2, 2]))
+@@@ 189-rotate-array
+nums = [10, 20, 30]
+k = 2
+
+k = k % len(nums)
+rotated = nums[-k:] + nums[:-k]
+
+print(rotated)
+@@@ 160-intersection-of-two-linked-lists
+def getIntersectionNode(headA, headB):
+    seen = set()
+
+    curr = headA
+    while curr:
+        seen.add(curr)
+        curr = curr.next
+
+    curr = headB
+    while curr:
+        if curr in seen:
+            return curr
+        curr = curr.next
+
+    return None
+
+
+common = build_list([8, 4, 5])
+headA = ListNode(4, ListNode(1, common))
+headB = ListNode(5, ListNode(6, ListNode(1, common)))
+print(getIntersectionNode(headA, headB).val)
+@@@ 160-intersection-of-two-linked-lists-m2 | 160. Intersection of Two Linked Lists (Method 2: lengths) | Easy | after=160-intersection-of-two-linked-lists
+class Solution:
+    def getIntersectionNode(self, headA, headB):
+
+        def getListLength(head):
+            length = 0
+            curr = head
+            while curr:
+                length += 1
+                curr = curr.next
+            return length
+
+        lenA = getListLength(headA)
+        lenB = getListLength(headB)
+
+        # Move headA forward if A is longer
+        while lenA > lenB:
+            headA = headA.next
+            lenA -= 1
+
+        # Move headB forward if B is longer
+        while lenB > lenA:
+            headB = headB.next
+            lenB -= 1
+
+        # Move both pointers together
+        while headA != headB:
+            headA = headA.next
+            headB = headB.next
+
+        return headA
+
+
+common = build_list([8, 4, 5])
+headA = ListNode(4, ListNode(1, common))
+headB = ListNode(5, ListNode(6, ListNode(1, common)))
+print(Solution().getIntersectionNode(headA, headB).val)
+@@@ 24-swap-nodes-in-pairs
+class Solution:
+    def swapPairs(self, head):
+
+        dummy = ListNode(0)
+        dummy.next = head
+
+        prev = dummy
+
+        while prev.next and prev.next.next:
+
+            first = prev.next
+            second = prev.next.next
+
+            # swap
+            first.next = second.next
+            second.next = first
+            prev.next = second
+
+            # move forward
+            prev = first
+
+        return dummy.next
+
+
+print(to_list(Solution().swapPairs(build_list([1, 2, 3, 4, 5]))))
+@@@ 1721-swapping-nodes-in-a-linked-list | 1721. Swapping Nodes in a Linked List | Medium | after=24-swap-nodes-in-pairs
+Q: Swap the values of the k-th node from the start and the k-th node from the end.
+I: Walk cur k - 1 steps (that is left). Then move cur to the end while right starts at head; right ends up k-th from the end. Swap their values.
+---
+class Solution:
+    def swapNodes(self, head: Optional[ListNode], k: int) -> Optional[ListNode]:
+        cur = head
+        for i in range(k - 1):
+            cur = cur.next
+
+        left = cur
+        right = head
+        while cur.next:
+            cur = cur.next
+            right = right.next
+        left.val, right.val = right.val, left.val
+        return head
+
+
+print(to_list(Solution().swapNodes(build_list([1, 2, 3, 4, 5]), 2)))
+@@@ 2-add-two-numbers
+class Solution:
+    def addTwoNumbers(self, l1, l2):
+        result = ListNode(0)     # dummy node
+        ptr = result             # pointer to build result list
+        carry = 0
+
+        while l1 or l2:
+            total = carry
+
+            if l1:
+                total += l1.val
+                l1 = l1.next
+
+            if l2:
+                total += l2.val
+                l2 = l2.next
+
+            carry = total // 10
+            total = total % 10
+
+            ptr.next = ListNode(total)
+            ptr = ptr.next
+
+        if carry:
+            ptr.next = ListNode(1)
+
+        return result.next
+
+
+print(to_list(Solution().addTwoNumbers(build_list([2, 4, 3]), build_list([5, 6, 4]))))

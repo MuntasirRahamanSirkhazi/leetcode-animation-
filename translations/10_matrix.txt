@@ -1,0 +1,1698 @@
+Converted versions of problems/10_matrix.txt (same names and order as the Python).
+Python's float('inf') becomes Integer.MAX_VALUE (Java), INT_MAX (C++) and Infinity (JavaScript).
+
+### 73-set-matrix-zeroes
+--- java
+class Solution {
+    public void setZeroes(int[][] matrix) {
+
+        int rows = matrix.length;
+        int cols = matrix[0].length;
+
+        boolean firstRow = false;
+        boolean firstCol = false;
+
+        // Step 1: Set markers in first row and first column
+        for (int i = 0; i < rows; i++) {
+            for (int j = 0; j < cols; j++) {
+
+                if (matrix[i][j] == 0) {
+
+                    if (i == 0) {
+                        firstRow = true;
+                    }
+
+                    if (j == 0) {
+                        firstCol = true;
+                    }
+
+                    matrix[0][j] = 0;
+                    matrix[i][0] = 0;
+                }
+            }
+        }
+
+        // Step 2: Replace inner matrix
+        for (int i = 1; i < rows; i++) {
+            for (int j = 1; j < cols; j++) {
+
+                if (matrix[i][0] == 0 || matrix[0][j] == 0) {
+                    matrix[i][j] = 0;
+                }
+            }
+        }
+
+        // Step 3: Handle first row
+        if (firstRow) {
+            for (int j = 0; j < cols; j++) {
+                matrix[0][j] = 0;
+            }
+        }
+
+        // Step 4: Handle first column
+        if (firstCol) {
+            for (int i = 0; i < rows; i++) {
+                matrix[i][0] = 0;
+            }
+        }
+    }
+}
+
+
+int[][] matrix = {{1, 1, 1, 1}, {1, 0, 1, 1}, {1, 1, 1, 0}};
+new Solution().setZeroes(matrix);
+System.out.println(Arrays.deepToString(matrix));
+--- cpp
+class Solution {
+public:
+    void setZeroes(vector<vector<int>>& matrix) {
+
+        int rows = matrix.size();
+        int cols = matrix[0].size();
+
+        bool firstRow = false;
+        bool firstCol = false;
+
+        // Step 1: Set markers in first row and first column
+        for (int i = 0; i < rows; i++) {
+            for (int j = 0; j < cols; j++) {
+
+                if (matrix[i][j] == 0) {
+
+                    if (i == 0) {
+                        firstRow = true;
+                    }
+
+                    if (j == 0) {
+                        firstCol = true;
+                    }
+
+                    matrix[0][j] = 0;
+                    matrix[i][0] = 0;
+                }
+            }
+        }
+
+        // Step 2: Replace inner matrix
+        for (int i = 1; i < rows; i++) {
+            for (int j = 1; j < cols; j++) {
+
+                if (matrix[i][0] == 0 || matrix[0][j] == 0) {
+                    matrix[i][j] = 0;
+                }
+            }
+        }
+
+        // Step 3: Handle first row
+        if (firstRow) {
+            for (int j = 0; j < cols; j++) {
+                matrix[0][j] = 0;
+            }
+        }
+
+        // Step 4: Handle first column
+        if (firstCol) {
+            for (int i = 0; i < rows; i++) {
+                matrix[i][0] = 0;
+            }
+        }
+    }
+};
+
+
+vector<vector<int>> matrix = {{1, 1, 1, 1}, {1, 0, 1, 1}, {1, 1, 1, 0}};
+Solution().setZeroes(matrix);
+print(matrix);
+--- js
+class Solution {
+    setZeroes(matrix) {
+
+        const rows = matrix.length;
+        const cols = matrix[0].length;
+
+        let firstRow = false;
+        let firstCol = false;
+
+        // Step 1: Set markers in first row and first column
+        for (let i = 0; i < rows; i++) {
+            for (let j = 0; j < cols; j++) {
+
+                if (matrix[i][j] === 0) {
+
+                    if (i === 0) {
+                        firstRow = true;
+                    }
+
+                    if (j === 0) {
+                        firstCol = true;
+                    }
+
+                    matrix[0][j] = 0;
+                    matrix[i][0] = 0;
+                }
+            }
+        }
+
+        // Step 2: Replace inner matrix
+        for (let i = 1; i < rows; i++) {
+            for (let j = 1; j < cols; j++) {
+
+                if (matrix[i][0] === 0 || matrix[0][j] === 0) {
+                    matrix[i][j] = 0;
+                }
+            }
+        }
+
+        // Step 3: Handle first row
+        if (firstRow) {
+            for (let j = 0; j < cols; j++) {
+                matrix[0][j] = 0;
+            }
+        }
+
+        // Step 4: Handle first column
+        if (firstCol) {
+            for (let i = 0; i < rows; i++) {
+                matrix[i][0] = 0;
+            }
+        }
+    }
+}
+
+
+const matrix = [[1, 1, 1, 1], [1, 0, 1, 1], [1, 1, 1, 0]];
+new Solution().setZeroes(matrix);
+console.log(matrix);
+
+### 54-spiral-matrix
+--- java
+class Solution {
+    public List<Integer> spiralOrder(int[][] matrix) {
+
+        List<Integer> answer = new ArrayList<>();
+
+        int rowBegin = 0;
+        int rowEnd = matrix.length - 1;
+
+        int colBegin = 0;
+        int colEnd = matrix[0].length - 1;
+
+        while (rowBegin <= rowEnd && colBegin <= colEnd) {
+
+            // 1. Traverse Right →
+            for (int j = colBegin; j <= colEnd; j++) {
+                answer.add(matrix[rowBegin][j]);
+            }
+
+            rowBegin += 1;
+
+
+            // 2. Traverse Down ↓
+            for (int i = rowBegin; i <= rowEnd; i++) {
+                answer.add(matrix[i][colEnd]);
+            }
+
+            colEnd -= 1;
+
+
+            // 3. Traverse Left ←
+            if (rowBegin <= rowEnd) {
+
+                for (int j = colEnd; j >= colBegin; j--) {
+                    answer.add(matrix[rowEnd][j]);
+                }
+
+                rowEnd -= 1;
+            }
+
+
+            // 4. Traverse Up ↑
+            if (colBegin <= colEnd) {
+
+                for (int i = rowEnd; i >= rowBegin; i--) {
+                    answer.add(matrix[i][colBegin]);
+                }
+
+                colBegin += 1;
+            }
+        }
+
+        return answer;
+    }
+}
+
+
+System.out.println(new Solution().spiralOrder(new int[][]{{1, 2, 3, 4}, {5, 6, 7, 8}, {9, 10, 11, 12}}));
+--- cpp
+class Solution {
+public:
+    vector<int> spiralOrder(vector<vector<int>>& matrix) {
+
+        vector<int> answer;
+
+        int rowBegin = 0;
+        int rowEnd = matrix.size() - 1;
+
+        int colBegin = 0;
+        int colEnd = matrix[0].size() - 1;
+
+        while (rowBegin <= rowEnd && colBegin <= colEnd) {
+
+            // 1. Traverse Right →
+            for (int j = colBegin; j <= colEnd; j++) {
+                answer.push_back(matrix[rowBegin][j]);
+            }
+
+            rowBegin += 1;
+
+
+            // 2. Traverse Down ↓
+            for (int i = rowBegin; i <= rowEnd; i++) {
+                answer.push_back(matrix[i][colEnd]);
+            }
+
+            colEnd -= 1;
+
+
+            // 3. Traverse Left ←
+            if (rowBegin <= rowEnd) {
+
+                for (int j = colEnd; j >= colBegin; j--) {
+                    answer.push_back(matrix[rowEnd][j]);
+                }
+
+                rowEnd -= 1;
+            }
+
+
+            // 4. Traverse Up ↑
+            if (colBegin <= colEnd) {
+
+                for (int i = rowEnd; i >= rowBegin; i--) {
+                    answer.push_back(matrix[i][colBegin]);
+                }
+
+                colBegin += 1;
+            }
+        }
+
+        return answer;
+    }
+};
+
+
+vector<vector<int>> matrix = {{1, 2, 3, 4}, {5, 6, 7, 8}, {9, 10, 11, 12}};
+print(Solution().spiralOrder(matrix));
+--- js
+class Solution {
+    spiralOrder(matrix) {
+
+        const answer = [];
+
+        let rowBegin = 0;
+        let rowEnd = matrix.length - 1;
+
+        let colBegin = 0;
+        let colEnd = matrix[0].length - 1;
+
+        while (rowBegin <= rowEnd && colBegin <= colEnd) {
+
+            // 1. Traverse Right →
+            for (let j = colBegin; j <= colEnd; j++) {
+                answer.push(matrix[rowBegin][j]);
+            }
+
+            rowBegin += 1;
+
+
+            // 2. Traverse Down ↓
+            for (let i = rowBegin; i <= rowEnd; i++) {
+                answer.push(matrix[i][colEnd]);
+            }
+
+            colEnd -= 1;
+
+
+            // 3. Traverse Left ←
+            if (rowBegin <= rowEnd) {
+
+                for (let j = colEnd; j >= colBegin; j--) {
+                    answer.push(matrix[rowEnd][j]);
+                }
+
+                rowEnd -= 1;
+            }
+
+
+            // 4. Traverse Up ↑
+            if (colBegin <= colEnd) {
+
+                for (let i = rowEnd; i >= rowBegin; i--) {
+                    answer.push(matrix[i][colBegin]);
+                }
+
+                colBegin += 1;
+            }
+        }
+
+        return answer;
+    }
+}
+
+
+console.log(new Solution().spiralOrder([[1, 2, 3, 4], [5, 6, 7, 8], [9, 10, 11, 12]]));
+
+### 48-rotate-image
+--- java
+class Solution {
+    public void rotate(int[][] matrix) {
+
+        int n = matrix.length;
+
+        for (int i = 0; i < (n + 1) / 2; i++) {
+
+            for (int j = 0; j < n / 2; j++) {
+
+                // temp = bottom left
+                int temp = matrix[n - 1 - j][i];
+
+                // bottom left = bottom right
+                matrix[n - 1 - j][i] = matrix[n - 1 - i][n - 1 - j];
+
+                // bottom right = top right
+                matrix[n - 1 - i][n - 1 - j] = matrix[j][n - 1 - i];
+
+                // top right = top left
+                matrix[j][n - 1 - i] = matrix[i][j];
+
+                // top left = temp
+                matrix[i][j] = temp;
+            }
+        }
+    }
+}
+
+
+int[][] matrix = {{1, 2, 3}, {4, 5, 6}, {7, 8, 9}};
+new Solution().rotate(matrix);
+System.out.println(Arrays.deepToString(matrix));
+--- cpp
+class Solution {
+public:
+    void rotate(vector<vector<int>>& matrix) {
+
+        int n = matrix.size();
+
+        for (int i = 0; i < (n + 1) / 2; i++) {
+
+            for (int j = 0; j < n / 2; j++) {
+
+                // temp = bottom left
+                int temp = matrix[n - 1 - j][i];
+
+                // bottom left = bottom right
+                matrix[n - 1 - j][i] = matrix[n - 1 - i][n - 1 - j];
+
+                // bottom right = top right
+                matrix[n - 1 - i][n - 1 - j] = matrix[j][n - 1 - i];
+
+                // top right = top left
+                matrix[j][n - 1 - i] = matrix[i][j];
+
+                // top left = temp
+                matrix[i][j] = temp;
+            }
+        }
+    }
+};
+
+
+vector<vector<int>> matrix = {{1, 2, 3}, {4, 5, 6}, {7, 8, 9}};
+Solution().rotate(matrix);
+print(matrix);
+--- js
+class Solution {
+    rotate(matrix) {
+
+        const n = matrix.length;
+
+        for (let i = 0; i < Math.floor((n + 1) / 2); i++) {
+
+            for (let j = 0; j < Math.floor(n / 2); j++) {
+
+                // temp = bottom left
+                const temp = matrix[n - 1 - j][i];
+
+                // bottom left = bottom right
+                matrix[n - 1 - j][i] = matrix[n - 1 - i][n - 1 - j];
+
+                // bottom right = top right
+                matrix[n - 1 - i][n - 1 - j] = matrix[j][n - 1 - i];
+
+                // top right = top left
+                matrix[j][n - 1 - i] = matrix[i][j];
+
+                // top left = temp
+                matrix[i][j] = temp;
+            }
+        }
+    }
+}
+
+
+const matrix = [[1, 2, 3], [4, 5, 6], [7, 8, 9]];
+new Solution().rotate(matrix);
+console.log(matrix);
+
+### 48-rotate-image-m2
+--- java
+class Solution {
+    public void rotate(int[][] matrix) {
+        int n = matrix.length;
+
+        // 1. Transpose (swap rows and columns)
+        for (int i = 0; i < n; i++) {
+            for (int j = i + 1; j < n; j++) {
+                int temp = matrix[i][j];
+                matrix[i][j] = matrix[j][i];
+                matrix[j][i] = temp;
+            }
+        }
+
+        // 2. Reverse each row
+        for (int[] row : matrix) {
+            for (int a = 0, b = row.length - 1; a < b; a++, b--) {  // reverse the row
+                int t = row[a];
+                row[a] = row[b];
+                row[b] = t;
+            }
+        }
+    }
+}
+
+
+int[][] matrix = {{1, 2, 3}, {4, 5, 6}, {7, 8, 9}};
+new Solution().rotate(matrix);
+System.out.println(Arrays.deepToString(matrix));
+--- cpp
+class Solution {
+public:
+    void rotate(vector<vector<int>>& matrix) {
+        int n = matrix.size();
+
+        // 1. Transpose (swap rows and columns)
+        for (int i = 0; i < n; i++) {
+            for (int j = i + 1; j < n; j++) {
+                swap(matrix[i][j], matrix[j][i]);
+            }
+        }
+
+        // 2. Reverse each row
+        for (auto& row : matrix) {
+            reverse(row.begin(), row.end());
+        }
+    }
+};
+
+
+vector<vector<int>> matrix = {{1, 2, 3}, {4, 5, 6}, {7, 8, 9}};
+Solution().rotate(matrix);
+print(matrix);
+--- js
+class Solution {
+    rotate(matrix) {
+        const n = matrix.length;
+
+        // 1. Transpose (swap rows and columns)
+        for (let i = 0; i < n; i++) {
+            for (let j = i + 1; j < n; j++) {
+                [matrix[i][j], matrix[j][i]] = [matrix[j][i], matrix[i][j]];
+            }
+        }
+
+        // 2. Reverse each row
+        for (const row of matrix) {
+            row.reverse();
+        }
+    }
+}
+
+
+const matrix = [[1, 2, 3], [4, 5, 6], [7, 8, 9]];
+new Solution().rotate(matrix);
+console.log(matrix);
+
+### 74-search-a-2d-matrix
+--- java
+class Solution {
+    public boolean searchMatrix(int[][] matrix, int target) {
+
+        int row = this.searchRow(matrix, target);
+
+        if (row == -1) {
+            return false;
+        }
+
+        return this.binarySearchRow(matrix, row, target);
+    }
+
+
+    // Find which row can contain target
+    public int searchRow(int[][] matrix, int target) {
+
+        int low = 0;
+        int high = matrix.length - 1;
+
+        while (low <= high) {
+
+            int mid = (low + high) / 2;
+
+            // Target can be inside this row
+            if (matrix[mid][0] <= target && target <= matrix[mid][matrix[mid].length - 1]) {
+                return mid;
+
+            // Target is below this row
+            } else if (matrix[mid][0] < target) {
+                low = mid + 1;
+
+            // Target is above this row
+            } else {
+                high = mid - 1;
+            }
+        }
+
+        return -1;
+    }
+
+
+    // Normal binary search on the selected row
+    public boolean binarySearchRow(int[][] matrix, int row, int target) {
+
+        int low = 0;
+        int high = matrix[row].length - 1;
+
+        while (low <= high) {
+
+            int mid = (low + high) / 2;
+
+            if (matrix[row][mid] == target) {
+                return true;
+
+            } else if (matrix[row][mid] < target) {
+                low = mid + 1;
+
+            } else {
+                high = mid - 1;
+            }
+        }
+
+        return false;
+    }
+}
+
+
+System.out.println(new Solution().searchMatrix(new int[][]{{1, 3, 5, 7}, {10, 11, 16, 20}, {23, 30, 34, 60}}, 16));
+--- cpp
+class Solution {
+public:
+    bool searchMatrix(vector<vector<int>>& matrix, int target) {
+
+        int row = this->searchRow(matrix, target);
+
+        if (row == -1) {
+            return false;
+        }
+
+        return this->binarySearchRow(matrix, row, target);
+    }
+
+
+    // Find which row can contain target
+    int searchRow(vector<vector<int>>& matrix, int target) {
+
+        int low = 0;
+        int high = matrix.size() - 1;
+
+        while (low <= high) {
+
+            int mid = (low + high) / 2;
+
+            // Target can be inside this row
+            if (matrix[mid][0] <= target && target <= matrix[mid].back()) {
+                return mid;
+
+            // Target is below this row
+            } else if (matrix[mid][0] < target) {
+                low = mid + 1;
+
+            // Target is above this row
+            } else {
+                high = mid - 1;
+            }
+        }
+
+        return -1;
+    }
+
+
+    // Normal binary search on the selected row
+    bool binarySearchRow(vector<vector<int>>& matrix, int row, int target) {
+
+        int low = 0;
+        int high = matrix[row].size() - 1;
+
+        while (low <= high) {
+
+            int mid = (low + high) / 2;
+
+            if (matrix[row][mid] == target) {
+                return true;
+
+            } else if (matrix[row][mid] < target) {
+                low = mid + 1;
+
+            } else {
+                high = mid - 1;
+            }
+        }
+
+        return false;
+    }
+};
+
+
+vector<vector<int>> matrix = {{1, 3, 5, 7}, {10, 11, 16, 20}, {23, 30, 34, 60}};
+print(Solution().searchMatrix(matrix, 16));
+--- js
+class Solution {
+    searchMatrix(matrix, target) {
+
+        const row = this.searchRow(matrix, target);
+
+        if (row === -1) {
+            return false;
+        }
+
+        return this.binarySearchRow(matrix, row, target);
+    }
+
+
+    // Find which row can contain target
+    searchRow(matrix, target) {
+
+        let low = 0;
+        let high = matrix.length - 1;
+
+        while (low <= high) {
+
+            const mid = Math.floor((low + high) / 2);
+
+            // Target can be inside this row
+            if (matrix[mid][0] <= target && target <= matrix[mid][matrix[mid].length - 1]) {
+                return mid;
+
+            // Target is below this row
+            } else if (matrix[mid][0] < target) {
+                low = mid + 1;
+
+            // Target is above this row
+            } else {
+                high = mid - 1;
+            }
+        }
+
+        return -1;
+    }
+
+
+    // Normal binary search on the selected row
+    binarySearchRow(matrix, row, target) {
+
+        let low = 0;
+        let high = matrix[row].length - 1;
+
+        while (low <= high) {
+
+            const mid = Math.floor((low + high) / 2);
+
+            if (matrix[row][mid] === target) {
+                return true;
+
+            } else if (matrix[row][mid] < target) {
+                low = mid + 1;
+
+            } else {
+                high = mid - 1;
+            }
+        }
+
+        return false;
+    }
+}
+
+
+console.log(new Solution().searchMatrix([[1, 3, 5, 7], [10, 11, 16, 20], [23, 30, 34, 60]], 16));
+
+### 200-number-of-islands
+--- java
+class Solution {
+    // Java has no nested functions, so dfs is a method that takes the grid
+    private void dfs(char[][] grid, int r, int c) {
+        int rows = grid.length;
+        int cols = grid[0].length;
+
+        // Out of bounds or not land
+        if (r < 0 || r >= rows ||
+            c < 0 || c >= cols ||
+            grid[r][c] != '1') {
+            return;
+        }
+
+        // Mark as visited
+        grid[r][c] = '0';
+
+        // Visit 4 directions
+        dfs(grid, r + 1, c);  // down
+        dfs(grid, r - 1, c);  // up
+        dfs(grid, r, c + 1);  // right
+        dfs(grid, r, c - 1);  // left
+    }
+
+    public int numIslands(char[][] grid) {
+
+        int rows = grid.length;
+        int cols = grid[0].length;
+
+        int islands = 0;
+
+
+        // Go through every cell
+        for (int r = 0; r < rows; r++) {
+            for (int c = 0; c < cols; c++) {
+
+                if (grid[r][c] == '1') {
+
+                    islands += 1;
+
+                    dfs(grid, r, c);
+                }
+            }
+        }
+
+        return islands;
+    }
+}
+
+
+char[][] grid = {
+    {'1', '1', '0', '0', '0'},
+    {'1', '1', '0', '0', '0'},
+    {'0', '0', '1', '0', '0'},
+    {'0', '0', '0', '1', '1'},
+};
+System.out.println(new Solution().numIslands(grid));
+--- cpp
+class Solution {
+public:
+    int numIslands(vector<vector<char>>& grid) {
+
+        int rows = grid.size();
+        int cols = grid[0].size();
+
+        int islands = 0;
+
+        function<void(int, int)> dfs = [&](int r, int c) {
+
+            // Out of bounds or not land
+            if (r < 0 || r >= rows ||
+                c < 0 || c >= cols ||
+                grid[r][c] != '1') {
+                return;
+            }
+
+            // Mark as visited
+            grid[r][c] = '0';
+
+            // Visit 4 directions
+            dfs(r + 1, c);  // down
+            dfs(r - 1, c);  // up
+            dfs(r, c + 1);  // right
+            dfs(r, c - 1);  // left
+        };
+
+
+        // Go through every cell
+        for (int r = 0; r < rows; r++) {
+            for (int c = 0; c < cols; c++) {
+
+                if (grid[r][c] == '1') {
+
+                    islands += 1;
+
+                    dfs(r, c);
+                }
+            }
+        }
+
+        return islands;
+    }
+};
+
+
+vector<vector<char>> grid = {
+    {'1', '1', '0', '0', '0'},
+    {'1', '1', '0', '0', '0'},
+    {'0', '0', '1', '0', '0'},
+    {'0', '0', '0', '1', '1'},
+};
+print(Solution().numIslands(grid));
+--- js
+class Solution {
+    numIslands(grid) {
+
+        const rows = grid.length;
+        const cols = grid[0].length;
+
+        let islands = 0;
+
+        function dfs(r, c) {
+
+            // Out of bounds or not land
+            if (r < 0 || r >= rows ||
+                c < 0 || c >= cols ||
+                grid[r][c] !== "1") {
+                return;
+            }
+
+            // Mark as visited
+            grid[r][c] = "0";
+
+            // Visit 4 directions
+            dfs(r + 1, c);  // down
+            dfs(r - 1, c);  // up
+            dfs(r, c + 1);  // right
+            dfs(r, c - 1);  // left
+        }
+
+
+        // Go through every cell
+        for (let r = 0; r < rows; r++) {
+            for (let c = 0; c < cols; c++) {
+
+                if (grid[r][c] === "1") {
+
+                    islands += 1;
+
+                    dfs(r, c);
+                }
+            }
+        }
+
+        return islands;
+    }
+}
+
+
+const grid = [
+    ["1", "1", "0", "0", "0"],
+    ["1", "1", "0", "0", "0"],
+    ["0", "0", "1", "0", "0"],
+    ["0", "0", "0", "1", "1"],
+];
+console.log(new Solution().numIslands(grid));
+
+### 695-max-area-of-island
+--- java
+class Solution {
+    // Java has no nested functions, so dfs is a method that takes the grid
+    private int dfs(int[][] grid, int r, int c) {
+        int rows = grid.length;
+        int cols = grid[0].length;
+
+        // Out of bounds or water
+        if (r < 0 || r >= rows ||
+            c < 0 || c >= cols ||
+            grid[r][c] == 0) {
+            return 0;
+        }
+
+        // Mark as visited
+        grid[r][c] = 0;
+
+        int area = 1;
+
+        // Visit 4 directions
+        area += dfs(grid, r + 1, c);  // down
+        area += dfs(grid, r - 1, c);  // up
+        area += dfs(grid, r, c + 1);  // right
+        area += dfs(grid, r, c - 1);  // left
+
+        return area;
+    }
+
+    public int maxAreaOfIsland(int[][] grid) {
+
+        int rows = grid.length;
+        int cols = grid[0].length;
+
+        int max_area = 0;
+
+
+        // Go through every cell
+        for (int r = 0; r < rows; r++) {
+            for (int c = 0; c < cols; c++) {
+
+                if (grid[r][c] == 1) {
+
+                    int area = dfs(grid, r, c);
+
+                    max_area = Math.max(max_area, area);
+                }
+            }
+        }
+
+        return max_area;
+    }
+}
+
+
+System.out.println(new Solution().maxAreaOfIsland(new int[][]{{1, 1, 0, 0}, {1, 0, 0, 1}, {0, 0, 1, 1}, {0, 1, 1, 1}}));
+--- cpp
+class Solution {
+public:
+    int maxAreaOfIsland(vector<vector<int>>& grid) {
+
+        int rows = grid.size();
+        int cols = grid[0].size();
+
+        int max_area = 0;
+
+        function<int(int, int)> dfs = [&](int r, int c) {
+
+            // Out of bounds or water
+            if (r < 0 || r >= rows ||
+                c < 0 || c >= cols ||
+                grid[r][c] == 0) {
+                return 0;
+            }
+
+            // Mark as visited
+            grid[r][c] = 0;
+
+            int area = 1;
+
+            // Visit 4 directions
+            area += dfs(r + 1, c);  // down
+            area += dfs(r - 1, c);  // up
+            area += dfs(r, c + 1);  // right
+            area += dfs(r, c - 1);  // left
+
+            return area;
+        };
+
+
+        // Go through every cell
+        for (int r = 0; r < rows; r++) {
+            for (int c = 0; c < cols; c++) {
+
+                if (grid[r][c] == 1) {
+
+                    int area = dfs(r, c);
+
+                    max_area = max(max_area, area);
+                }
+            }
+        }
+
+        return max_area;
+    }
+};
+
+
+vector<vector<int>> grid = {{1, 1, 0, 0}, {1, 0, 0, 1}, {0, 0, 1, 1}, {0, 1, 1, 1}};
+print(Solution().maxAreaOfIsland(grid));
+--- js
+class Solution {
+    maxAreaOfIsland(grid) {
+
+        const rows = grid.length;
+        const cols = grid[0].length;
+
+        let max_area = 0;
+
+        function dfs(r, c) {
+
+            // Out of bounds or water
+            if (r < 0 || r >= rows ||
+                c < 0 || c >= cols ||
+                grid[r][c] === 0) {
+                return 0;
+            }
+
+            // Mark as visited
+            grid[r][c] = 0;
+
+            let area = 1;
+
+            // Visit 4 directions
+            area += dfs(r + 1, c);  // down
+            area += dfs(r - 1, c);  // up
+            area += dfs(r, c + 1);  // right
+            area += dfs(r, c - 1);  // left
+
+            return area;
+        }
+
+
+        // Go through every cell
+        for (let r = 0; r < rows; r++) {
+            for (let c = 0; c < cols; c++) {
+
+                if (grid[r][c] === 1) {
+
+                    const area = dfs(r, c);
+
+                    max_area = Math.max(max_area, area);
+                }
+            }
+        }
+
+        return max_area;
+    }
+}
+
+
+console.log(new Solution().maxAreaOfIsland([[1, 1, 0, 0], [1, 0, 0, 1], [0, 0, 1, 1], [0, 1, 1, 1]]));
+
+### 994-rotting-oranges
+--- java
+class Solution {
+    public int orangesRotting(int[][] grid) {
+
+        int rows = grid.length;
+        int cols = grid[0].length;
+
+        // Create time matrix
+        int[][] time = new int[rows][];
+
+        for (int i = 0; i < rows; i++) {
+            int[] row = new int[cols];
+            Arrays.fill(row, Integer.MAX_VALUE);
+            time[i] = row;
+        }
+
+
+        // Start DFS from every rotten orange
+        for (int r = 0; r < rows; r++) {
+            for (int c = 0; c < cols; c++) {
+
+                if (grid[r][c] == 2) {
+                    this.dfs(grid, time, r, c, 0);
+                }
+            }
+        }
+
+
+        // Find the maximum time
+        int answer = 0;
+
+        for (int r = 0; r < rows; r++) {
+            for (int c = 0; c < cols; c++) {
+
+                if (grid[r][c] == 1) {
+
+                    // This orange was never reached
+                    if (time[r][c] == Integer.MAX_VALUE) {
+                        return -1;
+                    }
+
+                    answer = Math.max(answer, time[r][c]);
+                }
+            }
+        }
+
+        return answer;
+    }
+
+    public void dfs(int[][] grid, int[][] time, int r, int c, int currentTime) {
+
+        int rows = grid.length;
+        int cols = grid[0].length;
+
+        // Outside matrix
+        if (r < 0 || r >= rows || c < 0 || c >= cols) {
+            return;
+        }
+
+        // Empty cell
+        if (grid[r][c] == 0) {
+            return;
+        }
+
+        // Already reached faster
+        if (currentTime >= time[r][c]) {
+            return;
+        }
+
+
+        // Save the time
+        time[r][c] = currentTime;
+
+
+        // Go in 4 directions
+        this.dfs(grid, time, r + 1, c, currentTime + 1);
+        this.dfs(grid, time, r - 1, c, currentTime + 1);
+        this.dfs(grid, time, r, c + 1, currentTime + 1);
+        this.dfs(grid, time, r, c - 1, currentTime + 1);
+    }
+}
+
+
+System.out.println(new Solution().orangesRotting(new int[][]{{2, 1, 1}, {1, 1, 0}, {0, 1, 1}}));
+--- cpp
+class Solution {
+public:
+    int orangesRotting(vector<vector<int>>& grid) {
+
+        int rows = grid.size();
+        int cols = grid[0].size();
+
+        // Create time matrix
+        vector<vector<int>> time;
+
+        for (int i = 0; i < rows; i++) {
+            vector<int> row(cols, INT_MAX);
+            time.push_back(row);
+        }
+
+
+        // Start DFS from every rotten orange
+        for (int r = 0; r < rows; r++) {
+            for (int c = 0; c < cols; c++) {
+
+                if (grid[r][c] == 2) {
+                    this->dfs(grid, time, r, c, 0);
+                }
+            }
+        }
+
+
+        // Find the maximum time
+        int answer = 0;
+
+        for (int r = 0; r < rows; r++) {
+            for (int c = 0; c < cols; c++) {
+
+                if (grid[r][c] == 1) {
+
+                    // This orange was never reached
+                    if (time[r][c] == INT_MAX) {
+                        return -1;
+                    }
+
+                    answer = max(answer, time[r][c]);
+                }
+            }
+        }
+
+        return answer;
+    }
+
+    void dfs(vector<vector<int>>& grid, vector<vector<int>>& time, int r, int c, int currentTime) {
+
+        int rows = grid.size();
+        int cols = grid[0].size();
+
+        // Outside matrix
+        if (r < 0 || r >= rows || c < 0 || c >= cols) {
+            return;
+        }
+
+        // Empty cell
+        if (grid[r][c] == 0) {
+            return;
+        }
+
+        // Already reached faster
+        if (currentTime >= time[r][c]) {
+            return;
+        }
+
+
+        // Save the time
+        time[r][c] = currentTime;
+
+
+        // Go in 4 directions
+        this->dfs(grid, time, r + 1, c, currentTime + 1);
+        this->dfs(grid, time, r - 1, c, currentTime + 1);
+        this->dfs(grid, time, r, c + 1, currentTime + 1);
+        this->dfs(grid, time, r, c - 1, currentTime + 1);
+    }
+};
+
+
+vector<vector<int>> grid = {{2, 1, 1}, {1, 1, 0}, {0, 1, 1}};
+print(Solution().orangesRotting(grid));
+--- js
+class Solution {
+    orangesRotting(grid) {
+
+        const rows = grid.length;
+        const cols = grid[0].length;
+
+        // Create time matrix
+        const time = [];
+
+        for (let i = 0; i < rows; i++) {
+            const row = new Array(cols).fill(Infinity);
+            time.push(row);
+        }
+
+
+        // Start DFS from every rotten orange
+        for (let r = 0; r < rows; r++) {
+            for (let c = 0; c < cols; c++) {
+
+                if (grid[r][c] === 2) {
+                    this.dfs(grid, time, r, c, 0);
+                }
+            }
+        }
+
+
+        // Find the maximum time
+        let answer = 0;
+
+        for (let r = 0; r < rows; r++) {
+            for (let c = 0; c < cols; c++) {
+
+                if (grid[r][c] === 1) {
+
+                    // This orange was never reached
+                    if (time[r][c] === Infinity) {
+                        return -1;
+                    }
+
+                    answer = Math.max(answer, time[r][c]);
+                }
+            }
+        }
+
+        return answer;
+    }
+
+    dfs(grid, time, r, c, currentTime) {
+
+        const rows = grid.length;
+        const cols = grid[0].length;
+
+        // Outside matrix
+        if (r < 0 || r >= rows || c < 0 || c >= cols) {
+            return;
+        }
+
+        // Empty cell
+        if (grid[r][c] === 0) {
+            return;
+        }
+
+        // Already reached faster
+        if (currentTime >= time[r][c]) {
+            return;
+        }
+
+
+        // Save the time
+        time[r][c] = currentTime;
+
+
+        // Go in 4 directions
+        this.dfs(grid, time, r + 1, c, currentTime + 1);
+        this.dfs(grid, time, r - 1, c, currentTime + 1);
+        this.dfs(grid, time, r, c + 1, currentTime + 1);
+        this.dfs(grid, time, r, c - 1, currentTime + 1);
+    }
+}
+
+
+console.log(new Solution().orangesRotting([[2, 1, 1], [1, 1, 0], [0, 1, 1]]));
+
+### 1091-shortest-path-in-binary-matrix
+--- java
+import java.util.*;
+
+class Solution {
+    public int shortestPathBinaryMatrix(int[][] grid) {
+
+        int rows = grid.length;
+        int cols = grid[0].length;
+
+        // Start or end is blocked
+        if (grid[0][0] == 1 || grid[rows - 1][cols - 1] == 1) {
+            return -1;
+        }
+
+        Deque<int[]> queue = new ArrayDeque<>();
+
+        // row, col, distance
+        queue.addLast(new int[]{0, 0, 1});
+
+        // Mark starting cell as visited
+        grid[0][0] = 1;
+
+        int[][] directions = {
+            {-1, 0},   // up
+            {1, 0},    // down
+            {0, -1},   // left
+            {0, 1},    // right
+            {-1, -1},  // top-left
+            {-1, 1},   // top-right
+            {1, -1},   // bottom-left
+            {1, 1}     // bottom-right
+        };
+
+        while (!queue.isEmpty()) {
+
+            int[] cell = queue.pollFirst();
+            int r = cell[0], c = cell[1], distance = cell[2];
+
+            // Reached bottom-right
+            if (r == rows - 1 && c == cols - 1) {
+                return distance;
+            }
+
+            for (int[] d : directions) {
+                int dr = d[0], dc = d[1];
+
+                int nr = r + dr;
+                int nc = c + dc;
+
+                // Outside matrix
+                if (nr < 0 || nr >= rows || nc < 0 || nc >= cols) {
+                    continue;
+                }
+
+                // Blocked or already visited
+                if (grid[nr][nc] == 1) {
+                    continue;
+                }
+
+                // Mark visited
+                grid[nr][nc] = 1;
+
+                queue.addLast(new int[]{nr, nc, distance + 1});
+            }
+        }
+
+        return -1;
+    }
+}
+
+
+System.out.println(new Solution().shortestPathBinaryMatrix(new int[][]{{0, 0, 0}, {1, 1, 0}, {1, 1, 0}}));
+--- cpp
+#include <deque>
+
+class Solution {
+public:
+    int shortestPathBinaryMatrix(vector<vector<int>>& grid) {
+
+        int rows = grid.size();
+        int cols = grid[0].size();
+
+        // Start or end is blocked
+        if (grid[0][0] == 1 || grid[rows - 1][cols - 1] == 1) {
+            return -1;
+        }
+
+        deque<tuple<int, int, int>> queue;
+
+        // row, col, distance
+        queue.push_back({0, 0, 1});
+
+        // Mark starting cell as visited
+        grid[0][0] = 1;
+
+        vector<pair<int, int>> directions = {
+            {-1, 0},   // up
+            {1, 0},    // down
+            {0, -1},   // left
+            {0, 1},    // right
+            {-1, -1},  // top-left
+            {-1, 1},   // top-right
+            {1, -1},   // bottom-left
+            {1, 1}     // bottom-right
+        };
+
+        while (!queue.empty()) {
+
+            auto [r, c, distance] = queue.front();
+            queue.pop_front();
+
+            // Reached bottom-right
+            if (r == rows - 1 && c == cols - 1) {
+                return distance;
+            }
+
+            for (auto [dr, dc] : directions) {
+
+                int nr = r + dr;
+                int nc = c + dc;
+
+                // Outside matrix
+                if (nr < 0 || nr >= rows || nc < 0 || nc >= cols) {
+                    continue;
+                }
+
+                // Blocked or already visited
+                if (grid[nr][nc] == 1) {
+                    continue;
+                }
+
+                // Mark visited
+                grid[nr][nc] = 1;
+
+                queue.push_back({nr, nc, distance + 1});
+            }
+        }
+
+        return -1;
+    }
+};
+
+
+vector<vector<int>> grid = {{0, 0, 0}, {1, 1, 0}, {1, 1, 0}};
+print(Solution().shortestPathBinaryMatrix(grid));
+--- js
+// A plain array works as the queue: push adds to the back, shift removes from the front.
+
+class Solution {
+    shortestPathBinaryMatrix(grid) {
+
+        const rows = grid.length;
+        const cols = grid[0].length;
+
+        // Start or end is blocked
+        if (grid[0][0] === 1 || grid[rows - 1][cols - 1] === 1) {
+            return -1;
+        }
+
+        const queue = [];
+
+        // row, col, distance
+        queue.push([0, 0, 1]);
+
+        // Mark starting cell as visited
+        grid[0][0] = 1;
+
+        const directions = [
+            [-1, 0],   // up
+            [1, 0],    // down
+            [0, -1],   // left
+            [0, 1],    // right
+            [-1, -1],  // top-left
+            [-1, 1],   // top-right
+            [1, -1],   // bottom-left
+            [1, 1]     // bottom-right
+        ];
+
+        while (queue.length > 0) {
+
+            const [r, c, distance] = queue.shift();
+
+            // Reached bottom-right
+            if (r === rows - 1 && c === cols - 1) {
+                return distance;
+            }
+
+            for (const [dr, dc] of directions) {
+
+                const nr = r + dr;
+                const nc = c + dc;
+
+                // Outside matrix
+                if (nr < 0 || nr >= rows || nc < 0 || nc >= cols) {
+                    continue;
+                }
+
+                // Blocked or already visited
+                if (grid[nr][nc] === 1) {
+                    continue;
+                }
+
+                // Mark visited
+                grid[nr][nc] = 1;
+
+                queue.push([nr, nc, distance + 1]);
+            }
+        }
+
+        return -1;
+    }
+}
+
+
+console.log(new Solution().shortestPathBinaryMatrix([[0, 0, 0], [1, 1, 0], [1, 1, 0]]));
+
+### diagonal-traversal
+--- java
+int[][] matrix = {{1, 2, 3}, {4, 5, 6}, {7, 8, 9}};
+int n = matrix.length;
+int rows = n, cols = n;
+
+// Both Diagonals in a Single Loop:
+for (int i = 0; i < n; i++) {
+    int primary = matrix[i][i];
+    int anti = matrix[i][n - 1 - i];
+    System.out.println(primary + " " + anti);   // (print added so you can see the values)
+}
+
+// 3. Moving Diagonally from Any Cell (r, c)
+int r = 1, c = 1;
+
+// (dr, dc): down-right, up-left, down-left, up-right
+int[][] diagonal_directions = {
+    {1, 1},    // ↘
+    {-1, -1},  // ↖
+    {1, -1},   // ↙
+    {-1, 1}    // ↗
+};
+
+for (int[] d : diagonal_directions) {
+    int dr = d[0], dc = d[1];
+    int new_r = r + dr;
+    int new_c = c + dc;
+    if (0 <= new_r && new_r < rows && 0 <= new_c && new_c < cols) {
+        System.out.println(matrix[new_r][new_c]);
+    }
+}
+--- cpp
+vector<vector<int>> matrix = {{1, 2, 3}, {4, 5, 6}, {7, 8, 9}};
+int n = matrix.size();
+int rows = n, cols = n;
+
+// Both Diagonals in a Single Loop:
+for (int i = 0; i < n; i++) {
+    int primary = matrix[i][i];
+    int anti = matrix[i][n - 1 - i];
+    print(primary, anti);   // (print added so you can see the values)
+}
+
+// 3. Moving Diagonally from Any Cell (r, c)
+int r = 1, c = 1;
+
+// (dr, dc): down-right, up-left, down-left, up-right
+vector<pair<int, int>> diagonal_directions = {
+    {1, 1},    // ↘
+    {-1, -1},  // ↖
+    {1, -1},   // ↙
+    {-1, 1}    // ↗
+};
+
+for (auto [dr, dc] : diagonal_directions) {
+    int new_r = r + dr;
+    int new_c = c + dc;
+    if (0 <= new_r && new_r < rows && 0 <= new_c && new_c < cols) {
+        print(matrix[new_r][new_c]);
+    }
+}
+--- js
+const matrix = [[1, 2, 3], [4, 5, 6], [7, 8, 9]];
+const n = matrix.length;
+const [rows, cols] = [n, n];
+
+// Both Diagonals in a Single Loop:
+for (let i = 0; i < n; i++) {
+    const primary = matrix[i][i];
+    const anti = matrix[i][n - 1 - i];
+    console.log(primary, anti);   // (print added so you can see the values)
+}
+
+// 3. Moving Diagonally from Any Cell (r, c)
+const [r, c] = [1, 1];
+
+// (dr, dc): down-right, up-left, down-left, up-right
+const diagonal_directions = [
+    [1, 1],    // ↘
+    [-1, -1],  // ↖
+    [1, -1],   // ↙
+    [-1, 1]    // ↗
+];
+
+for (const [dr, dc] of diagonal_directions) {
+    const new_r = r + dr;
+    const new_c = c + dc;
+    if (0 <= new_r && new_r < rows && 0 <= new_c && new_c < cols) {
+        console.log(matrix[new_r][new_c]);
+    }
+}
+
+### 2022-convert-1d-array-into-2d-array
+--- java
+class Solution {
+    public int[][] construct2DArray(int[] original, int m, int n) {
+        List<int[]> answer = new ArrayList<>();
+
+        for (int i = 0; i < original.length; i += n) {
+            answer.add(Arrays.copyOfRange(original, i, Math.min(i + n, original.length)));
+        }
+
+        return answer.toArray(new int[0][]);
+    }
+}
+
+
+System.out.println(Arrays.deepToString(new Solution().construct2DArray(new int[]{1, 2, 3, 4, 5, 6}, 2, 3)));
+--- cpp
+class Solution {
+public:
+    vector<vector<int>> construct2DArray(vector<int>& original, int m, int n) {
+        vector<vector<int>> answer;
+
+        for (int i = 0; i < original.size(); i += n) {
+            answer.push_back(vector<int>(original.begin() + i, original.begin() + min(i + n, (int) original.size())));
+        }
+
+        return answer;
+    }
+};
+
+
+vector<int> original = {1, 2, 3, 4, 5, 6};
+print(Solution().construct2DArray(original, 2, 3));
+--- js
+class Solution {
+    construct2DArray(original, m, n) {
+        const answer = [];
+
+        for (let i = 0; i < original.length; i += n) {
+            answer.push(original.slice(i, i + n));
+        }
+
+        return answer;
+    }
+}
+
+
+console.log(new Solution().construct2DArray([1, 2, 3, 4, 5, 6], 2, 3));

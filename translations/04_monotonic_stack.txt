@@ -1,0 +1,834 @@
+Converted versions of problems/04_monotonic_stack.txt (same names and order as the Python).
+
+### 739-daily-temperatures
+--- java
+class Solution {
+    public int[] dailyTemperatures(int[] temperatures) {
+        int n = temperatures.length;
+
+        Deque<Integer> stack = new ArrayDeque<>();
+        int[] answer = new int[n];
+
+        for (int i = 0; i < n; i++) {
+            while (!stack.isEmpty() && temperatures[stack.peek()] < temperatures[i]) {
+                int previous_index = stack.pop();
+
+                answer[previous_index] = i - previous_index;
+            }
+
+            stack.push(i);
+        }
+
+        return answer;
+    }
+}
+
+
+System.out.println(Arrays.toString(new Solution().dailyTemperatures(new int[]{73, 74, 75, 71, 69, 72, 76, 73})));
+--- cpp
+class Solution {
+public:
+    vector<int> dailyTemperatures(vector<int>& temperatures) {
+        int n = temperatures.size();
+
+        vector<int> stack;
+        vector<int> answer(n, 0);
+
+        for (int i = 0; i < n; i++) {
+            while (!stack.empty() && temperatures[stack.back()] < temperatures[i]) {
+                int previous_index = stack.back(); stack.pop_back();
+
+                answer[previous_index] = i - previous_index;
+            }
+
+            stack.push_back(i);
+        }
+
+        return answer;
+    }
+};
+
+
+vector<int> temperatures = {73, 74, 75, 71, 69, 72, 76, 73};
+print(Solution().dailyTemperatures(temperatures));
+--- js
+class Solution {
+    dailyTemperatures(temperatures) {
+        const n = temperatures.length;
+
+        const stack = [];
+        const answer = new Array(n).fill(0);
+
+        for (let i = 0; i < n; i++) {
+            while (stack.length && temperatures[stack[stack.length - 1]] < temperatures[i]) {
+                const previous_index = stack.pop();
+
+                answer[previous_index] = i - previous_index;
+            }
+
+            stack.push(i);
+        }
+
+        return answer;
+    }
+}
+
+
+console.log(new Solution().dailyTemperatures([73, 74, 75, 71, 69, 72, 76, 73]));
+
+### 496-next-greater-element-i
+--- java
+class Solution {
+    public int[] nextGreaterElement(int[] nums1, int[] nums2) {
+        Deque<Integer> stack = new ArrayDeque<>();
+        Map<Integer, Integer> next_greater = new HashMap<>();
+
+        // Build the hashmap
+        for (int num : nums2) {
+            while (!stack.isEmpty() && stack.peek() < num) {
+                int smaller = stack.pop();
+                next_greater.put(smaller, num);
+            }
+
+            stack.push(num);
+        }
+
+        // Build the answer array
+        List<Integer> answer = new ArrayList<>();
+
+        for (int num : nums1) {
+            if (next_greater.containsKey(num)) {
+                answer.add(next_greater.get(num));
+            } else {
+                answer.add(-1);
+            }
+        }
+
+        return answer.stream().mapToInt(x -> x).toArray();
+    }
+}
+
+
+System.out.println(Arrays.toString(new Solution().nextGreaterElement(new int[]{4, 1, 2}, new int[]{1, 3, 4, 2})));
+--- cpp
+class Solution {
+public:
+    vector<int> nextGreaterElement(vector<int>& nums1, vector<int>& nums2) {
+        vector<int> stack;
+        unordered_map<int, int> next_greater;
+
+        // Build the hashmap
+        for (int num : nums2) {
+            while (!stack.empty() && stack.back() < num) {
+                int smaller = stack.back(); stack.pop_back();
+                next_greater[smaller] = num;
+            }
+
+            stack.push_back(num);
+        }
+
+        // Build the answer array
+        vector<int> answer;
+
+        for (int num : nums1) {
+            if (next_greater.count(num)) {
+                answer.push_back(next_greater[num]);
+            } else {
+                answer.push_back(-1);
+            }
+        }
+
+        return answer;
+    }
+};
+
+
+vector<int> nums1 = {4, 1, 2}, nums2 = {1, 3, 4, 2};
+print(Solution().nextGreaterElement(nums1, nums2));
+--- js
+class Solution {
+    nextGreaterElement(nums1, nums2) {
+        const stack = [];
+        const next_greater = new Map();
+
+        // Build the hashmap
+        for (const num of nums2) {
+            while (stack.length && stack[stack.length - 1] < num) {
+                const smaller = stack.pop();
+                next_greater.set(smaller, num);
+            }
+
+            stack.push(num);
+        }
+
+        // Build the answer array
+        const answer = [];
+
+        for (const num of nums1) {
+            if (next_greater.has(num)) {
+                answer.push(next_greater.get(num));
+            } else {
+                answer.push(-1);
+            }
+        }
+
+        return answer;
+    }
+}
+
+
+console.log(new Solution().nextGreaterElement([4, 1, 2], [1, 3, 4, 2]));
+
+### 503-next-greater-element-ii
+--- java
+class Solution {
+    public int[] nextGreaterElements(int[] nums) {
+        int n = nums.length;
+
+        Deque<Integer> stack = new ArrayDeque<>();
+        int[] answer = new int[n]; Arrays.fill(answer, -1);
+
+        // Loop twice to simulate a circular array
+        for (int i = 0; i < 2 * n; i++) {
+            int index = i % n;
+            int num = nums[index];
+
+            while (!stack.isEmpty() && nums[stack.peek()] < num) {
+                int smaller_index = stack.pop();
+                answer[smaller_index] = num;
+            }
+
+            // Only add each index once
+            if (i < n) {
+                stack.push(index);
+            }
+        }
+
+        return answer;
+    }
+}
+
+
+System.out.println(Arrays.toString(new Solution().nextGreaterElements(new int[]{1, 2, 1})));
+--- cpp
+class Solution {
+public:
+    vector<int> nextGreaterElements(vector<int>& nums) {
+        int n = nums.size();
+
+        vector<int> stack;
+        vector<int> answer(n, -1);
+
+        // Loop twice to simulate a circular array
+        for (int i = 0; i < 2 * n; i++) {
+            int index = i % n;
+            int num = nums[index];
+
+            while (!stack.empty() && nums[stack.back()] < num) {
+                int smaller_index = stack.back(); stack.pop_back();
+                answer[smaller_index] = num;
+            }
+
+            // Only add each index once
+            if (i < n) {
+                stack.push_back(index);
+            }
+        }
+
+        return answer;
+    }
+};
+
+
+vector<int> nums = {1, 2, 1};
+print(Solution().nextGreaterElements(nums));
+--- js
+class Solution {
+    nextGreaterElements(nums) {
+        const n = nums.length;
+
+        const stack = [];
+        const answer = new Array(n).fill(-1);
+
+        // Loop twice to simulate a circular array
+        for (let i = 0; i < 2 * n; i++) {
+            const index = i % n;
+            const num = nums[index];
+
+            while (stack.length && nums[stack[stack.length - 1]] < num) {
+                const smaller_index = stack.pop();
+                answer[smaller_index] = num;
+            }
+
+            // Only add each index once
+            if (i < n) {
+                stack.push(index);
+            }
+        }
+
+        return answer;
+    }
+}
+
+
+console.log(new Solution().nextGreaterElements([1, 2, 1]));
+
+### 503-next-greater-element-ii-m2
+--- java
+class Solution {
+    public int[] nextGreaterElements(int[] nums) {
+        int n = nums.length;
+
+        int[] array = IntStream.concat(Arrays.stream(nums), Arrays.stream(nums)).toArray();
+        Deque<Integer> stack = new ArrayDeque<>();
+        int[] answer = new int[n]; Arrays.fill(answer, -1);
+
+        for (int i = 0; i < array.length; i++) {
+
+            while (!stack.isEmpty() && nums[stack.peek()] < array[i]) {
+                int index = stack.pop();
+                answer[index] = array[i];
+            }
+
+            if (i < n) {
+                stack.push(i);
+            }
+        }
+
+        return answer;
+    }
+}
+
+
+System.out.println(Arrays.toString(new Solution().nextGreaterElements(new int[]{1, 2, 1})));
+--- cpp
+class Solution {
+public:
+    vector<int> nextGreaterElements(vector<int>& nums) {
+        int n = nums.size();
+
+        vector<int> array = nums; array.insert(array.end(), nums.begin(), nums.end());
+        vector<int> stack;
+        vector<int> answer(n, -1);
+
+        for (int i = 0; i < array.size(); i++) {
+
+            while (!stack.empty() && nums[stack.back()] < array[i]) {
+                int index = stack.back(); stack.pop_back();
+                answer[index] = array[i];
+            }
+
+            if (i < n) {
+                stack.push_back(i);
+            }
+        }
+
+        return answer;
+    }
+};
+
+
+vector<int> nums = {1, 2, 1};
+print(Solution().nextGreaterElements(nums));
+--- js
+class Solution {
+    nextGreaterElements(nums) {
+        const n = nums.length;
+
+        const array = [...nums, ...nums];
+        const stack = [];
+        const answer = new Array(n).fill(-1);
+
+        for (let i = 0; i < array.length; i++) {
+
+            while (stack.length && nums[stack[stack.length - 1]] < array[i]) {
+                const index = stack.pop();
+                answer[index] = array[i];
+            }
+
+            if (i < n) {
+                stack.push(i);
+            }
+        }
+
+        return answer;
+    }
+}
+
+
+console.log(new Solution().nextGreaterElements([1, 2, 1]));
+
+### 84-largest-rectangle-in-histogram
+--- java
+class Solution {
+
+    // Previous smaller element index
+    private int[] getLeftSmaller(int[] heights) {
+        int n = heights.length;
+        int[] left = new int[n]; Arrays.fill(left, -1);
+        Deque<Integer> stack = new ArrayDeque<>();
+
+        for (int i = 0; i < n; i++) {
+
+            while (!stack.isEmpty() && heights[stack.peek()] >= heights[i]) {
+                stack.pop();
+            }
+
+            if (!stack.isEmpty()) {
+                left[i] = stack.peek();
+            }
+
+            stack.push(i);
+        }
+
+        return left;
+    }
+
+
+    // Next smaller element index
+    private int[] getRightSmaller(int[] heights) {
+        int n = heights.length;
+        int[] right = new int[n]; Arrays.fill(right, n);
+        Deque<Integer> stack = new ArrayDeque<>();
+
+        for (int i = n - 1; i > -1; i--) {
+
+            while (!stack.isEmpty() && heights[stack.peek()] >= heights[i]) {
+                stack.pop();
+            }
+
+            if (!stack.isEmpty()) {
+                right[i] = stack.peek();
+            }
+
+            stack.push(i);
+        }
+
+        return right;
+    }
+
+    public int largestRectangleArea(int[] heights) {
+
+        int[] left = getLeftSmaller(heights);
+        int[] right = getRightSmaller(heights);
+
+        int max_area = 0;
+
+        for (int i = 0; i < heights.length; i++) {
+
+            int width = right[i] - left[i] - 1;
+
+            int area = heights[i] * width;
+
+            max_area = Math.max(max_area, area);
+        }
+
+        return max_area;
+    }
+}
+
+
+System.out.println(new Solution().largestRectangleArea(new int[]{2, 1, 5, 6, 2, 3}));
+--- cpp
+class Solution {
+public:
+    int largestRectangleArea(vector<int>& heights) {
+
+        // Previous smaller element index
+        auto getLeftSmaller = [](vector<int>& heights) {
+            int n = heights.size();
+            vector<int> left(n, -1);
+            vector<int> stack;
+
+            for (int i = 0; i < n; i++) {
+
+                while (!stack.empty() && heights[stack.back()] >= heights[i]) {
+                    stack.pop_back();
+                }
+
+                if (!stack.empty()) {
+                    left[i] = stack.back();
+                }
+
+                stack.push_back(i);
+            }
+
+            return left;
+        };
+
+
+        // Next smaller element index
+        auto getRightSmaller = [](vector<int>& heights) {
+            int n = heights.size();
+            vector<int> right(n, n);
+            vector<int> stack;
+
+            for (int i = n - 1; i > -1; i--) {
+
+                while (!stack.empty() && heights[stack.back()] >= heights[i]) {
+                    stack.pop_back();
+                }
+
+                if (!stack.empty()) {
+                    right[i] = stack.back();
+                }
+
+                stack.push_back(i);
+            }
+
+            return right;
+        };
+
+
+        vector<int> left = getLeftSmaller(heights);
+        vector<int> right = getRightSmaller(heights);
+
+        int max_area = 0;
+
+        for (int i = 0; i < heights.size(); i++) {
+
+            int width = right[i] - left[i] - 1;
+
+            int area = heights[i] * width;
+
+            max_area = max(max_area, area);
+        }
+
+        return max_area;
+    }
+};
+
+
+vector<int> heights = {2, 1, 5, 6, 2, 3};
+print(Solution().largestRectangleArea(heights));
+--- js
+class Solution {
+    largestRectangleArea(heights) {
+
+        // Previous smaller element index
+        function getLeftSmaller(heights) {
+            const n = heights.length;
+            const left = new Array(n).fill(-1);
+            const stack = [];
+
+            for (let i = 0; i < n; i++) {
+
+                while (stack.length && heights[stack[stack.length - 1]] >= heights[i]) {
+                    stack.pop();
+                }
+
+                if (stack.length) {
+                    left[i] = stack[stack.length - 1];
+                }
+
+                stack.push(i);
+            }
+
+            return left;
+        }
+
+
+        // Next smaller element index
+        function getRightSmaller(heights) {
+            const n = heights.length;
+            const right = new Array(n).fill(n);
+            const stack = [];
+
+            for (let i = n - 1; i > -1; i--) {
+
+                while (stack.length && heights[stack[stack.length - 1]] >= heights[i]) {
+                    stack.pop();
+                }
+
+                if (stack.length) {
+                    right[i] = stack[stack.length - 1];
+                }
+
+                stack.push(i);
+            }
+
+            return right;
+        }
+
+
+        const left = getLeftSmaller(heights);
+        const right = getRightSmaller(heights);
+
+        let max_area = 0;
+
+        for (let i = 0; i < heights.length; i++) {
+
+            const width = right[i] - left[i] - 1;
+
+            const area = heights[i] * width;
+
+            max_area = Math.max(max_area, area);
+        }
+
+        return max_area;
+    }
+}
+
+
+console.log(new Solution().largestRectangleArea([2, 1, 5, 6, 2, 3]));
+
+### 907-sum-of-subarray-minimums
+--- java
+class Solution {
+
+    // Previous strictly smaller element
+    private int[] getLeftSmaller(int[] arr) {
+        int n = arr.length;
+        int[] left = new int[n]; Arrays.fill(left, -1);
+        Deque<Integer> stack = new ArrayDeque<>();
+
+        for (int i = 0; i < n; i++) {
+
+            while (!stack.isEmpty() && arr[stack.peek()] >= arr[i]) {
+                stack.pop();
+            }
+
+            if (!stack.isEmpty()) {
+                left[i] = stack.peek();
+            }
+
+            stack.push(i);
+        }
+
+        return left;
+    }
+
+    // Next smaller or equal element
+    private int[] getRightSmaller(int[] arr) {
+        int n = arr.length;
+        int[] right = new int[n]; Arrays.fill(right, n);
+        Deque<Integer> stack = new ArrayDeque<>();
+
+        for (int i = n - 1; i > -1; i--) {
+            while (!stack.isEmpty() && arr[stack.peek()] > arr[i]) {
+                stack.pop();
+            }
+
+            if (!stack.isEmpty()) {
+                right[i] = stack.peek();
+            }
+
+            stack.push(i);
+        }
+
+        return right;
+    }
+
+    public int sumSubarrayMins(int[] arr) {
+
+        int[] left = getLeftSmaller(arr);
+        int[] right = getRightSmaller(arr);
+
+        int total = 0;
+
+        for (int i = 0; i < arr.length; i++) {
+            int left_count = i - left[i];
+            int right_count = right[i] - i;
+
+            total += arr[i] * left_count * right_count;
+        }
+
+        return total;
+    }
+}
+
+
+System.out.println(new Solution().sumSubarrayMins(new int[]{3, 1, 2, 4}));
+--- cpp
+class Solution {
+public:
+    int sumSubarrayMins(vector<int>& arr) {
+
+        // Previous strictly smaller element
+        auto getLeftSmaller = [](vector<int>& arr) {
+            int n = arr.size();
+            vector<int> left(n, -1);
+            vector<int> stack;
+
+            for (int i = 0; i < n; i++) {
+
+                while (!stack.empty() && arr[stack.back()] >= arr[i]) {
+                    stack.pop_back();
+                }
+
+                if (!stack.empty()) {
+                    left[i] = stack.back();
+                }
+
+                stack.push_back(i);
+            }
+
+            return left;
+        };
+
+        // Next smaller or equal element
+        auto getRightSmaller = [](vector<int>& arr) {
+            int n = arr.size();
+            vector<int> right(n, n);
+            vector<int> stack;
+
+            for (int i = n - 1; i > -1; i--) {
+                while (!stack.empty() && arr[stack.back()] > arr[i]) {
+                    stack.pop_back();
+                }
+
+                if (!stack.empty()) {
+                    right[i] = stack.back();
+                }
+
+                stack.push_back(i);
+            }
+
+            return right;
+        };
+
+
+        vector<int> left = getLeftSmaller(arr);
+        vector<int> right = getRightSmaller(arr);
+
+        int total = 0;
+
+        for (int i = 0; i < arr.size(); i++) {
+            int left_count = i - left[i];
+            int right_count = right[i] - i;
+
+            total += arr[i] * left_count * right_count;
+        }
+
+        return total;
+    }
+};
+
+
+vector<int> arr = {3, 1, 2, 4};
+print(Solution().sumSubarrayMins(arr));
+--- js
+class Solution {
+    sumSubarrayMins(arr) {
+
+        // Previous strictly smaller element
+        function getLeftSmaller(arr) {
+            const n = arr.length;
+            const left = new Array(n).fill(-1);
+            const stack = [];
+
+            for (let i = 0; i < n; i++) {
+
+                while (stack.length && arr[stack[stack.length - 1]] >= arr[i]) {
+                    stack.pop();
+                }
+
+                if (stack.length) {
+                    left[i] = stack[stack.length - 1];
+                }
+
+                stack.push(i);
+            }
+
+            return left;
+        }
+
+        // Next smaller or equal element
+        function getRightSmaller(arr) {
+            const n = arr.length;
+            const right = new Array(n).fill(n);
+            const stack = [];
+
+            for (let i = n - 1; i > -1; i--) {
+                while (stack.length && arr[stack[stack.length - 1]] > arr[i]) {
+                    stack.pop();
+                }
+
+                if (stack.length) {
+                    right[i] = stack[stack.length - 1];
+                }
+
+                stack.push(i);
+            }
+
+            return right;
+        }
+
+
+        const left = getLeftSmaller(arr);
+        const right = getRightSmaller(arr);
+
+        let total = 0;
+
+        for (let i = 0; i < arr.length; i++) {
+            const left_count = i - left[i];
+            const right_count = right[i] - i;
+
+            total += arr[i] * left_count * right_count;
+        }
+
+        return total;
+    }
+}
+
+
+console.log(new Solution().sumSubarrayMins([3, 1, 2, 4]));
+
+### 20-valid-parentheses
+--- java
+static boolean isValid(String s) {
+    Deque<Character> stack = new ArrayDeque<>();
+    Map<Character, Character> mapping = Map.of(')', '(', ']', '[', '}', '{');
+    for (char ch : s.toCharArray()) {
+        if (mapping.containsKey(ch)) {
+            if (stack.isEmpty() || stack.peek() != mapping.get(ch)) {
+                return false;
+            }
+            stack.pop();
+        } else {
+            stack.push(ch);
+        }
+    }
+    return stack.size() == 0;
+}
+
+
+System.out.println(isValid("{[()]}"));
+--- cpp
+bool isValid(string s) {
+    vector<char> stack;
+    unordered_map<char, char> mapping = {{')', '('}, {']', '['}, {'}', '{'}};
+    for (char ch : s) {
+        if (mapping.count(ch)) {
+            if (stack.empty() || stack.back() != mapping[ch]) {
+                return false;
+            }
+            stack.pop_back();
+        } else {
+            stack.push_back(ch);
+        }
+    }
+    return stack.size() == 0;
+}
+
+
+print(isValid("{[()]}"));
+--- js
+function isValid(s) {
+    const stack = [];
+    const mapping = { ')': '(', ']': '[', '}': '{' };
+    for (const ch of s) {
+        if (ch in mapping) {
+            if (!stack.length || stack[stack.length - 1] !== mapping[ch]) {
+                return false;
+            }
+            stack.pop();
+        } else {
+            stack.push(ch);
+        }
+    }
+    return stack.length === 0;
+}
+
+
+console.log(isValid("{[()]}"));

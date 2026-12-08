@@ -1,0 +1,824 @@
+Converted versions of problems/15_important_medium.txt, part 4 (same names and order as the Python).
+
+### 647-palindromic-substrings
+--- java
+class Solution {
+    // Java has no nested functions, so pal is a method that takes s
+    private int pal(String s, int i, int j) {
+        int total = 0;
+
+        while (i >= 0 && j < s.length() && s.charAt(i) == s.charAt(j)) {
+            total += 1;
+            i -= 1;
+            j += 1;
+        }
+
+        return total;
+    }
+
+    public int countSubstrings(String s) {
+        int count = 0;
+
+        for (int i = 0; i < s.length(); i++) {
+            count += pal(s, i, i);
+            count += pal(s, i, i + 1);
+        }
+
+        return count;
+    }
+}
+
+
+System.out.println(new Solution().countSubstrings("aaba"));
+--- cpp
+class Solution {
+public:
+    int countSubstrings(string s) {
+        int count = 0;
+
+        auto pal = [&](int i, int j) {
+            int total = 0;
+
+            while (i >= 0 && j < s.size() && s[i] == s[j]) {
+                total += 1;
+                i -= 1;
+                j += 1;
+            }
+
+            return total;
+        };
+
+        for (int i = 0; i < s.size(); i++) {
+            count += pal(i, i);
+            count += pal(i, i + 1);
+        }
+
+        return count;
+    }
+};
+
+
+print(Solution().countSubstrings("aaba"));
+--- js
+class Solution {
+    countSubstrings(s) {
+        let count = 0;
+
+        function pal(i, j) {
+            let total = 0;
+
+            while (i >= 0 && j < s.length && s[i] === s[j]) {
+                total += 1;
+                i -= 1;
+                j += 1;
+            }
+
+            return total;
+        }
+
+        for (let i = 0; i < s.length; i++) {
+            count += pal(i, i);
+            count += pal(i, i + 1);
+        }
+
+        return count;
+    }
+}
+
+
+console.log(new Solution().countSubstrings("aaba"));
+
+### closest-to-target
+--- java
+int[] nums = {1, 3, 5, 8, 10};
+int target = 6;
+
+int closest = nums[0];
+
+for (int num : nums) {
+    if (Math.abs(num - target) < Math.abs(closest - target)) {
+        closest = num;
+    }
+}
+
+System.out.println(closest);
+--- cpp
+vector<int> nums = {1, 3, 5, 8, 10};
+int target = 6;
+
+int closest = nums[0];
+
+for (int num : nums) {
+    if (abs(num - target) < abs(closest - target)) {
+        closest = num;
+    }
+}
+
+print(closest);
+--- js
+const nums = [1, 3, 5, 8, 10];
+const target = 6;
+
+let closest = nums[0];
+
+for (const num of nums) {
+    if (Math.abs(num - target) < Math.abs(closest - target)) {
+        closest = num;
+    }
+}
+
+console.log(closest);
+
+### 658-find-k-closest-elements
+--- java
+class Solution {
+    public List<Integer> findClosestElements(int[] arr, int k, int x) {
+        int left = 0;
+        int right = arr.length - k;
+
+        while (left < right) {
+            int mid = (left + right) / 2;
+
+            if (x - arr[mid] > arr[mid + k] - x) {
+                left = mid + 1;
+            } else {
+                right = mid;
+            }
+        }
+
+        return Arrays.stream(arr, left, left + k).boxed().toList();
+    }
+}
+
+
+System.out.println(new Solution().findClosestElements(new int[]{1, 2, 3, 4, 5, 6, 7}, 3, 5));
+--- cpp
+class Solution {
+public:
+    vector<int> findClosestElements(vector<int>& arr, int k, int x) {
+        int left = 0;
+        int right = arr.size() - k;
+
+        while (left < right) {
+            int mid = (left + right) / 2;
+
+            if (x - arr[mid] > arr[mid + k] - x) {
+                left = mid + 1;
+            } else {
+                right = mid;
+            }
+        }
+
+        return vector<int>(arr.begin() + left, arr.begin() + left + k);
+    }
+};
+
+
+vector<int> arr = {1, 2, 3, 4, 5, 6, 7};
+print(Solution().findClosestElements(arr, 3, 5));
+--- js
+class Solution {
+    findClosestElements(arr, k, x) {
+        let left = 0;
+        let right = arr.length - k;
+
+        while (left < right) {
+            const mid = Math.floor((left + right) / 2);
+
+            if (x - arr[mid] > arr[mid + k] - x) {
+                left = mid + 1;
+            } else {
+                right = mid;
+            }
+        }
+
+        return arr.slice(left, left + k);
+    }
+}
+
+
+console.log(new Solution().findClosestElements([1, 2, 3, 4, 5, 6, 7], 3, 5));
+
+### 49-group-anagrams
+--- java
+class Solution {
+    public List<List<String>> groupAnagrams(String[] strs) {
+
+        Map<String, List<String>> answer = new LinkedHashMap<>();   // key: the 26 counts as text
+
+        for (String i : strs) {
+
+            int[] count = new int[26];
+
+            for (char j : i.toCharArray()) {
+                count[j - 'a'] += 1;
+            }
+
+            answer.computeIfAbsent(Arrays.toString(count), key -> new ArrayList<>()).add(i);
+        }
+
+        return new ArrayList<>(answer.values());
+    }
+}
+
+
+System.out.println(new Solution().groupAnagrams(new String[]{"eat", "tea", "tan", "ate", "nat", "bat"}));
+--- cpp
+class Solution {
+public:
+    vector<vector<string>> groupAnagrams(vector<string>& strs) {
+
+        map<vector<int>, vector<string>> answer;   // (lists the groups in key order, not first-seen order)
+
+        for (string& i : strs) {
+
+            vector<int> count(26, 0);
+
+            for (char j : i) {
+                count[j - 'a'] += 1;
+            }
+
+            answer[count].push_back(i);
+        }
+
+        vector<vector<string>> groups;
+        for (auto& [key, group] : answer) groups.push_back(group);
+        return groups;
+    }
+};
+
+
+vector<string> strs = {"eat", "tea", "tan", "ate", "nat", "bat"};
+print(Solution().groupAnagrams(strs));
+--- js
+class Solution {
+    groupAnagrams(strs) {
+
+        const answer = new Map();   // key: the 26 counts joined into a string
+
+        for (const i of strs) {
+
+            const count = new Array(26).fill(0);
+
+            for (const j of i) {
+                count[j.charCodeAt(0) - "a".charCodeAt(0)] += 1;
+            }
+
+            const key = count.join(",");
+            if (!answer.has(key)) answer.set(key, []);
+            answer.get(key).push(i);
+        }
+
+        return [...answer.values()];
+    }
+}
+
+
+console.log(new Solution().groupAnagrams(["eat", "tea", "tan", "ate", "nat", "bat"]));
+
+### 654-maximum-binary-tree
+--- java
+class Solution {
+    public TreeNode constructMaximumBinaryTree(int[] nums) {
+
+        if (nums.length == 0) {
+            return null;
+        }
+
+        int maxVal = Arrays.stream(nums).max().getAsInt();
+        int index = 0; while (nums[index] != maxVal) index++;   // nums.index(maxVal)
+
+        TreeNode root = new TreeNode(maxVal);
+
+        root.left = this.constructMaximumBinaryTree(Arrays.copyOfRange(nums, 0, index));
+        root.right = this.constructMaximumBinaryTree(Arrays.copyOfRange(nums, index + 1, nums.length));
+
+        return root;
+    }
+}
+
+
+System.out.println(treeToList(new Solution().constructMaximumBinaryTree(new int[]{3, 2, 1, 6, 0, 5})));
+--- cpp
+class Solution {
+public:
+    TreeNode* constructMaximumBinaryTree(vector<int> nums) {
+
+        if (nums.empty()) {
+            return nullptr;
+        }
+
+        int maxVal = *max_element(nums.begin(), nums.end());
+        int index = find(nums.begin(), nums.end(), maxVal) - nums.begin();
+
+        TreeNode* root = new TreeNode(maxVal);
+
+        root->left = this->constructMaximumBinaryTree(vector<int>(nums.begin(), nums.begin() + index));
+        root->right = this->constructMaximumBinaryTree(vector<int>(nums.begin() + index + 1, nums.end()));
+
+        return root;
+    }
+};
+
+
+print(treeToList(Solution().constructMaximumBinaryTree({3, 2, 1, 6, 0, 5})));
+--- js
+class Solution {
+    constructMaximumBinaryTree(nums) {
+
+        if (nums.length === 0) {
+            return null;
+        }
+
+        const maxVal = Math.max(...nums);
+        const index = nums.indexOf(maxVal);
+
+        const root = new TreeNode(maxVal);
+
+        root.left = this.constructMaximumBinaryTree(nums.slice(0, index));
+        root.right = this.constructMaximumBinaryTree(nums.slice(index + 1));
+
+        return root;
+    }
+}
+
+
+console.log(treeToList(new Solution().constructMaximumBinaryTree([3, 2, 1, 6, 0, 5])));
+
+### 437-path-sum-iii
+--- java
+class Solution {
+    // (these 4 setup lines added; the picture shows only dfs)
+    private int count = 0;
+    private Map<Integer, Integer> hashmap = new HashMap<>();
+
+    private void dfs(TreeNode node, int prefix, int targetSum) {
+
+        if (node == null) {
+            return;
+        }
+
+        prefix += node.val;
+
+        int diff = prefix - targetSum;
+
+        if (hashmap.containsKey(diff)) {
+            count += hashmap.get(diff);
+        }
+
+        hashmap.put(prefix, hashmap.getOrDefault(prefix, 0) + 1);
+
+        dfs(node.left, prefix, targetSum);
+        dfs(node.right, prefix, targetSum);
+
+        hashmap.put(prefix, hashmap.get(prefix) - 1);
+    }
+
+    public int pathSum(TreeNode root, int targetSum) {
+        hashmap.put(0, 1);
+
+        dfs(root, 0, targetSum);
+        return count;
+    }
+}
+
+
+System.out.println(new Solution().pathSum(buildTree(10, 5, -3, 3, 2, null, 11, 3, -2, null, 1), 8));
+--- cpp
+class Solution {
+public:
+    int pathSum(TreeNode* root, int targetSum) {
+        // (these 4 setup lines added; the picture shows only dfs)
+        int count = 0;
+        unordered_map<long, int> hashmap;
+        hashmap[0] = 1;
+
+        function<void(TreeNode*, long)> dfs = [&](TreeNode* node, long prefix) {
+
+            if (!node) {
+                return;
+            }
+
+            prefix += node->val;
+
+            long diff = prefix - targetSum;
+
+            if (hashmap.count(diff)) {
+                count += hashmap[diff];
+            }
+
+            hashmap[prefix] += 1;
+
+            dfs(node->left, prefix);
+            dfs(node->right, prefix);
+
+            hashmap[prefix] -= 1;
+        };
+
+        dfs(root, 0);
+        return count;
+    }
+};
+
+
+print(Solution().pathSum(buildTree({10, 5, -3, 3, 2, null, 11, 3, -2, null, 1}), 8));
+--- js
+class Solution {
+    pathSum(root, targetSum) {
+        // (these 4 setup lines added; the picture shows only dfs)
+        let count = 0;
+        const hashmap = new Map();
+        hashmap.set(0, 1);
+
+        function dfs(node, prefix) {
+
+            if (!node) {
+                return;
+            }
+
+            prefix += node.val;
+
+            const diff = prefix - targetSum;
+
+            if (hashmap.has(diff)) {
+                count += hashmap.get(diff);
+            }
+
+            hashmap.set(prefix, (hashmap.get(prefix) || 0) + 1);
+
+            dfs(node.left, prefix);
+            dfs(node.right, prefix);
+
+            hashmap.set(prefix, hashmap.get(prefix) - 1);
+        }
+
+        dfs(root, 0);
+        return count;
+    }
+}
+
+
+console.log(new Solution().pathSum(buildTree([10, 5, -3, 3, 2, null, 11, 3, -2, null, 1]), 8));
+
+### 662-maximum-width-of-binary-tree
+--- java
+class Solution {
+    public int widthOfBinaryTree(TreeNode root) {
+        if (root == null) {
+            return 0;
+        }
+
+        Deque<Map.Entry<TreeNode, Integer>> queue = new ArrayDeque<>(List.of(Map.entry(root, 0)));
+        int maxWidth = 0;
+
+        while (!queue.isEmpty()) {
+            int size = queue.size();
+
+            int first = queue.peekFirst().getValue();
+            int last = queue.peekLast().getValue();
+
+            int width = last - first + 1;
+            maxWidth = Math.max(maxWidth, width);
+
+            for (int i = 0; i < size; i++) {
+                Map.Entry<TreeNode, Integer> entry = queue.pollFirst();
+                TreeNode node = entry.getKey(); int index = entry.getValue();
+
+                if (node.left != null) {
+                    queue.addLast(Map.entry(node.left, 2 * index + 1));
+                }
+
+                if (node.right != null) {
+                    queue.addLast(Map.entry(node.right, 2 * index + 2));
+                }
+            }
+        }
+
+        return maxWidth;
+    }
+}
+
+
+System.out.println(new Solution().widthOfBinaryTree(buildTree(1, 3, 2, 5, 3, null, 9)));
+--- cpp
+class Solution {
+public:
+    int widthOfBinaryTree(TreeNode* root) {
+        if (!root) {
+            return 0;
+        }
+
+        deque<pair<TreeNode*, unsigned long long>> queue = {{root, 0}};
+        int maxWidth = 0;
+
+        while (!queue.empty()) {
+            int size = queue.size();
+
+            unsigned long long first = queue.front().second;
+            unsigned long long last = queue.back().second;
+
+            int width = last - first + 1;
+            maxWidth = max(maxWidth, width);
+
+            for (int i = 0; i < size; i++) {
+                auto [node, index] = queue.front();
+                queue.pop_front();
+
+                if (node->left) {
+                    queue.push_back({node->left, 2 * index + 1});
+                }
+
+                if (node->right) {
+                    queue.push_back({node->right, 2 * index + 2});
+                }
+            }
+        }
+
+        return maxWidth;
+    }
+};
+
+
+print(Solution().widthOfBinaryTree(buildTree({1, 3, 2, 5, 3, null, 9})));
+--- js
+class Solution {
+    widthOfBinaryTree(root) {
+        if (!root) {
+            return 0;
+        }
+
+        const queue = [[root, 0]];   // a plain array as the queue: push to the back, shift from the front
+        let maxWidth = 0;
+
+        while (queue.length > 0) {
+            const size = queue.length;
+
+            const first = queue[0][1];
+            const last = queue[queue.length - 1][1];
+
+            const width = last - first + 1;
+            maxWidth = Math.max(maxWidth, width);
+
+            for (let i = 0; i < size; i++) {
+                const [node, index] = queue.shift();
+
+                if (node.left) {
+                    queue.push([node.left, 2 * index + 1]);
+                }
+
+                if (node.right) {
+                    queue.push([node.right, 2 * index + 2]);
+                }
+            }
+        }
+
+        return maxWidth;
+    }
+}
+
+
+console.log(new Solution().widthOfBinaryTree(buildTree([1, 3, 2, 5, 3, null, 9])));
+
+### 767-reorganize-string
+--- java
+class Solution {
+    public String reorganizeString(String s) {
+
+        Map<Character, Integer> hashmap = new LinkedHashMap<>();   // like Counter(s)
+        for (char c : s.toCharArray()) hashmap.put(c, hashmap.getOrDefault(c, 0) + 1);
+
+        int maxFreq = 0;
+        char letter = ' ';
+
+        // Find the most frequent character
+        for (Map.Entry<Character, Integer> e : hashmap.entrySet()) {
+            char ch = e.getKey(); int freq = e.getValue();
+            if (freq > maxFreq) {
+                maxFreq = freq;
+                letter = ch;
+            }
+        }
+
+        // Check if reorganization is possible
+        if (maxFreq > (s.length() + 1) / 2) {
+            return "";
+        }
+
+        char[] result = new char[s.length()];
+
+        // Fill even indices with most frequent character
+        int index = 0;
+
+        while (hashmap.get(letter) > 0) {
+            result[index] = letter;
+            index += 2;
+            hashmap.put(letter, hashmap.get(letter) - 1);
+        }
+
+        // Fill remaining characters
+        for (char ch : hashmap.keySet()) {
+            while (hashmap.get(ch) > 0) {
+
+                if (index >= s.length()) {
+                    index = 1;
+                }
+
+                result[index] = ch;
+                index += 2;
+                hashmap.put(ch, hashmap.get(ch) - 1);
+            }
+        }
+
+        return new String(result);
+    }
+}
+
+
+System.out.println(new Solution().reorganizeString("aaabbc"));
+--- cpp
+class Solution {
+public:
+    string reorganizeString(string s) {
+
+        map<char, int> hashmap;   // like Counter(s)
+        for (char c : s) hashmap[c] += 1;
+
+        int maxFreq = 0;
+        char letter = ' ';
+
+        // Find the most frequent character
+        for (auto [ch, freq] : hashmap) {
+            if (freq > maxFreq) {
+                maxFreq = freq;
+                letter = ch;
+            }
+        }
+
+        // Check if reorganization is possible
+        if (maxFreq > (s.size() + 1) / 2) {
+            return "";
+        }
+
+        string result(s.size(), ' ');
+
+        // Fill even indices with most frequent character
+        int index = 0;
+
+        while (hashmap[letter] > 0) {
+            result[index] = letter;
+            index += 2;
+            hashmap[letter] -= 1;
+        }
+
+        // Fill remaining characters
+        for (auto& [ch, c] : hashmap) {
+            while (hashmap[ch] > 0) {
+
+                if (index >= s.size()) {
+                    index = 1;
+                }
+
+                result[index] = ch;
+                index += 2;
+                hashmap[ch] -= 1;
+            }
+        }
+
+        return result;
+    }
+};
+
+
+print(Solution().reorganizeString("aaabbc"));
+--- js
+class Solution {
+    reorganizeString(s) {
+
+        const hashmap = new Map();   // like Counter(s)
+        for (const c of s) hashmap.set(c, (hashmap.get(c) || 0) + 1);
+
+        let maxFreq = 0;
+        let letter = "";
+
+        // Find the most frequent character
+        for (const [char, freq] of hashmap.entries()) {
+            if (freq > maxFreq) {
+                maxFreq = freq;
+                letter = char;
+            }
+        }
+
+        // Check if reorganization is possible
+        if (maxFreq > Math.floor((s.length + 1) / 2)) {
+            return "";
+        }
+
+        const result = new Array(s.length).fill("");
+
+        // Fill even indices with most frequent character
+        let index = 0;
+
+        while (hashmap.get(letter) > 0) {
+            result[index] = letter;
+            index += 2;
+            hashmap.set(letter, hashmap.get(letter) - 1);
+        }
+
+        // Fill remaining characters
+        for (const char of hashmap.keys()) {
+            while (hashmap.get(char) > 0) {
+
+                if (index >= s.length) {
+                    index = 1;
+                }
+
+                result[index] = char;
+                index += 2;
+                hashmap.set(char, hashmap.get(char) - 1);
+            }
+        }
+
+        return result.join("");
+    }
+}
+
+
+console.log(new Solution().reorganizeString("aaabbc"));
+
+### 852-peak-index-in-a-mountain-array
+--- java
+class Solution {
+    public int peakIndexInMountainArray(int[] arr) {
+        int left = 1;
+        int right = arr.length - 2;
+
+        while (left <= right) {
+            int mid = (left + right) / 2;
+
+            if (arr[mid - 1] < arr[mid] && arr[mid] > arr[mid + 1]) {
+                return mid;
+
+            } else if (arr[mid - 1] < arr[mid]) {
+                left = mid + 1;
+
+            } else {
+                right = mid - 1;
+            }
+        }
+        return -1;  // (Python returns None here)
+    }
+}
+
+
+System.out.println(new Solution().peakIndexInMountainArray(new int[]{0, 2, 5, 7, 4, 1}));
+--- cpp
+class Solution {
+public:
+    int peakIndexInMountainArray(vector<int>& arr) {
+        int left = 1;
+        int right = arr.size() - 2;
+
+        while (left <= right) {
+            int mid = (left + right) / 2;
+
+            if (arr[mid - 1] < arr[mid] && arr[mid] > arr[mid + 1]) {
+                return mid;
+
+            } else if (arr[mid - 1] < arr[mid]) {
+                left = mid + 1;
+
+            } else {
+                right = mid - 1;
+            }
+        }
+        return -1;  // (Python returns None here)
+    }
+};
+
+
+vector<int> arr = {0, 2, 5, 7, 4, 1};
+print(Solution().peakIndexInMountainArray(arr));
+--- js
+class Solution {
+    peakIndexInMountainArray(arr) {
+        let left = 1;
+        let right = arr.length - 2;
+
+        while (left <= right) {
+            const mid = Math.floor((left + right) / 2);
+
+            if (arr[mid - 1] < arr[mid] && arr[mid] > arr[mid + 1]) {
+                return mid;
+
+            } else if (arr[mid - 1] < arr[mid]) {
+                left = mid + 1;
+
+            } else {
+                right = mid - 1;
+            }
+        }
+    }
+}
+
+
+console.log(new Solution().peakIndexInMountainArray([0, 2, 5, 7, 4, 1]));

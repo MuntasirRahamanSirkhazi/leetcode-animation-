@@ -1,0 +1,1664 @@
+Converted versions of problems/03_fast_slow_linked_list.txt, part 1 (same names and order as the Python).
+
+### 876-middle-of-the-linked-list
+--- java
+class Solution {
+    public ListNode middleNode(ListNode head) {
+        ListNode slow = head;
+        ListNode fast = head;
+
+        while (fast != null && fast.next != null) {
+            slow = slow.next;
+            fast = fast.next.next;
+        }
+
+        return slow;
+    }
+}
+
+
+ListNode head = buildList(1, 2, 3, 4, 5, 6);
+System.out.println(new Solution().middleNode(head).val);
+--- cpp
+class Solution {
+public:
+    ListNode* middleNode(ListNode* head) {
+        ListNode* slow = head;
+        ListNode* fast = head;
+
+        while (fast && fast->next) {
+            slow = slow->next;
+            fast = fast->next->next;
+        }
+
+        return slow;
+    }
+};
+
+
+ListNode* head = buildList({1, 2, 3, 4, 5, 6});
+print(Solution().middleNode(head)->val);
+--- js
+class Solution {
+    middleNode(head) {
+        let slow = head;
+        let fast = head;
+
+        while (fast && fast.next) {
+            slow = slow.next;
+            fast = fast.next.next;
+        }
+
+        return slow;
+    }
+}
+
+
+const head = buildList([1, 2, 3, 4, 5, 6]);
+console.log(new Solution().middleNode(head).val);
+
+### 141-linked-list-cycle
+--- java
+class Solution {
+    public boolean hasCycle(ListNode head) {
+        ListNode slow = head;
+        ListNode fast = head;
+
+        while (fast != null && fast.next != null) {
+            slow = slow.next;
+            fast = fast.next.next;
+
+            if (slow == fast) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+}
+
+
+ListNode head = buildList(3, 2, 0, -4);
+head.next.next.next.next = head.next;
+System.out.println(new Solution().hasCycle(head));
+--- cpp
+class Solution {
+public:
+    bool hasCycle(ListNode* head) {
+        ListNode* slow = head;
+        ListNode* fast = head;
+
+        while (fast && fast->next) {
+            slow = slow->next;
+            fast = fast->next->next;
+
+            if (slow == fast) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+};
+
+
+ListNode* head = buildList({3, 2, 0, -4});
+head->next->next->next->next = head->next;
+print(Solution().hasCycle(head));
+--- js
+class Solution {
+    hasCycle(head) {
+        let slow = head;
+        let fast = head;
+
+        while (fast && fast.next) {
+            slow = slow.next;
+            fast = fast.next.next;
+
+            if (slow === fast) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+}
+
+
+const head = buildList([3, 2, 0, -4]);
+head.next.next.next.next = head.next;
+console.log(new Solution().hasCycle(head));
+
+### 142-linked-list-cycle-ii
+--- java
+class Solution {
+    public ListNode detectCycle(ListNode head) {
+        // Start both from head
+        ListNode slow = head;
+        ListNode fast = head;
+
+        // Advance both at different speeds until they meet once
+        while (fast != null && fast.next != null) {
+            fast = fast.next.next;
+            slow = slow.next;
+
+            // As soon as they meet, start from the head again
+            // and move at the same speed
+            if (slow == fast) {
+                while (head != slow) {
+                    head = head.next;
+                    slow = slow.next;
+                }
+                return slow;
+            }
+        }
+
+        return null;
+    }
+}
+
+
+ListNode head = buildList(3, 2, 0, -4, 5);
+head.next.next.next.next.next = head.next.next;
+System.out.println(new Solution().detectCycle(head).val);
+--- cpp
+class Solution {
+public:
+    ListNode* detectCycle(ListNode* head) {
+        // Start both from head
+        ListNode* slow = head;
+        ListNode* fast = head;
+
+        // Advance both at different speeds until they meet once
+        while (fast && fast->next) {
+            fast = fast->next->next;
+            slow = slow->next;
+
+            // As soon as they meet, start from the head again
+            // and move at the same speed
+            if (slow == fast) {
+                while (head != slow) {
+                    head = head->next;
+                    slow = slow->next;
+                }
+                return slow;
+            }
+        }
+
+        return nullptr;
+    }
+};
+
+
+ListNode* head = buildList({3, 2, 0, -4, 5});
+head->next->next->next->next->next = head->next->next;
+print(Solution().detectCycle(head)->val);
+--- js
+class Solution {
+    detectCycle(head) {
+        // Start both from head
+        let slow = head;
+        let fast = head;
+
+        // Advance both at different speeds until they meet once
+        while (fast && fast.next) {
+            fast = fast.next.next;
+            slow = slow.next;
+
+            // As soon as they meet, start from the head again
+            // and move at the same speed
+            if (slow === fast) {
+                while (head !== slow) {
+                    head = head.next;
+                    slow = slow.next;
+                }
+                return slow;
+            }
+        }
+
+        return null;
+    }
+}
+
+
+const head = buildList([3, 2, 0, -4, 5]);
+head.next.next.next.next.next = head.next.next;
+console.log(new Solution().detectCycle(head).val);
+
+### 202-happy-number
+--- java
+static boolean isHappy(int n) {
+    Set<Integer> seen = new HashSet<>();  // Remember numbers we've seen
+
+    while (true) {
+        // Step 1: Convert number to list of digits
+        // Example: 19 → "19" → [1, 9]
+        int[] digits = String.valueOf(n).chars().map(d -> d - '0').toArray();
+
+        // Step 2: Sum of squares of each digit
+        // 1² + 9² = 1 + 81 = 82
+        int total = 0;
+        for (int digit : digits) {
+            total += digit * digit;
+        }
+
+        // Step 3: Check if happy (reached 1)
+        if (total == 1) {
+            return true;
+        }
+
+        // Step 4: Check if we saw this number before (loop!)
+        if (seen.contains(total)) {
+            return false;
+        }
+
+        // Step 5: Remember this number and continue
+        seen.add(total);
+        n = total;  // Use this number for next round
+    }
+}
+
+
+System.out.println(isHappy(19));
+--- cpp
+bool is_happy(int n) {
+    unordered_set<int> seen;  // Remember numbers we've seen
+
+    while (true) {
+        // Step 1: Convert number to list of digits
+        // Example: 19 → "19" → [1, 9]
+        vector<int> digits;
+        for (char d : to_string(n)) digits.push_back(d - '0');
+
+        // Step 2: Sum of squares of each digit
+        // 1² + 9² = 1 + 81 = 82
+        int total = 0;
+        for (int digit : digits) {
+            total += digit * digit;
+        }
+
+        // Step 3: Check if happy (reached 1)
+        if (total == 1) {
+            return true;
+        }
+
+        // Step 4: Check if we saw this number before (loop!)
+        if (seen.count(total)) {
+            return false;
+        }
+
+        // Step 5: Remember this number and continue
+        seen.insert(total);
+        n = total;  // Use this number for next round
+    }
+}
+
+
+print(is_happy(19));
+--- js
+function isHappy(n) {
+    const seen = new Set();  // Remember numbers we've seen
+
+    while (true) {
+        // Step 1: Convert number to list of digits
+        // Example: 19 → "19" → [1, 9]
+        const digits = [...String(n)].map(d => Number(d));
+
+        // Step 2: Sum of squares of each digit
+        // 1² + 9² = 1 + 81 = 82
+        let total = 0;
+        for (const digit of digits) {
+            total += digit ** 2;
+        }
+
+        // Step 3: Check if happy (reached 1)
+        if (total === 1) {
+            return true;
+        }
+
+        // Step 4: Check if we saw this number before (loop!)
+        if (seen.has(total)) {
+            return false;
+        }
+
+        // Step 5: Remember this number and continue
+        seen.add(total);
+        n = total;  // Use this number for next round
+    }
+}
+
+
+console.log(isHappy(19));
+
+### 202-happy-number-m2
+--- java
+static boolean isHappy(int n) {
+    Set<Integer> used_integers = new HashSet<>();  // Remember numbers we've seen (to detect loops)
+
+    while (true) {
+        // Step 1: Calculate sum of squares of digits
+        int total_sum = 0;
+        while (n != 0) {
+            int digit = n % 10;              // Get last digit (e.g., 37 % 10 = 7)
+            total_sum += digit * digit;      // Add square of digit
+            n = n / 10;                      // Remove last digit (e.g., 37 / 10 = 3)
+        }
+
+        // Step 2: Check if we reached 1 (happy!)
+        if (total_sum == 1) {
+            return true;
+        }
+
+        // Step 3: Check if we've seen this number before (infinite loop!)
+        if (used_integers.contains(total_sum)) {
+            return false;
+        }
+
+        // Step 4: Remember this number and continue
+        used_integers.add(total_sum);
+        n = total_sum;  // Repeat with the new number
+    }
+}
+
+
+// Test it!
+System.out.println(isHappy(19));
+--- cpp
+bool is_happy(int n) {
+    unordered_set<int> used_integers;  // Remember numbers we've seen (to detect loops)
+
+    while (true) {
+        // Step 1: Calculate sum of squares of digits
+        int total_sum = 0;
+        while (n != 0) {
+            int digit = n % 10;              // Get last digit (e.g., 37 % 10 = 7)
+            total_sum += digit * digit;      // Add square of digit
+            n = n / 10;                      // Remove last digit (e.g., 37 / 10 = 3)
+        }
+
+        // Step 2: Check if we reached 1 (happy!)
+        if (total_sum == 1) {
+            return true;
+        }
+
+        // Step 3: Check if we've seen this number before (infinite loop!)
+        if (used_integers.count(total_sum)) {
+            return false;
+        }
+
+        // Step 4: Remember this number and continue
+        used_integers.insert(total_sum);
+        n = total_sum;  // Repeat with the new number
+    }
+}
+
+
+// Test it!
+print(is_happy(19));
+--- js
+function isHappy(n) {
+    const used_integers = new Set();  // Remember numbers we've seen (to detect loops)
+
+    while (true) {
+        // Step 1: Calculate sum of squares of digits
+        let total_sum = 0;
+        while (n !== 0) {
+            const digit = n % 10;            // Get last digit (e.g., 37 % 10 = 7)
+            total_sum += digit ** 2;         // Add square of digit
+            n = Math.floor(n / 10);          // Remove last digit (e.g., 37 / 10 = 3)
+        }
+
+        // Step 2: Check if we reached 1 (happy!)
+        if (total_sum === 1) {
+            return true;
+        }
+
+        // Step 3: Check if we've seen this number before (infinite loop!)
+        if (used_integers.has(total_sum)) {
+            return false;
+        }
+
+        // Step 4: Remember this number and continue
+        used_integers.add(total_sum);
+        n = total_sum;  // Repeat with the new number
+    }
+}
+
+
+// Test it!
+console.log(isHappy(19));
+
+### 287-find-the-duplicate-number
+--- java
+class Solution {
+    public int findDuplicate(int[] nums) {
+        Set<Integer> seen = new HashSet<>();   // Remember numbers we've seen
+
+        for (int i : nums) {          // Go through each number
+            if (seen.contains(i)) {   // Have we seen this before?
+                return i;             // Found the duplicate!
+            }
+
+            seen.add(i);              // Remember this number
+        }
+        return -1;
+    }
+}
+
+
+System.out.println(new Solution().findDuplicate(new int[]{1, 3, 4, 2, 2}));
+--- cpp
+class Solution {
+public:
+    int findDuplicate(vector<int>& nums) {
+        unordered_set<int> seen;      // Remember numbers we've seen
+
+        for (int i : nums) {          // Go through each number
+            if (seen.count(i)) {      // Have we seen this before?
+                return i;             // Found the duplicate!
+            }
+
+            seen.insert(i);           // Remember this number
+        }
+        return -1;
+    }
+};
+
+
+vector<int> nums = {1, 3, 4, 2, 2};
+print(Solution().findDuplicate(nums));
+--- js
+class Solution {
+    findDuplicate(nums) {
+        const seen = new Set();       // Remember numbers we've seen
+
+        for (const i of nums) {       // Go through each number
+            if (seen.has(i)) {        // Have we seen this before?
+                return i;             // Found the duplicate!
+            }
+
+            seen.add(i);              // Remember this number
+        }
+    }
+}
+
+
+console.log(new Solution().findDuplicate([1, 3, 4, 2, 2]));
+
+### 287-find-the-duplicate-number-m2
+--- java
+class Solution {
+    public int findDuplicate(int[] nums) {
+        // Phase 1: Find intersection point of two runners
+        int slow = nums[0];
+        int fast = nums[0];
+
+        while (true) {
+            slow = nums[slow];        // Move 1 step
+            fast = nums[nums[fast]];  // Move 2 steps
+            if (slow == fast) {
+                break;
+            }
+        }
+
+        // Phase 2: Find entrance to the cycle (the duplicate)
+        slow = nums[0];  // Reset to start
+        while (slow != fast) {
+            slow = nums[slow];  // Both move 1 step
+            fast = nums[fast];
+        }
+
+        return slow;
+    }
+}
+
+
+System.out.println(new Solution().findDuplicate(new int[]{1, 3, 4, 2, 2}));
+--- cpp
+class Solution {
+public:
+    int findDuplicate(vector<int>& nums) {
+        // Phase 1: Find intersection point of two runners
+        int slow = nums[0];
+        int fast = nums[0];
+
+        while (true) {
+            slow = nums[slow];        // Move 1 step
+            fast = nums[nums[fast]];  // Move 2 steps
+            if (slow == fast) {
+                break;
+            }
+        }
+
+        // Phase 2: Find entrance to the cycle (the duplicate)
+        slow = nums[0];  // Reset to start
+        while (slow != fast) {
+            slow = nums[slow];  // Both move 1 step
+            fast = nums[fast];
+        }
+
+        return slow;
+    }
+};
+
+
+vector<int> nums = {1, 3, 4, 2, 2};
+print(Solution().findDuplicate(nums));
+--- js
+class Solution {
+    findDuplicate(nums) {
+        // Phase 1: Find intersection point of two runners
+        let slow = nums[0];
+        let fast = nums[0];
+
+        while (true) {
+            slow = nums[slow];        // Move 1 step
+            fast = nums[nums[fast]];  // Move 2 steps
+            if (slow === fast) {
+                break;
+            }
+        }
+
+        // Phase 2: Find entrance to the cycle (the duplicate)
+        slow = nums[0];  // Reset to start
+        while (slow !== fast) {
+            slow = nums[slow];  // Both move 1 step
+            fast = nums[fast];
+        }
+
+        return slow;
+    }
+}
+
+
+console.log(new Solution().findDuplicate([1, 3, 4, 2, 2]));
+
+### singly-linked-list-traversal
+--- java
+// Method 1: Basic Traversal (While Loop)
+static void traverse(ListNode head) {
+    ListNode current = head;          // Start at the head
+
+    while (current != null) {         // Keep going until we hit null
+        System.out.println(current.val);   // Do something with current node
+        current = current.next;       // Move to next node
+    }
+
+    System.out.println("Done!");
+}
+
+// Example
+ListNode head = new ListNode(1);
+head.next = new ListNode(2);
+head.next.next = new ListNode(3);
+
+traverse(head);
+// Output: 1, 2, 3, Done!
+
+
+// Method 2: Collect All Values into a List
+static List<Integer> getValues(ListNode head) {
+    List<Integer> values = new ArrayList<>();
+    ListNode current = head;
+
+    while (current != null) {
+        values.add(current.val);
+        current = current.next;
+    }
+
+    return values;
+}
+
+// Example
+head = new ListNode(1, new ListNode(2, new ListNode(3)));
+System.out.println(getValues(head));  // [1, 2, 3]
+
+
+// Method 3: Count Nodes
+static int countNodes(ListNode head) {
+    int count = 0;
+    ListNode current = head;
+
+    while (current != null) {
+        count += 1;
+        current = current.next;
+    }
+
+    return count;
+}
+
+// Example
+head = new ListNode(1, new ListNode(2, new ListNode(3)));
+System.out.println(countNodes(head));  // 3
+
+
+// Method 4: Find a Specific Value
+static boolean findValue(ListNode head, int target) {
+    ListNode current = head;
+
+    while (current != null) {
+        if (current.val == target) {
+            return true;      // Found it!
+        }
+        current = current.next;
+    }
+
+    return false;             // Not found
+}
+
+// Example
+head = new ListNode(1, new ListNode(2, new ListNode(3)));
+System.out.println(findValue(head, 2));  // true
+System.out.println(findValue(head, 5));  // false
+
+
+// Method 5: Get Node at Specific Index
+static Integer getAtIndex(ListNode head, int index) {
+    ListNode current = head;
+    int count = 0;
+
+    while (current != null) {
+        if (count == index) {
+            return current.val;
+        }
+        count += 1;
+        current = current.next;
+    }
+
+    return null;  // Index out of bounds
+}
+
+// Example
+head = new ListNode(10, new ListNode(20, new ListNode(30)));
+System.out.println(getAtIndex(head, 1));  // 20 (index 1)
+
+
+// Method 6: Recursive Traversal
+static void traverseRecursive(ListNode node) {
+    if (node == null) {        // Base case: end of list
+        return;
+    }
+
+    System.out.println(node.val);     // Do something
+    traverseRecursive(node.next);     // Go to next
+}
+
+// Example
+head = new ListNode(1, new ListNode(2, new ListNode(3)));
+traverseRecursive(head);
+// Output: 1, 2, 3
+--- cpp
+// Method 1: Basic Traversal (While Loop)
+void traverse(ListNode* head) {
+    ListNode* current = head;         // Start at the head
+
+    while (current) {                 // Keep going until we hit nullptr
+        print(current->val);          // Do something with current node
+        current = current->next;      // Move to next node
+    }
+
+    print("Done!");
+}
+
+// Example
+ListNode* head = new ListNode(1);
+head->next = new ListNode(2);
+head->next->next = new ListNode(3);
+
+traverse(head);
+// Output: 1, 2, 3, Done!
+
+
+// Method 2: Collect All Values into a List
+vector<int> get_values(ListNode* head) {
+    vector<int> values;
+    ListNode* current = head;
+
+    while (current) {
+        values.push_back(current->val);
+        current = current->next;
+    }
+
+    return values;
+}
+
+// Example
+head = new ListNode(1, new ListNode(2, new ListNode(3)));
+print(get_values(head));  // [1, 2, 3]
+
+
+// Method 3: Count Nodes
+int count_nodes(ListNode* head) {
+    int count = 0;
+    ListNode* current = head;
+
+    while (current) {
+        count += 1;
+        current = current->next;
+    }
+
+    return count;
+}
+
+// Example
+head = new ListNode(1, new ListNode(2, new ListNode(3)));
+print(count_nodes(head));  // 3
+
+
+// Method 4: Find a Specific Value
+bool find_value(ListNode* head, int target) {
+    ListNode* current = head;
+
+    while (current) {
+        if (current->val == target) {
+            return true;      // Found it!
+        }
+        current = current->next;
+    }
+
+    return false;             // Not found
+}
+
+// Example
+head = new ListNode(1, new ListNode(2, new ListNode(3)));
+print(find_value(head, 2));  // true
+print(find_value(head, 5));  // false
+
+
+// Method 5: Get Node at Specific Index
+int get_at_index(ListNode* head, int index) {
+    ListNode* current = head;
+    int count = 0;
+
+    while (current) {
+        if (count == index) {
+            return current->val;
+        }
+        count += 1;
+        current = current->next;
+    }
+
+    return -1;  // Index out of bounds
+}
+
+// Example
+head = new ListNode(10, new ListNode(20, new ListNode(30)));
+print(get_at_index(head, 1));  // 20 (index 1)
+
+
+// Method 6: Recursive Traversal
+void traverse_recursive(ListNode* node) {
+    if (node == nullptr) {     // Base case: end of list
+        return;
+    }
+
+    print(node->val);                  // Do something
+    traverse_recursive(node->next);    // Go to next
+}
+
+// Example
+head = new ListNode(1, new ListNode(2, new ListNode(3)));
+traverse_recursive(head);
+// Output: 1, 2, 3
+--- js
+// Method 1: Basic Traversal (While Loop)
+function traverse(head) {
+    let current = head;               // Start at the head
+
+    while (current) {                 // Keep going until we hit null
+        console.log(current.val);     // Do something with current node
+        current = current.next;       // Move to next node
+    }
+
+    console.log("Done!");
+}
+
+// Example
+let head = new ListNode(1);
+head.next = new ListNode(2);
+head.next.next = new ListNode(3);
+
+traverse(head);
+// Output: 1, 2, 3, Done!
+
+
+// Method 2: Collect All Values into a List
+function getValues(head) {
+    const values = [];
+    let current = head;
+
+    while (current) {
+        values.push(current.val);
+        current = current.next;
+    }
+
+    return values;
+}
+
+// Example
+head = new ListNode(1, new ListNode(2, new ListNode(3)));
+console.log(getValues(head));  // [1, 2, 3]
+
+
+// Method 3: Count Nodes
+function countNodes(head) {
+    let count = 0;
+    let current = head;
+
+    while (current) {
+        count += 1;
+        current = current.next;
+    }
+
+    return count;
+}
+
+// Example
+head = new ListNode(1, new ListNode(2, new ListNode(3)));
+console.log(countNodes(head));  // 3
+
+
+// Method 4: Find a Specific Value
+function findValue(head, target) {
+    let current = head;
+
+    while (current) {
+        if (current.val === target) {
+            return true;      // Found it!
+        }
+        current = current.next;
+    }
+
+    return false;             // Not found
+}
+
+// Example
+head = new ListNode(1, new ListNode(2, new ListNode(3)));
+console.log(findValue(head, 2));  // true
+console.log(findValue(head, 5));  // false
+
+
+// Method 5: Get Node at Specific Index
+function getAtIndex(head, index) {
+    let current = head;
+    let count = 0;
+
+    while (current) {
+        if (count === index) {
+            return current.val;
+        }
+        count += 1;
+        current = current.next;
+    }
+
+    return null;  // Index out of bounds
+}
+
+// Example
+head = new ListNode(10, new ListNode(20, new ListNode(30)));
+console.log(getAtIndex(head, 1));  // 20 (index 1)
+
+
+// Method 6: Recursive Traversal
+function traverseRecursive(node) {
+    if (node === null) {       // Base case: end of list
+        return;
+    }
+
+    console.log(node.val);            // Do something
+    traverseRecursive(node.next);     // Go to next
+}
+
+// Example
+head = new ListNode(1, new ListNode(2, new ListNode(3)));
+traverseRecursive(head);
+// Output: 1, 2, 3
+
+### singly-linked-list-insert
+--- java
+static ListNode insertAtHead(ListNode head, int val) {
+    // Create new node
+    ListNode new_node = new ListNode(val);
+
+    // New node points to old head
+    new_node.next = head;
+
+    // New node becomes the new head
+    return new_node;  // Return new head!
+}
+
+// Example
+ListNode head = new ListNode(2, new ListNode(3, new ListNode(4)));
+System.out.print("Before: "); printList(head);  // 2 → 3 → 4
+
+head = insertAtHead(head, 1);
+System.out.print("After: "); printList(head);   // 1 → 2 → 3 → 4
+
+
+static ListNode insertAtTail(ListNode head, int val) {
+    ListNode new_node = new ListNode(val);
+
+    // If list is empty, new node is the head
+    if (head == null) {
+        return new_node;
+    }
+
+    // Traverse to find the last node
+    ListNode current = head;
+    while (current.next != null) {      // Stop at last node (where next is null)
+        current = current.next;
+    }
+
+    // Last node points to new node
+    current.next = new_node;
+
+    return head;  // Head doesn't change
+}
+
+
+static ListNode insertAtPosition(ListNode head, int val, int position) {
+    // Insert at beginning
+    if (position == 0) {
+        return insertAtHead(head, val);
+    }
+
+    ListNode new_node = new ListNode(val);
+    ListNode current = head;
+
+    // Move to node BEFORE insertion point
+    for (int i = 0; i < position - 1; i++) {
+        if (current == null) {  // Position out of bounds
+            return head;
+        }
+        current = current.next;
+    }
+
+    // If position is valid
+    if (current != null) {
+        // New node points to next node
+        new_node.next = current.next;
+        // Current node points to new node
+        current.next = new_node;
+    }
+
+    return head;
+}
+
+
+head = insertAtTail(head, 6);
+printList(head);
+head = insertAtPosition(head, 5, 4);
+printList(head);
+--- cpp
+ListNode* insert_at_head(ListNode* head, int val) {
+    // Create new node
+    ListNode* new_node = new ListNode(val);
+
+    // New node points to old head
+    new_node->next = head;
+
+    // New node becomes the new head
+    return new_node;  // Return new head!
+}
+
+// Example
+ListNode* head = new ListNode(2, new ListNode(3, new ListNode(4)));
+cout << "Before: "; printList(head);  // 2 → 3 → 4
+
+head = insert_at_head(head, 1);
+cout << "After: "; printList(head);   // 1 → 2 → 3 → 4
+
+
+ListNode* insert_at_tail(ListNode* head, int val) {
+    ListNode* new_node = new ListNode(val);
+
+    // If list is empty, new node is the head
+    if (head == nullptr) {
+        return new_node;
+    }
+
+    // Traverse to find the last node
+    ListNode* current = head;
+    while (current->next) {      // Stop at last node (where next is nullptr)
+        current = current->next;
+    }
+
+    // Last node points to new node
+    current->next = new_node;
+
+    return head;  // Head doesn't change
+}
+
+
+ListNode* insert_at_position(ListNode* head, int val, int position) {
+    // Insert at beginning
+    if (position == 0) {
+        return insert_at_head(head, val);
+    }
+
+    ListNode* new_node = new ListNode(val);
+    ListNode* current = head;
+
+    // Move to node BEFORE insertion point
+    for (int i = 0; i < position - 1; i++) {
+        if (current == nullptr) {  // Position out of bounds
+            return head;
+        }
+        current = current->next;
+    }
+
+    // If position is valid
+    if (current) {
+        // New node points to next node
+        new_node->next = current->next;
+        // Current node points to new node
+        current->next = new_node;
+    }
+
+    return head;
+}
+
+
+head = insert_at_tail(head, 6);
+printList(head);
+head = insert_at_position(head, 5, 4);
+printList(head);
+--- js
+function insertAtHead(head, val) {
+    // Create new node
+    const new_node = new ListNode(val);
+
+    // New node points to old head
+    new_node.next = head;
+
+    // New node becomes the new head
+    return new_node;  // Return new head!
+}
+
+// Example
+let head = new ListNode(2, new ListNode(3, new ListNode(4)));
+process.stdout.write("Before: "); printList(head);  // 2 → 3 → 4
+
+head = insertAtHead(head, 1);
+process.stdout.write("After: "); printList(head);   // 1 → 2 → 3 → 4
+
+
+function insertAtTail(head, val) {
+    const new_node = new ListNode(val);
+
+    // If list is empty, new node is the head
+    if (head === null) {
+        return new_node;
+    }
+
+    // Traverse to find the last node
+    let current = head;
+    while (current.next) {      // Stop at last node (where next is null)
+        current = current.next;
+    }
+
+    // Last node points to new node
+    current.next = new_node;
+
+    return head;  // Head doesn't change
+}
+
+
+function insertAtPosition(head, val, position) {
+    // Insert at beginning
+    if (position === 0) {
+        return insertAtHead(head, val);
+    }
+
+    const new_node = new ListNode(val);
+    let current = head;
+
+    // Move to node BEFORE insertion point
+    for (let i = 0; i < position - 1; i++) {
+        if (current === null) {  // Position out of bounds
+            return head;
+        }
+        current = current.next;
+    }
+
+    // If position is valid
+    if (current) {
+        // New node points to next node
+        new_node.next = current.next;
+        // Current node points to new node
+        current.next = new_node;
+    }
+
+    return head;
+}
+
+
+head = insertAtTail(head, 6);
+printList(head);
+head = insertAtPosition(head, 5, 4);
+printList(head);
+
+### singly-linked-list-delete
+--- java
+static ListNode deleteHead(ListNode head) {
+    // If list is empty
+    if (head == null) {
+        return null;
+    }
+
+    // New head is the next node
+    ListNode new_head = head.next;
+
+    // Optional: clean up old head
+    head.next = null;
+
+    return new_head;  // Return new head!
+}
+
+
+static ListNode deleteTail(ListNode head) {
+    // If empty or only one node
+    if (head == null || head.next == null) {
+        return null;
+    }
+
+    ListNode current = head;
+
+    // Go to second last node (where next.next is null)
+    while (current.next.next != null) {
+        current = current.next;
+    }
+
+    // Remove last node
+    current.next = null;
+
+    return head;
+}
+
+
+static ListNode deleteAtPosition(ListNode head, int position) {
+    // If empty list
+    if (head == null) {
+        return null;
+    }
+
+    // Delete head (position 0)
+    if (position == 0) {
+        return head.next;
+    }
+
+    ListNode current = head;
+
+    // Go to node BEFORE the one to delete
+    for (int i = 0; i < position - 1; i++) {
+        if (current.next == null) {  // Position out of bounds
+            return head;
+        }
+        current = current.next;
+    }
+
+    // If position is valid
+    if (current.next != null) {
+        // Skip the node to delete
+        current.next = current.next.next;
+    }
+
+    return head;
+}
+
+
+static ListNode deleteByValue(ListNode head, int val) {
+    // If empty
+    if (head == null) {
+        return null;
+    }
+
+    // If head has the value
+    if (head.val == val) {
+        return head.next;
+    }
+
+    ListNode current = head;
+
+    // Search for the value
+    while (current.next != null) {
+        if (current.next.val == val) {
+            // Found it! Skip this node
+            current.next = current.next.next;
+            return head;  // Done!
+        }
+        current = current.next;
+    }
+    return head;
+}
+
+
+ListNode head = buildList(1, 2, 3, 4, 5, 6);
+head = deleteHead(head);
+printList(head);
+head = deleteTail(head);
+printList(head);
+head = deleteAtPosition(head, 1);
+printList(head);
+head = deleteByValue(head, 4);
+printList(head);
+--- cpp
+ListNode* delete_head(ListNode* head) {
+    // If list is empty
+    if (head == nullptr) {
+        return nullptr;
+    }
+
+    // New head is the next node
+    ListNode* new_head = head->next;
+
+    // Optional: clean up old head
+    head->next = nullptr;
+
+    return new_head;  // Return new head!
+}
+
+
+ListNode* delete_tail(ListNode* head) {
+    // If empty or only one node
+    if (head == nullptr || head->next == nullptr) {
+        return nullptr;
+    }
+
+    ListNode* current = head;
+
+    // Go to second last node (where next->next is nullptr)
+    while (current->next->next) {
+        current = current->next;
+    }
+
+    // Remove last node
+    current->next = nullptr;
+
+    return head;
+}
+
+
+ListNode* delete_at_position(ListNode* head, int position) {
+    // If empty list
+    if (head == nullptr) {
+        return nullptr;
+    }
+
+    // Delete head (position 0)
+    if (position == 0) {
+        return head->next;
+    }
+
+    ListNode* current = head;
+
+    // Go to node BEFORE the one to delete
+    for (int i = 0; i < position - 1; i++) {
+        if (current->next == nullptr) {  // Position out of bounds
+            return head;
+        }
+        current = current->next;
+    }
+
+    // If position is valid
+    if (current->next) {
+        // Skip the node to delete
+        current->next = current->next->next;
+    }
+
+    return head;
+}
+
+
+ListNode* delete_by_value(ListNode* head, int val) {
+    // If empty
+    if (head == nullptr) {
+        return nullptr;
+    }
+
+    // If head has the value
+    if (head->val == val) {
+        return head->next;
+    }
+
+    ListNode* current = head;
+
+    // Search for the value
+    while (current->next) {
+        if (current->next->val == val) {
+            // Found it! Skip this node
+            current->next = current->next->next;
+            return head;  // Done!
+        }
+        current = current->next;
+    }
+    return head;
+}
+
+
+ListNode* head = buildList({1, 2, 3, 4, 5, 6});
+head = delete_head(head);
+printList(head);
+head = delete_tail(head);
+printList(head);
+head = delete_at_position(head, 1);
+printList(head);
+head = delete_by_value(head, 4);
+printList(head);
+--- js
+function deleteHead(head) {
+    // If list is empty
+    if (head === null) {
+        return null;
+    }
+
+    // New head is the next node
+    const new_head = head.next;
+
+    // Optional: clean up old head
+    head.next = null;
+
+    return new_head;  // Return new head!
+}
+
+
+function deleteTail(head) {
+    // If empty or only one node
+    if (head === null || head.next === null) {
+        return null;
+    }
+
+    let current = head;
+
+    // Go to second last node (where next.next is null)
+    while (current.next.next) {
+        current = current.next;
+    }
+
+    // Remove last node
+    current.next = null;
+
+    return head;
+}
+
+
+function deleteAtPosition(head, position) {
+    // If empty list
+    if (head === null) {
+        return null;
+    }
+
+    // Delete head (position 0)
+    if (position === 0) {
+        return head.next;
+    }
+
+    let current = head;
+
+    // Go to node BEFORE the one to delete
+    for (let i = 0; i < position - 1; i++) {
+        if (current.next === null) {  // Position out of bounds
+            return head;
+        }
+        current = current.next;
+    }
+
+    // If position is valid
+    if (current.next) {
+        // Skip the node to delete
+        current.next = current.next.next;
+    }
+
+    return head;
+}
+
+
+function deleteByValue(head, val) {
+    // If empty
+    if (head === null) {
+        return null;
+    }
+
+    // If head has the value
+    if (head.val === val) {
+        return head.next;
+    }
+
+    let current = head;
+
+    // Search for the value
+    while (current.next) {
+        if (current.next.val === val) {
+            // Found it! Skip this node
+            current.next = current.next.next;
+            return head;  // Done!
+        }
+        current = current.next;
+    }
+}
+
+
+let head = buildList([1, 2, 3, 4, 5, 6]);
+head = deleteHead(head);
+printList(head);
+head = deleteTail(head);
+printList(head);
+head = deleteAtPosition(head, 1);
+printList(head);
+head = deleteByValue(head, 4);
+printList(head);
+
+### 203-remove-linked-list-elements
+--- java
+static ListNode deleteAllByValue(ListNode head, int val) {
+    // Handle empty list
+    if (head == null) {
+        return null;
+    }
+
+    // Handle multiple values at head
+    while (head != null && head.val == val) {
+        head = head.next;
+    }
+
+    ListNode current = head;
+
+    // Delete from rest of list
+    while (current != null && current.next != null) {
+        if (current.next.val == val) {
+            current.next = current.next.next;  // Skip it
+            // Don't move current, check next again
+        } else {
+            current = current.next;  // Move forward
+        }
+    }
+
+    return head;
+}
+
+
+printList(deleteAllByValue(buildList(1, 2, 6, 3, 6, 4), 6));
+--- cpp
+ListNode* delete_all_by_value(ListNode* head, int val) {
+    // Handle empty list
+    if (head == nullptr) {
+        return nullptr;
+    }
+
+    // Handle multiple values at head
+    while (head && head->val == val) {
+        head = head->next;
+    }
+
+    ListNode* current = head;
+
+    // Delete from rest of list
+    while (current && current->next) {
+        if (current->next->val == val) {
+            current->next = current->next->next;  // Skip it
+            // Don't move current, check next again
+        } else {
+            current = current->next;  // Move forward
+        }
+    }
+
+    return head;
+}
+
+
+printList(delete_all_by_value(buildList({1, 2, 6, 3, 6, 4}), 6));
+--- js
+function deleteAllByValue(head, val) {
+    // Handle empty list
+    if (head === null) {
+        return null;
+    }
+
+    // Handle multiple values at head
+    while (head && head.val === val) {
+        head = head.next;
+    }
+
+    let current = head;
+
+    // Delete from rest of list
+    while (current && current.next) {
+        if (current.next.val === val) {
+            current.next = current.next.next;  // Skip it
+            // Don't move current, check next again
+        } else {
+            current = current.next;  // Move forward
+        }
+    }
+
+    return head;
+}
+
+
+printList(deleteAllByValue(buildList([1, 2, 6, 3, 6, 4]), 6));
+
+### 19-remove-nth-node-from-end-of-list
+--- java
+class Solution {
+    public ListNode removeNthFromEnd(ListNode head, int n) {
+        // Step 1: Find length of list
+        int length = 0;
+        ListNode current = head;
+        while (current != null) {
+            length += 1;
+            current = current.next;
+        }
+
+        // Step 2: Convert "nth from end" to "position from start"
+        // n=1 from end = last element = position length-1
+        // n=2 from end = second last = position length-2
+        int position = length - n;  // 0-indexed position to delete
+
+        // Step 3: Use your deleteAtPosition logic!
+
+        // Delete head (position 0)
+        if (position == 0) {
+            return head.next;
+        }
+
+        current = head;
+
+        // Go to node BEFORE the one to delete
+        for (int i = 0; i < position - 1; i++) {
+            current = current.next;
+        }
+
+        // Skip the node to delete
+        if (current.next != null) {
+            current.next = current.next.next;
+        }
+
+        return head;
+    }
+}
+
+
+System.out.println(toList(new Solution().removeNthFromEnd(buildList(1, 2, 3, 4, 5), 2)));
+--- cpp
+class Solution {
+public:
+    ListNode* removeNthFromEnd(ListNode* head, int n) {
+        // Step 1: Find length of list
+        int length = 0;
+        ListNode* current = head;
+        while (current) {
+            length += 1;
+            current = current->next;
+        }
+
+        // Step 2: Convert "nth from end" to "position from start"
+        // n=1 from end = last element = position length-1
+        // n=2 from end = second last = position length-2
+        int position = length - n;  // 0-indexed position to delete
+
+        // Step 3: Use your delete_at_position logic!
+
+        // Delete head (position 0)
+        if (position == 0) {
+            return head->next;
+        }
+
+        current = head;
+
+        // Go to node BEFORE the one to delete
+        for (int i = 0; i < position - 1; i++) {
+            current = current->next;
+        }
+
+        // Skip the node to delete
+        if (current->next) {
+            current->next = current->next->next;
+        }
+
+        return head;
+    }
+};
+
+
+print(toList(Solution().removeNthFromEnd(buildList({1, 2, 3, 4, 5}), 2)));
+--- js
+class Solution {
+    removeNthFromEnd(head, n) {
+        // Step 1: Find length of list
+        let length = 0;
+        let current = head;
+        while (current) {
+            length += 1;
+            current = current.next;
+        }
+
+        // Step 2: Convert "nth from end" to "position from start"
+        // n=1 from end = last element = position length-1
+        // n=2 from end = second last = position length-2
+        const position = length - n;  // 0-indexed position to delete
+
+        // Step 3: Use your deleteAtPosition logic!
+
+        // Delete head (position 0)
+        if (position === 0) {
+            return head.next;
+        }
+
+        current = head;
+
+        // Go to node BEFORE the one to delete
+        for (let i = 0; i < position - 1; i++) {
+            current = current.next;
+        }
+
+        // Skip the node to delete
+        if (current.next) {
+            current.next = current.next.next;
+        }
+
+        return head;
+    }
+}
+
+
+console.log(toList(new Solution().removeNthFromEnd(buildList([1, 2, 3, 4, 5]), 2)));

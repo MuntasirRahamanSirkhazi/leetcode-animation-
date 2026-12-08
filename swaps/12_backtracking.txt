@@ -1,0 +1,132 @@
+@@@ 78-subsets
+class Solution:
+    def subsets(self, nums):
+        result = []
+        subset = []
+
+        def backtrack(start):
+            result.append(subset.copy())
+
+            for i in range(start, len(nums)):
+                # choose
+                subset.append(nums[i])
+
+                # explore
+                backtrack(i + 1)
+
+                # undo
+                subset.pop()
+
+        backtrack(0)
+        return result
+
+
+print(Solution().subsets([1, 2, 3]))
+@@@ 46-permutations
+class Solution:
+    def permute(self, nums):
+        result = []
+        current = []
+
+        def backtrack():
+            # We have used every number
+            if len(current) == len(nums):
+                result.append(current.copy())
+                return
+
+            for num in nums:
+                if num in current:
+                    continue
+
+                # choose
+                current.append(num)
+
+                # explore
+                backtrack()
+
+                # undo
+                current.pop()
+
+        backtrack()
+        return result
+
+
+print(Solution().permute([1, 2, 3]))
+@@@ 39-combination-sum
+class Solution:
+    def combinationSum(self, candidates, target):
+        result = []
+        current = []
+
+        def backtrack(start, total):
+
+            if total == target:
+                result.append(current.copy())
+                return
+
+            if total > target:
+                return
+
+            for i in range(start, len(candidates)):
+
+                # choose
+                current.append(candidates[i])
+
+                # explore
+                backtrack(i, total + candidates[i])
+
+                # undo
+                current.pop()
+
+        backtrack(0, 0)
+        return result
+
+
+print(Solution().combinationSum([2, 3, 5], 8))
+@@@ 79-word-search
+class Solution:
+    def exist(self, board, word):
+        rows = len(board)
+        cols = len(board[0])
+
+        def backtrack(r, c, i):
+
+            # found entire word
+            if i == len(word):
+                return True
+
+            # outside matrix
+            if r < 0 or r >= rows or c < 0 or c >= cols:
+                return False
+
+            # wrong character
+            if board[r][c] != word[i]:
+                return False
+
+            # choose / mark as visited
+            temp = board[r][c]
+            board[r][c] = "#"
+
+            # explore
+            found = (
+                backtrack(r + 1, c, i + 1) or
+                backtrack(r - 1, c, i + 1) or
+                backtrack(r, c + 1, i + 1) or
+                backtrack(r, c - 1, i + 1)
+            )
+
+            # undo
+            board[r][c] = temp
+
+            return found
+
+        for r in range(rows):
+            for c in range(cols):
+                if backtrack(r, c, 0):
+                    return True
+
+        return False
+
+
+board = [["A", "B", "C", "E"], ["S", "F", "C", "S"], ["A", "D", "E", "E"]]
+print(Solution().exist(board, "ABCCED"))

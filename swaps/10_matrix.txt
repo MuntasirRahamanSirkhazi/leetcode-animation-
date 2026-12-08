@@ -1,0 +1,455 @@
+@@@ 73-set-matrix-zeroes
+class Solution:    # (class line added; the picture starts at def)
+    def setZeroes(self, matrix):
+
+        rows = len(matrix)
+        cols = len(matrix[0])
+
+        firstRow = False
+        firstCol = False
+
+        # Step 1: Set markers in first row and first column
+        for i in range(rows):
+            for j in range(cols):
+
+                if matrix[i][j] == 0:
+
+                    if i == 0:
+                        firstRow = True
+
+                    if j == 0:
+                        firstCol = True
+
+                    matrix[0][j] = 0
+                    matrix[i][0] = 0
+
+        # Step 2: Replace inner matrix
+        for i in range(1, rows):
+            for j in range(1, cols):
+
+                if matrix[i][0] == 0 or matrix[0][j] == 0:
+                    matrix[i][j] = 0
+
+        # Step 3: Handle first row
+        if firstRow:
+            for j in range(cols):
+                matrix[0][j] = 0
+
+        # Step 4: Handle first column
+        if firstCol:
+            for i in range(rows):
+                matrix[i][0] = 0
+
+
+matrix = [[1, 1, 1, 1], [1, 0, 1, 1], [1, 1, 1, 0]]
+Solution().setZeroes(matrix)
+print(matrix)
+@@@ 54-spiral-matrix
+class Solution:
+    def spiralOrder(self, matrix):
+
+        answer = []
+
+        rowBegin = 0
+        rowEnd = len(matrix) - 1
+
+        colBegin = 0
+        colEnd = len(matrix[0]) - 1
+
+        while rowBegin <= rowEnd and colBegin <= colEnd:
+
+            # 1. Traverse Right →
+            for j in range(colBegin, colEnd + 1):
+                answer.append(matrix[rowBegin][j])
+
+            rowBegin += 1
+
+
+            # 2. Traverse Down ↓
+            for i in range(rowBegin, rowEnd + 1):
+                answer.append(matrix[i][colEnd])
+
+            colEnd -= 1
+
+
+            # 3. Traverse Left ←
+            if rowBegin <= rowEnd:
+
+                for j in range(colEnd, colBegin - 1, -1):
+                    answer.append(matrix[rowEnd][j])
+
+                rowEnd -= 1
+
+
+            # 4. Traverse Up ↑
+            if colBegin <= colEnd:
+
+                for i in range(rowEnd, rowBegin - 1, -1):
+                    answer.append(matrix[i][colBegin])
+
+                colBegin += 1
+
+        return answer
+
+
+print(Solution().spiralOrder([[1, 2, 3, 4], [5, 6, 7, 8], [9, 10, 11, 12]]))
+@@@ 48-rotate-image
+class Solution(object):
+    def rotate(self, matrix):
+
+        n = len(matrix)
+
+        for i in range((n + 1) // 2):
+
+            for j in range(n // 2):
+
+                # temp = bottom left
+                temp = matrix[n - 1 - j][i]
+
+                # bottom left = bottom right
+                matrix[n - 1 - j][i] = matrix[n - 1 - i][n - 1 - j]
+
+                # bottom right = top right
+                matrix[n - 1 - i][n - 1 - j] = matrix[j][n - 1 - i]
+
+                # top right = top left
+                matrix[j][n - 1 - i] = matrix[i][j]
+
+                # top left = temp
+                matrix[i][j] = temp
+
+
+matrix = [[1, 2, 3], [4, 5, 6], [7, 8, 9]]
+Solution().rotate(matrix)
+print(matrix)
+@@@ 48-rotate-image-m2 | 48. Rotate Image (Method 2: transpose + reverse) | Medium | after=48-rotate-image
+class Solution:
+    def rotate(self, matrix: List[List[int]]) -> None:
+        n = len(matrix)
+
+        # 1. Transpose (swap rows and columns)
+        for i in range(n):
+            for j in range(i + 1, n):
+                matrix[i][j], matrix[j][i] = matrix[j][i], matrix[i][j]
+
+        # 2. Reverse each row
+        for row in matrix:
+            row.reverse()
+
+
+matrix = [[1, 2, 3], [4, 5, 6], [7, 8, 9]]
+Solution().rotate(matrix)
+print(matrix)
+@@@ 74-search-a-2d-matrix
+class Solution(object):
+    def searchMatrix(self, matrix, target):
+
+        row = self.searchRow(matrix, target)
+
+        if row == -1:
+            return False
+
+        return self.binarySearchRow(matrix, row, target)
+
+
+    # Find which row can contain target
+    def searchRow(self, matrix, target):
+
+        low = 0
+        high = len(matrix) - 1
+
+        while low <= high:
+
+            mid = (low + high) // 2
+
+            # Target can be inside this row
+            if matrix[mid][0] <= target <= matrix[mid][-1]:
+                return mid
+
+            # Target is below this row
+            elif matrix[mid][0] < target:
+                low = mid + 1
+
+            # Target is above this row
+            else:
+                high = mid - 1
+
+        return -1
+
+
+    # Normal binary search on the selected row
+    def binarySearchRow(self, matrix, row, target):
+
+        low = 0
+        high = len(matrix[row]) - 1
+
+        while low <= high:
+
+            mid = (low + high) // 2
+
+            if matrix[row][mid] == target:
+                return True
+
+            elif matrix[row][mid] < target:
+                low = mid + 1
+
+            else:
+                high = mid - 1
+
+        return False
+
+
+print(Solution().searchMatrix([[1, 3, 5, 7], [10, 11, 16, 20], [23, 30, 34, 60]], 16))
+@@@ 200-number-of-islands
+class Solution(object):
+    def numIslands(self, grid):
+
+        rows = len(grid)
+        cols = len(grid[0])
+
+        islands = 0
+
+        def dfs(r, c):
+
+            # Out of bounds or not land
+            if (r < 0 or r >= rows or
+                c < 0 or c >= cols or
+                grid[r][c] != "1"):
+                return
+
+            # Mark as visited
+            grid[r][c] = "0"
+
+            # Visit 4 directions
+            dfs(r + 1, c)  # down
+            dfs(r - 1, c)  # up
+            dfs(r, c + 1)  # right
+            dfs(r, c - 1)  # left
+
+
+        # Go through every cell
+        for r in range(rows):
+            for c in range(cols):
+
+                if grid[r][c] == "1":
+
+                    islands += 1
+
+                    dfs(r, c)
+
+        return islands
+
+
+grid = [
+    ["1", "1", "0", "0", "0"],
+    ["1", "1", "0", "0", "0"],
+    ["0", "0", "1", "0", "0"],
+    ["0", "0", "0", "1", "1"],
+]
+print(Solution().numIslands(grid))
+@@@ 695-max-area-of-island
+class Solution(object):
+    def maxAreaOfIsland(self, grid):
+
+        rows = len(grid)
+        cols = len(grid[0])
+
+        max_area = 0
+
+        def dfs(r, c):
+
+            # Out of bounds or water
+            if (r < 0 or r >= rows or
+                c < 0 or c >= cols or
+                grid[r][c] == 0):
+                return 0
+
+            # Mark as visited
+            grid[r][c] = 0
+
+            area = 1
+
+            # Visit 4 directions
+            area += dfs(r + 1, c)  # down
+            area += dfs(r - 1, c)  # up
+            area += dfs(r, c + 1)  # right
+            area += dfs(r, c - 1)  # left
+
+            return area
+
+
+        # Go through every cell
+        for r in range(rows):
+            for c in range(cols):
+
+                if grid[r][c] == 1:
+
+                    area = dfs(r, c)
+
+                    max_area = max(max_area, area)
+
+        return max_area
+
+
+print(Solution().maxAreaOfIsland([[1, 1, 0, 0], [1, 0, 0, 1], [0, 0, 1, 1], [0, 1, 1, 1]]))
+@@@ 994-rotting-oranges
+class Solution(object):
+    def orangesRotting(self, grid):
+
+        rows = len(grid)
+        cols = len(grid[0])
+
+        # Create time matrix
+        time = []
+
+        for i in range(rows):
+            row = [float('inf')] * cols
+            time.append(row)
+
+
+        # Start DFS from every rotten orange
+        for r in range(rows):
+            for c in range(cols):
+
+                if grid[r][c] == 2:
+                    self.dfs(grid, time, r, c, 0)
+
+
+        # Find the maximum time
+        answer = 0
+
+        for r in range(rows):
+            for c in range(cols):
+
+                if grid[r][c] == 1:
+
+                    # This orange was never reached
+                    if time[r][c] == float('inf'):
+                        return -1
+
+                    answer = max(answer, time[r][c])
+
+        return answer
+
+    def dfs(self, grid, time, r, c, currentTime):
+
+        rows = len(grid)
+        cols = len(grid[0])
+
+        # Outside matrix
+        if r < 0 or r >= rows or c < 0 or c >= cols:
+            return
+
+        # Empty cell
+        if grid[r][c] == 0:
+            return
+
+        # Already reached faster
+        if currentTime >= time[r][c]:
+            return
+
+
+        # Save the time
+        time[r][c] = currentTime
+
+
+        # Go in 4 directions
+        self.dfs(grid, time, r + 1, c, currentTime + 1)
+        self.dfs(grid, time, r - 1, c, currentTime + 1)
+        self.dfs(grid, time, r, c + 1, currentTime + 1)
+        self.dfs(grid, time, r, c - 1, currentTime + 1)
+
+
+print(Solution().orangesRotting([[2, 1, 1], [1, 1, 0], [0, 1, 1]]))
+@@@ 1091-shortest-path-in-binary-matrix
+from collections import deque
+
+class Solution(object):
+    def shortestPathBinaryMatrix(self, grid):
+
+        rows = len(grid)
+        cols = len(grid[0])
+
+        # Start or end is blocked
+        if grid[0][0] == 1 or grid[rows - 1][cols - 1] == 1:
+            return -1
+
+        queue = deque()
+
+        # row, col, distance
+        queue.append((0, 0, 1))
+
+        # Mark starting cell as visited
+        grid[0][0] = 1
+
+        directions = [
+            (-1, 0),   # up
+            (1, 0),    # down
+            (0, -1),   # left
+            (0, 1),    # right
+            (-1, -1),  # top-left
+            (-1, 1),   # top-right
+            (1, -1),   # bottom-left
+            (1, 1)     # bottom-right
+        ]
+
+        while queue:
+
+            r, c, distance = queue.popleft()
+
+            # Reached bottom-right
+            if r == rows - 1 and c == cols - 1:
+                return distance
+
+            for dr, dc in directions:
+
+                nr = r + dr
+                nc = c + dc
+
+                # Outside matrix
+                if nr < 0 or nr >= rows or nc < 0 or nc >= cols:
+                    continue
+
+                # Blocked or already visited
+                if grid[nr][nc] == 1:
+                    continue
+
+                # Mark visited
+                grid[nr][nc] = 1
+
+                queue.append((nr, nc, distance + 1))
+
+        return -1
+
+
+print(Solution().shortestPathBinaryMatrix([[0, 0, 0], [1, 1, 0], [1, 1, 0]]))
+@@@ diagonal-traversal | Diagonal Traversal | Easy | after=1091-shortest-path-in-binary-matrix
+Q: Read both diagonals of a square matrix, and visit the 4 diagonal neighbours of a cell (r, c).
+I: Row i meets the primary diagonal at column i and the anti-diagonal at column n - 1 - i. Diagonal neighbours are (r ± 1, c ± 1), checked against the bounds.
+---
+matrix = [[1, 2, 3], [4, 5, 6], [7, 8, 9]]
+n = len(matrix)
+rows, cols = n, n
+
+# Both Diagonals in a Single Loop:
+for i in range(n):
+    primary = matrix[i][i]
+    anti = matrix[i][n - 1 - i]
+    print(primary, anti)   # (print added so you can see the values)
+
+# 3. Moving Diagonally from Any Cell (r, c)
+r, c = 1, 1
+
+# (dr, dc): down-right, up-left, down-left, up-right
+diagonal_directions = [
+    (1, 1),    # ↘
+    (-1, -1),  # ↖
+    (1, -1),   # ↙
+    (-1, 1)    # ↗
+]
+
+for dr, dc in diagonal_directions:
+    new_r = r + dr
+    new_c = c + dc
+    if 0 <= new_r < rows and 0 <= new_c < cols:
+        print(matrix[new_r][new_c])

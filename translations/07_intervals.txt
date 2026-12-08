@@ -1,0 +1,428 @@
+Converted versions of problems/07_intervals.txt (same names and order as the Python).
+Python sorts lists of pairs by the first number, then the second; Arrays::compare (Java),
+the default vector order (C++) and the comparator (JavaScript) do the same.
+
+### 56-merge-intervals
+--- java
+class Solution {
+    public int[][] merge(int[][] intervals) {
+
+        Arrays.sort(intervals, Arrays::compare);
+
+        List<int[]> result = new ArrayList<>();
+
+        for (int[] interval : intervals) {
+            int start = interval[0], end = interval[1];
+
+            if (result.isEmpty() || start > result.get(result.size() - 1)[1]) {
+                result.add(new int[]{start, end});
+
+            } else {
+                result.get(result.size() - 1)[1] = Math.max(result.get(result.size() - 1)[1], end);
+            }
+        }
+
+        return result.toArray(new int[0][]);
+    }
+}
+
+
+System.out.println(Arrays.deepToString(new Solution().merge(new int[][]{{1, 3}, {8, 10}, {2, 6}, {15, 18}, {9, 11}})));
+--- cpp
+class Solution {
+public:
+    vector<vector<int>> merge(vector<vector<int>>& intervals) {
+
+        sort(intervals.begin(), intervals.end());
+
+        vector<vector<int>> result;
+
+        for (auto& interval : intervals) {
+            int start = interval[0], end = interval[1];
+
+            if (result.empty() || start > result.back()[1]) {
+                result.push_back({start, end});
+
+            } else {
+                result.back()[1] = max(result.back()[1], end);
+            }
+        }
+
+        return result;
+    }
+};
+
+
+vector<vector<int>> intervals = {{1, 3}, {8, 10}, {2, 6}, {15, 18}, {9, 11}};
+print(Solution().merge(intervals));
+--- js
+class Solution {
+    merge(intervals) {
+
+        intervals.sort((a, b) => a[0] - b[0] || a[1] - b[1]);
+
+        const result = [];
+
+        for (const [start, end] of intervals) {
+
+            if (result.length === 0 || start > result[result.length - 1][1]) {
+                result.push([start, end]);
+
+            } else {
+                result[result.length - 1][1] = Math.max(result[result.length - 1][1], end);
+            }
+        }
+
+        return result;
+    }
+}
+
+
+console.log(new Solution().merge([[1, 3], [8, 10], [2, 6], [15, 18], [9, 11]]));
+
+### 57-insert-interval
+--- java
+class Solution {
+    public int[][] insert(int[][] intervals, int[] newInterval) {
+
+        List<int[]> list = new ArrayList<>(Arrays.asList(intervals));  // Java arrays can't grow
+        list.add(newInterval);
+        list.sort(Arrays::compare);
+
+        List<int[]> result = new ArrayList<>();
+
+        for (int[] interval : list) {
+            int start = interval[0], end = interval[1];
+
+            if (result.isEmpty() || start > result.get(result.size() - 1)[1]) {
+                result.add(new int[]{start, end});
+
+            } else {
+                result.get(result.size() - 1)[1] = Math.max(result.get(result.size() - 1)[1], end);
+            }
+        }
+
+        return result.toArray(new int[0][]);
+    }
+}
+
+
+System.out.println(Arrays.deepToString(new Solution().insert(new int[][]{{1, 2}, {3, 5}, {6, 7}, {8, 10}, {12, 16}}, new int[]{4, 8})));
+--- cpp
+class Solution {
+public:
+    vector<vector<int>> insert(vector<vector<int>>& intervals, vector<int>& newInterval) {
+
+        intervals.push_back(newInterval);
+        sort(intervals.begin(), intervals.end());
+
+        vector<vector<int>> result;
+
+        for (auto& interval : intervals) {
+            int start = interval[0], end = interval[1];
+
+            if (result.empty() || start > result.back()[1]) {
+                result.push_back({start, end});
+
+            } else {
+                result.back()[1] = max(result.back()[1], end);
+            }
+        }
+
+        return result;
+    }
+};
+
+
+vector<vector<int>> intervals = {{1, 2}, {3, 5}, {6, 7}, {8, 10}, {12, 16}};
+vector<int> newInterval = {4, 8};
+print(Solution().insert(intervals, newInterval));
+--- js
+class Solution {
+    insert(intervals, newInterval) {
+
+        intervals.push(newInterval);
+        intervals.sort((a, b) => a[0] - b[0] || a[1] - b[1]);
+
+        const result = [];
+
+        for (const [start, end] of intervals) {
+
+            if (result.length === 0 || start > result[result.length - 1][1]) {
+                result.push([start, end]);
+
+            } else {
+                result[result.length - 1][1] = Math.max(result[result.length - 1][1], end);
+            }
+        }
+
+        return result;
+    }
+}
+
+
+console.log(new Solution().insert([[1, 2], [3, 5], [6, 7], [8, 10], [12, 16]], [4, 8]));
+
+### 435-non-overlapping-intervals
+--- java
+class Solution {
+    public int eraseOverlapIntervals(int[][] intervals) {
+
+        Arrays.sort(intervals, Arrays::compare);
+
+        List<int[]> result = new ArrayList<>();
+        int count = 0;
+
+        for (int[] interval : intervals) {
+            int start = interval[0], end = interval[1];
+
+            if (result.isEmpty() || start >= result.get(result.size() - 1)[1]) {
+                result.add(new int[]{start, end});
+
+            } else {
+                count += 1;
+
+                result.get(result.size() - 1)[1] = Math.min(result.get(result.size() - 1)[1], end);
+            }
+        }
+
+        return count;
+    }
+}
+
+
+System.out.println(new Solution().eraseOverlapIntervals(new int[][]{{1, 2}, {2, 3}, {3, 4}, {1, 3}}));
+--- cpp
+class Solution {
+public:
+    int eraseOverlapIntervals(vector<vector<int>>& intervals) {
+
+        sort(intervals.begin(), intervals.end());
+
+        vector<vector<int>> result;
+        int count = 0;
+
+        for (auto& interval : intervals) {
+            int start = interval[0], end = interval[1];
+
+            if (result.empty() || start >= result.back()[1]) {
+                result.push_back({start, end});
+
+            } else {
+                count += 1;
+
+                result.back()[1] = min(result.back()[1], end);
+            }
+        }
+
+        return count;
+    }
+};
+
+
+vector<vector<int>> intervals = {{1, 2}, {2, 3}, {3, 4}, {1, 3}};
+print(Solution().eraseOverlapIntervals(intervals));
+--- js
+class Solution {
+    eraseOverlapIntervals(intervals) {
+
+        intervals.sort((a, b) => a[0] - b[0] || a[1] - b[1]);
+
+        const result = [];
+        let count = 0;
+
+        for (const [start, end] of intervals) {
+
+            if (result.length === 0 || start >= result[result.length - 1][1]) {
+                result.push([start, end]);
+
+            } else {
+                count += 1;
+
+                result[result.length - 1][1] = Math.min(result[result.length - 1][1], end);
+            }
+        }
+
+        return count;
+    }
+}
+
+
+console.log(new Solution().eraseOverlapIntervals([[1, 2], [2, 3], [3, 4], [1, 3]]));
+
+### 252-meeting-rooms
+--- java
+class Solution {
+    public boolean canAttendMeetings(int[][] intervals) {
+        Arrays.sort(intervals, Arrays::compare);
+        List<int[]> result = new ArrayList<>();
+
+        for (int[] interval : intervals) {
+            int start = interval[0], end = interval[1];
+            if (result.isEmpty() || start >= result.get(result.size() - 1)[1]) {
+                result.add(new int[]{start, end});
+            } else {
+                return false;
+            }
+        }
+        return true;
+    }
+}
+
+
+System.out.println(new Solution().canAttendMeetings(new int[][]{{0, 30}, {5, 10}, {15, 20}}));
+--- cpp
+class Solution {
+public:
+    bool canAttendMeetings(vector<vector<int>>& intervals) {
+        sort(intervals.begin(), intervals.end());
+        vector<vector<int>> result;
+
+        for (auto& interval : intervals) {
+            int start = interval[0], end = interval[1];
+            if (result.empty() || start >= result.back()[1]) {
+                result.push_back({start, end});
+            } else {
+                return false;
+            }
+        }
+        return true;
+    }
+};
+
+
+vector<vector<int>> intervals = {{0, 30}, {5, 10}, {15, 20}};
+print(Solution().canAttendMeetings(intervals));
+--- js
+class Solution {
+    canAttendMeetings(intervals) {
+        intervals.sort((a, b) => a[0] - b[0] || a[1] - b[1]);
+        const result = [];
+
+        for (const [start, end] of intervals) {
+            if (result.length === 0 || start >= result[result.length - 1][1]) {
+                result.push([start, end]);
+            } else {
+                return false;
+            }
+        }
+        return true;
+    }
+}
+
+
+console.log(new Solution().canAttendMeetings([[0, 30], [5, 10], [15, 20]]));
+
+### 253-meeting-rooms-ii
+--- java
+class Solution {
+    public int minMeetingRooms(int[][] intervals) {
+        List<Integer> one = new ArrayList<>();
+        List<Integer> sec = new ArrayList<>();
+
+        for (int[] interval : intervals) {
+            int i = interval[0], j = interval[1];
+            one.add(i);
+            sec.add(j);
+        }
+
+        Collections.sort(one);
+        Collections.sort(sec);
+
+        int s = 0, e = 0;
+        int count = 0;
+        int result = 0;
+
+        while (s < intervals.length) {
+            if (one.get(s) < sec.get(e)) {
+                s += 1;
+                count += 1;
+            } else {
+                e += 1;
+                count -= 1;
+            }
+
+            result = Math.max(result, count);
+        }
+
+        return result;
+    }
+}
+
+
+System.out.println(new Solution().minMeetingRooms(new int[][]{{0, 30}, {5, 10}, {15, 20}, {25, 35}}));
+--- cpp
+class Solution {
+public:
+    int minMeetingRooms(vector<vector<int>>& intervals) {
+        vector<int> one;
+        vector<int> sec;
+
+        for (auto& interval : intervals) {
+            int i = interval[0], j = interval[1];
+            one.push_back(i);
+            sec.push_back(j);
+        }
+
+        sort(one.begin(), one.end());
+        sort(sec.begin(), sec.end());
+
+        int s = 0, e = 0;
+        int count = 0;
+        int result = 0;
+
+        while (s < intervals.size()) {
+            if (one[s] < sec[e]) {
+                s += 1;
+                count += 1;
+            } else {
+                e += 1;
+                count -= 1;
+            }
+
+            result = max(result, count);
+        }
+
+        return result;
+    }
+};
+
+
+vector<vector<int>> intervals = {{0, 30}, {5, 10}, {15, 20}, {25, 35}};
+print(Solution().minMeetingRooms(intervals));
+--- js
+class Solution {
+    minMeetingRooms(intervals) {
+        const one = [];
+        const sec = [];
+
+        for (const [i, j] of intervals) {
+            one.push(i);
+            sec.push(j);
+        }
+
+        one.sort((a, b) => a - b);
+        sec.sort((a, b) => a - b);
+
+        let s = 0, e = 0;
+        let count = 0;
+        let result = 0;
+
+        while (s < intervals.length) {
+            if (one[s] < sec[e]) {
+                s += 1;
+                count += 1;
+            } else {
+                e += 1;
+                count -= 1;
+            }
+
+            result = Math.max(result, count);
+        }
+
+        return result;
+    }
+}
+
+
+console.log(new Solution().minMeetingRooms([[0, 30], [5, 10], [15, 20], [25, 35]]));

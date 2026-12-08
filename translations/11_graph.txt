@@ -1,0 +1,1163 @@
+Converted versions of problems/11_graph.txt (same names and order as the Python).
+defaultdict(list) becomes computeIfAbsent (Java), operator[] on unordered_map (C++) and
+(graph[u] ??= []) on a plain object (JavaScript). deque becomes ArrayDeque / deque / an array.
+
+### 1971-find-if-path-exists-in-graph
+--- java
+import java.util.*;
+class Solution {
+    public boolean validPath(int n, int[][] edges, int source, int destination) {
+        // 1. DFS with Recursion
+        // 2. DFS with Stack (iterative)
+        // 3. BFS with Deque
+
+        if (source == destination) {
+            return true;
+        }
+
+        Map<Integer, List<Integer>> graph = new HashMap<>();
+        for (int[] e : edges) {
+            int u = e[0], v = e[1];
+            graph.computeIfAbsent(u, x -> new ArrayList<>()).add(v);
+            graph.computeIfAbsent(v, x -> new ArrayList<>()).add(u);
+        }
+
+        Set<Integer> seen = new HashSet<>();
+        seen.add(source);
+        Deque<Integer> q = new ArrayDeque<>();
+        q.addLast(source);
+
+        while (!q.isEmpty()) {
+            int node = q.pollFirst();
+            if (node == destination) {
+                return true;
+            }
+            for (int nei_node : graph.getOrDefault(node, List.of())) {
+                if (!seen.contains(nei_node)) {
+                    seen.add(nei_node);
+                    q.addLast(nei_node);
+                }
+            }
+        }
+
+        return false; // Time: O(N + E), Space: O(N + E)
+    }
+}
+
+
+System.out.println(new Solution().validPath(6, new int[][]{{0, 1}, {0, 2}, {2, 5}, {3, 4}, {1, 3}}, 0, 4));
+--- cpp
+#include <deque>
+class Solution {
+public:
+    bool validPath(int n, vector<vector<int>>& edges, int source, int destination) {
+        // 1. DFS with Recursion
+        // 2. DFS with Stack (iterative)
+        // 3. BFS with Deque
+
+        if (source == destination) {
+            return true;
+        }
+
+        unordered_map<int, vector<int>> graph;
+        for (auto& e : edges) {
+            int u = e[0], v = e[1];
+            graph[u].push_back(v);
+            graph[v].push_back(u);
+        }
+
+        unordered_set<int> seen;
+        seen.insert(source);
+        deque<int> q;
+        q.push_back(source);
+
+        while (!q.empty()) {
+            int node = q.front();
+            q.pop_front();
+            if (node == destination) {
+                return true;
+            }
+            for (int nei_node : graph[node]) {
+                if (!seen.count(nei_node)) {
+                    seen.insert(nei_node);
+                    q.push_back(nei_node);
+                }
+            }
+        }
+
+        return false; // Time: O(N + E), Space: O(N + E)
+    }
+};
+
+
+vector<vector<int>> edges = {{0, 1}, {0, 2}, {2, 5}, {3, 4}, {1, 3}};
+print(Solution().validPath(6, edges, 0, 4));
+--- js
+// A plain array works as the queue: push adds to the back, shift removes from the front.
+class Solution {
+    validPath(n, edges, source, destination) {
+        // 1. DFS with Recursion
+        // 2. DFS with Stack (iterative)
+        // 3. BFS with Deque
+
+        if (source === destination) {
+            return true;
+        }
+
+        const graph = {};
+        for (const [u, v] of edges) {
+            (graph[u] ??= []).push(v);
+            (graph[v] ??= []).push(u);
+        }
+
+        const seen = new Set();
+        seen.add(source);
+        const q = [];
+        q.push(source);
+
+        while (q.length > 0) {
+            const node = q.shift();
+            if (node === destination) {
+                return true;
+            }
+            for (const nei_node of graph[node] ?? []) {
+                if (!seen.has(nei_node)) {
+                    seen.add(nei_node);
+                    q.push(nei_node);
+                }
+            }
+        }
+
+        return false; // Time: O(N + E), Space: O(N + E)
+    }
+}
+
+
+console.log(new Solution().validPath(6, [[0, 1], [0, 2], [2, 5], [3, 4], [1, 3]], 0, 4));
+
+### 133-clone-graph
+--- java
+// LeetCode's Node for this problem (needed to build the example graph)
+class Node {
+    public int val;
+    public List<Node> neighbors;
+    public Node(int val) {
+        this.val = val;
+        this.neighbors = new ArrayList<>();
+    }
+}
+
+
+import java.util.*;
+
+class Solution {
+    public Node cloneGraph(Node node) {
+
+        if (node == null) {
+            return null;
+        }
+
+        Map<Node, Node> hashmap = new HashMap<>();
+        Deque<Node> queue = new ArrayDeque<>(List.of(node));
+
+        hashmap.put(node, new Node(node.val));
+
+        while (!queue.isEmpty()) {
+
+            Node curr = queue.pollFirst();
+
+            for (Node nei : curr.neighbors) {
+
+                if (!hashmap.containsKey(nei)) {
+                    hashmap.put(nei, new Node(nei.val));
+                    queue.addLast(nei);
+                }
+
+                hashmap.get(curr).neighbors.add(hashmap.get(nei));
+            }
+        }
+
+        return hashmap.get(node);
+    }
+}
+
+
+Node a = new Node(1), b = new Node(2), c = new Node(3), d = new Node(4);
+a.neighbors = new ArrayList<>(List.of(b, d));
+b.neighbors = new ArrayList<>(List.of(a, c));
+c.neighbors = new ArrayList<>(List.of(b, d));
+d.neighbors = new ArrayList<>(List.of(a, c));
+Node copy = new Solution().cloneGraph(a);
+System.out.println(copy.val + " " + copy.neighbors.stream().map(n -> n.val).toList());
+--- cpp
+// LeetCode's Node for this problem (needed to build the example graph)
+class Node {
+public:
+    int val;
+    vector<Node*> neighbors;
+    Node(int val = 0, vector<Node*> neighbors = {}) {
+        this->val = val;
+        this->neighbors = neighbors;
+    }
+};
+
+
+#include <deque>
+
+class Solution {
+public:
+    Node* cloneGraph(Node* node) {
+
+        if (!node) {
+            return nullptr;
+        }
+
+        unordered_map<Node*, Node*> hashmap;
+        deque<Node*> queue = {node};
+
+        hashmap[node] = new Node(node->val);
+
+        while (!queue.empty()) {
+
+            Node* curr = queue.front();
+            queue.pop_front();
+
+            for (Node* nei : curr->neighbors) {
+
+                if (!hashmap.count(nei)) {
+                    hashmap[nei] = new Node(nei->val);
+                    queue.push_back(nei);
+                }
+
+                hashmap[curr]->neighbors.push_back(hashmap[nei]);
+            }
+        }
+
+        return hashmap[node];
+    }
+};
+
+
+Node *a = new Node(1), *b = new Node(2), *c = new Node(3), *d = new Node(4);
+a->neighbors = {b, d};
+b->neighbors = {a, c};
+c->neighbors = {b, d};
+d->neighbors = {a, c};
+Node* copy = Solution().cloneGraph(a);
+vector<int> vals;
+for (Node* n : copy->neighbors) vals.push_back(n->val);
+print(copy->val, vals);
+--- js
+// LeetCode's Node for this problem (needed to build the example graph)
+class Node {
+    constructor(val = 0, neighbors = null) {
+        this.val = val;
+        this.neighbors = neighbors !== null ? neighbors : [];
+    }
+}
+
+
+// A plain array works as the queue: push adds to the back, shift removes from the front.
+
+class Solution {
+    cloneGraph(node) {
+
+        if (!node) {
+            return null;
+        }
+
+        const hashmap = new Map();
+        const queue = [node];
+
+        hashmap.set(node, new Node(node.val));
+
+        while (queue.length > 0) {
+
+            const curr = queue.shift();
+
+            for (const nei of curr.neighbors) {
+
+                if (!hashmap.has(nei)) {
+                    hashmap.set(nei, new Node(nei.val));
+                    queue.push(nei);
+                }
+
+                hashmap.get(curr).neighbors.push(hashmap.get(nei));
+            }
+        }
+
+        return hashmap.get(node);
+    }
+}
+
+
+const [a, b, c, d] = [new Node(1), new Node(2), new Node(3), new Node(4)];
+a.neighbors = [b, d];
+b.neighbors = [a, c];
+c.neighbors = [b, d];
+d.neighbors = [a, c];
+const copy = new Solution().cloneGraph(a);
+console.log(copy.val, copy.neighbors.map(n => n.val));
+
+### 207-course-schedule
+--- java
+class Solution {
+    public boolean canFinish(int numCourses, int[][] prerequisites) {
+
+        Map<Integer, List<Integer>> graph = new HashMap<>();
+        int[] indegree = new int[numCourses];
+
+        // Build graph
+        for (int[] p : prerequisites) {
+            int course = p[0], pre = p[1];
+            graph.computeIfAbsent(pre, x -> new ArrayList<>()).add(course);
+            indegree[course] += 1;
+        }
+
+        Deque<Integer> queue = new ArrayDeque<>();
+
+        // Add courses with no prerequisites
+        for (int course = 0; course < numCourses; course++) {
+            if (indegree[course] == 0) {
+                queue.addLast(course);
+            }
+        }
+
+        int count = 0;
+
+        // BFS
+        while (!queue.isEmpty()) {
+
+            int curr = queue.pollFirst();
+            count += 1;
+
+            for (int nei : graph.getOrDefault(curr, List.of())) {
+                indegree[nei] -= 1;
+
+                if (indegree[nei] == 0) {
+                    queue.addLast(nei);
+                }
+            }
+        }
+
+        return count == numCourses;
+    }
+}
+
+
+System.out.println(new Solution().canFinish(5, new int[][]{{1, 0}, {2, 0}, {3, 1}, {3, 2}, {4, 3}}));
+--- cpp
+class Solution {
+public:
+    bool canFinish(int numCourses, vector<vector<int>>& prerequisites) {
+
+        unordered_map<int, vector<int>> graph;
+        vector<int> indegree(numCourses, 0);
+
+        // Build graph
+        for (auto& p : prerequisites) {
+            int course = p[0], pre = p[1];
+            graph[pre].push_back(course);
+            indegree[course] += 1;
+        }
+
+        deque<int> queue;
+
+        // Add courses with no prerequisites
+        for (int course = 0; course < numCourses; course++) {
+            if (indegree[course] == 0) {
+                queue.push_back(course);
+            }
+        }
+
+        int count = 0;
+
+        // BFS
+        while (!queue.empty()) {
+
+            int curr = queue.front();
+            queue.pop_front();
+            count += 1;
+
+            for (int nei : graph[curr]) {
+                indegree[nei] -= 1;
+
+                if (indegree[nei] == 0) {
+                    queue.push_back(nei);
+                }
+            }
+        }
+
+        return count == numCourses;
+    }
+};
+
+
+vector<vector<int>> prerequisites = {{1, 0}, {2, 0}, {3, 1}, {3, 2}, {4, 3}};
+print(Solution().canFinish(5, prerequisites));
+--- js
+class Solution {
+    canFinish(numCourses, prerequisites) {
+
+        const graph = {};
+        const indegree = new Array(numCourses).fill(0);
+
+        // Build graph
+        for (const [course, pre] of prerequisites) {
+            (graph[pre] ??= []).push(course);
+            indegree[course] += 1;
+        }
+
+        const queue = [];
+
+        // Add courses with no prerequisites
+        for (let course = 0; course < numCourses; course++) {
+            if (indegree[course] === 0) {
+                queue.push(course);
+            }
+        }
+
+        let count = 0;
+
+        // BFS
+        while (queue.length > 0) {
+
+            const curr = queue.shift();
+            count += 1;
+
+            for (const nei of graph[curr] ?? []) {
+                indegree[nei] -= 1;
+
+                if (indegree[nei] === 0) {
+                    queue.push(nei);
+                }
+            }
+        }
+
+        return count === numCourses;
+    }
+}
+
+
+console.log(new Solution().canFinish(5, [[1, 0], [2, 0], [3, 1], [3, 2], [4, 3]]));
+
+### 207-course-schedule-m2
+--- java
+import java.util.*;
+
+
+class Solution {
+
+    public boolean canFinish(int numCourses, int[][] prerequisites) {
+        Map<Integer, List<Integer>> graph = new HashMap<>();
+        Map<Integer, Integer> indegree = new LinkedHashMap<>();
+
+        // We MUST pre-fill so courses with 0 prerequisites are not lost
+        for (int i = 0; i < numCourses; i++) {
+            indegree.put(i, 0);
+        }
+
+        for (int[] p : prerequisites) {
+            int course = p[0], pre = p[1];
+            graph.computeIfAbsent(pre, x -> new ArrayList<>()).add(course);
+            indegree.put(course, indegree.get(course) + 1);
+        }
+
+        Deque<Integer> queue = new ArrayDeque<>();
+        for (int course : indegree.keySet()) {
+            if (indegree.get(course) == 0) {
+                queue.addLast(course);
+            }
+        }
+
+        int count = 0;
+        while (!queue.isEmpty()) {
+            int curr = queue.pollFirst();
+            count += 1;
+
+            for (int nei : graph.getOrDefault(curr, List.of())) {
+                indegree.put(nei, indegree.get(nei) - 1);
+                if (indegree.get(nei) == 0) {
+                    queue.addLast(nei);
+                }
+            }
+        }
+
+        return count == numCourses;
+    }
+}
+
+
+System.out.println(new Solution().canFinish(5, new int[][]{{1, 0}, {2, 0}, {3, 1}, {3, 2}, {4, 3}}));
+--- cpp
+#include <deque>
+
+
+class Solution {
+public:
+
+    bool canFinish(int numCourses, vector<vector<int>>& prerequisites) {
+        unordered_map<int, vector<int>> graph;
+        map<int, int> indegree;
+
+        // We MUST pre-fill so courses with 0 prerequisites are not lost
+        for (int i = 0; i < numCourses; i++) {
+            indegree[i] = 0;
+        }
+
+        for (auto& p : prerequisites) {
+            int course = p[0], pre = p[1];
+            graph[pre].push_back(course);
+            indegree[course] += 1;
+        }
+
+        deque<int> queue;
+        for (auto& [course, deg] : indegree) {
+            if (indegree[course] == 0) {
+                queue.push_back(course);
+            }
+        }
+
+        int count = 0;
+        while (!queue.empty()) {
+            int curr = queue.front();
+            queue.pop_front();
+            count += 1;
+
+            for (int nei : graph[curr]) {
+                indegree[nei] -= 1;
+                if (indegree[nei] == 0) {
+                    queue.push_back(nei);
+                }
+            }
+        }
+
+        return count == numCourses;
+    }
+};
+
+
+vector<vector<int>> prerequisites = {{1, 0}, {2, 0}, {3, 1}, {3, 2}, {4, 3}};
+print(Solution().canFinish(5, prerequisites));
+--- js
+// A plain array works as the queue: push adds to the back, shift removes from the front.
+
+
+class Solution {
+
+    canFinish(numCourses, prerequisites) {
+        const graph = {};
+        const indegree = new Map();
+
+        // We MUST pre-fill so courses with 0 prerequisites are not lost
+        for (let i = 0; i < numCourses; i++) {
+            indegree.set(i, 0);
+        }
+
+        for (const [course, pre] of prerequisites) {
+            (graph[pre] ??= []).push(course);
+            indegree.set(course, indegree.get(course) + 1);
+        }
+
+        const queue = [];
+        for (const course of indegree.keys()) {
+            if (indegree.get(course) === 0) {
+                queue.push(course);
+            }
+        }
+
+        let count = 0;
+        while (queue.length > 0) {
+            const curr = queue.shift();
+            count += 1;
+
+            for (const nei of graph[curr] ?? []) {
+                indegree.set(nei, indegree.get(nei) - 1);
+                if (indegree.get(nei) === 0) {
+                    queue.push(nei);
+                }
+            }
+        }
+
+        return count === numCourses;
+    }
+}
+
+
+console.log(new Solution().canFinish(5, [[1, 0], [2, 0], [3, 1], [3, 2], [4, 3]]));
+
+### 210-course-schedule-ii
+--- java
+class Solution {
+    public int[] findOrder(int numCourses, int[][] prerequisites) {
+        Map<Integer, List<Integer>> graph = new HashMap<>();
+        Map<Integer, Integer> indegree = new LinkedHashMap<>();
+
+        for (int i = 0; i < numCourses; i++) {
+            indegree.put(i, 0);
+        }
+
+        for (int[] p : prerequisites) {
+            int a = p[0], b = p[1];
+            graph.computeIfAbsent(b, x -> new ArrayList<>()).add(a);
+            indegree.put(a, indegree.get(a) + 1);
+        }
+
+        Deque<Integer> queue = new ArrayDeque<>();
+
+        for (int course : indegree.keySet()) {
+            if (indegree.get(course) == 0) {
+                queue.addLast(course);
+            }
+        }
+        List<Integer> answer = new ArrayList<>();
+        while (!queue.isEmpty()) {
+            int curr = queue.pollFirst();
+            answer.add(curr);
+
+            for (int nei : graph.getOrDefault(curr, List.of())) {
+                indegree.put(nei, indegree.get(nei) - 1);
+                if (indegree.get(nei) == 0) {
+                    queue.addLast(nei);
+                }
+            }
+        }
+        if (answer.size() != numCourses) {
+            return new int[0];
+        }
+
+        return answer.stream().mapToInt(x -> x).toArray();
+    }
+}
+
+
+System.out.println(Arrays.toString(new Solution().findOrder(4, new int[][]{{1, 0}, {2, 0}, {3, 1}, {3, 2}})));
+--- cpp
+class Solution {
+public:
+    vector<int> findOrder(int numCourses, vector<vector<int>>& prerequisites) {
+        unordered_map<int, vector<int>> graph;
+        map<int, int> indegree;
+
+        for (int i = 0; i < numCourses; i++) {
+            indegree[i] = 0;
+        }
+
+        for (auto& p : prerequisites) {
+            int a = p[0], b = p[1];
+            graph[b].push_back(a);
+            indegree[a] += 1;
+        }
+
+        deque<int> queue;
+
+        for (auto& [course, deg] : indegree) {
+            if (indegree[course] == 0) {
+                queue.push_back(course);
+            }
+        }
+        vector<int> answer;
+        while (!queue.empty()) {
+            int curr = queue.front();
+            queue.pop_front();
+            answer.push_back(curr);
+
+            for (int nei : graph[curr]) {
+                indegree[nei] -= 1;
+                if (indegree[nei] == 0) {
+                    queue.push_back(nei);
+                }
+            }
+        }
+        if (answer.size() != numCourses) {
+            return {};
+        }
+
+        return answer;
+    }
+};
+
+
+vector<vector<int>> prerequisites = {{1, 0}, {2, 0}, {3, 1}, {3, 2}};
+print(Solution().findOrder(4, prerequisites));
+--- js
+class Solution {
+    findOrder(numCourses, prerequisites) {
+        const graph = {};
+        const indegree = new Map();
+
+        for (let i = 0; i < numCourses; i++) {
+            indegree.set(i, 0);
+        }
+
+        for (const [a, b] of prerequisites) {
+            (graph[b] ??= []).push(a);
+            indegree.set(a, indegree.get(a) + 1);
+        }
+
+        const queue = [];
+
+        for (const course of indegree.keys()) {
+            if (indegree.get(course) === 0) {
+                queue.push(course);
+            }
+        }
+        const answer = [];
+        while (queue.length > 0) {
+            const curr = queue.shift();
+            answer.push(curr);
+
+            for (const nei of graph[curr] ?? []) {
+                indegree.set(nei, indegree.get(nei) - 1);
+                if (indegree.get(nei) === 0) {
+                    queue.push(nei);
+                }
+            }
+        }
+        if (answer.length !== numCourses) {
+            return [];
+        }
+
+        return answer;
+    }
+}
+
+
+console.log(new Solution().findOrder(4, [[1, 0], [2, 0], [3, 1], [3, 2]]));
+
+### 684-redundant-connection
+--- java
+import java.util.*;
+
+class Solution {
+    private Map<Integer, List<Integer>> graph = new HashMap<>();
+
+    // Java has no nested functions, so bfs is a method that uses the graph field
+    private boolean bfs(int start, int target) {
+
+        Deque<Integer> queue = new ArrayDeque<>(List.of(start));
+        Set<Integer> visited = new HashSet<>(List.of(start));
+
+        while (!queue.isEmpty()) {
+
+            int curr = queue.pollFirst();
+
+            if (curr == target) {
+                return true;
+            }
+
+            for (int nei : graph.getOrDefault(curr, List.of())) {
+                if (!visited.contains(nei)) {
+                    visited.add(nei);
+                    queue.addLast(nei);
+                }
+            }
+        }
+
+        return false;
+    }
+
+    public int[] findRedundantConnection(int[][] edges) {
+
+        for (int[] e : edges) {
+            int a = e[0], b = e[1];
+
+            if (bfs(a, b)) {
+                return new int[]{a, b};
+            }
+
+            graph.computeIfAbsent(a, x -> new ArrayList<>()).add(b);
+            graph.computeIfAbsent(b, x -> new ArrayList<>()).add(a);
+        }
+        return new int[0];  // (Python returns None here)
+    }
+}
+
+
+System.out.println(Arrays.toString(new Solution().findRedundantConnection(new int[][]{{1, 2}, {2, 3}, {3, 4}, {1, 4}, {1, 5}})));
+--- cpp
+#include <deque>
+
+class Solution {
+public:
+    vector<int> findRedundantConnection(vector<vector<int>>& edges) {
+
+        unordered_map<int, vector<int>> graph;
+
+        auto bfs = [&](int start, int target) {
+
+            deque<int> queue = {start};
+            unordered_set<int> visited = {start};
+
+            while (!queue.empty()) {
+
+                int curr = queue.front();
+                queue.pop_front();
+
+                if (curr == target) {
+                    return true;
+                }
+
+                for (int nei : graph[curr]) {
+                    if (!visited.count(nei)) {
+                        visited.insert(nei);
+                        queue.push_back(nei);
+                    }
+                }
+            }
+
+            return false;
+        };
+
+
+        for (auto& e : edges) {
+            int a = e[0], b = e[1];
+
+            if (bfs(a, b)) {
+                return {a, b};
+            }
+
+            graph[a].push_back(b);
+            graph[b].push_back(a);
+        }
+        return {};  // (Python returns None here)
+    }
+};
+
+
+vector<vector<int>> edges = {{1, 2}, {2, 3}, {3, 4}, {1, 4}, {1, 5}};
+print(Solution().findRedundantConnection(edges));
+--- js
+// A plain array works as the queue: push adds to the back, shift removes from the front.
+
+class Solution {
+    findRedundantConnection(edges) {
+
+        const graph = {};
+
+        function bfs(start, target) {
+
+            const queue = [start];
+            const visited = new Set([start]);
+
+            while (queue.length > 0) {
+
+                const curr = queue.shift();
+
+                if (curr === target) {
+                    return true;
+                }
+
+                for (const nei of graph[curr] ?? []) {
+                    if (!visited.has(nei)) {
+                        visited.add(nei);
+                        queue.push(nei);
+                    }
+                }
+            }
+
+            return false;
+        }
+
+
+        for (const [a, b] of edges) {
+
+            if (bfs(a, b)) {
+                return [a, b];
+            }
+
+            (graph[a] ??= []).push(b);
+            (graph[b] ??= []).push(a);
+        }
+    }
+}
+
+
+console.log(new Solution().findRedundantConnection([[1, 2], [2, 3], [3, 4], [1, 4], [1, 5]]));
+
+### 743-network-delay-time
+--- java
+import java.util.*;
+
+static Map<Integer, Integer> dijkstra(int[][] edges, int source) {
+
+    Map<Integer, List<int[]>> graph = new HashMap<>();
+
+    // Build graph
+    for (int[] e : edges) {
+        int u = e[0], v = e[1], weight = e[2];
+        graph.computeIfAbsent(u, x -> new ArrayList<>()).add(new int[]{v, weight});
+    }
+
+    // distance map (a missing node means infinity)
+    Map<Integer, Integer> distance = new LinkedHashMap<>();
+    distance.put(source, 0);
+
+    // min heap: (distance, node)
+    PriorityQueue<int[]> heap = new PriorityQueue<>(Arrays::compare);
+    heap.offer(new int[]{0, source});
+
+    while (!heap.isEmpty()) {
+
+        int[] top = heap.poll();
+        int currDistance = top[0], curr = top[1];
+
+        for (int[] edge : graph.getOrDefault(curr, List.of())) {
+            int nei = edge[0], weight = edge[1];
+
+            int newDistance = currDistance + weight;
+
+            if (newDistance < distance.getOrDefault(nei, Integer.MAX_VALUE)) {
+
+                distance.put(nei, newDistance);
+
+                heap.offer(
+                    new int[]{newDistance, nei}
+                );
+            }
+        }
+    }
+
+    return distance;
+}
+
+
+int[][] times = {{2, 1, 1}, {2, 3, 1}, {3, 4, 1}, {1, 4, 5}};
+Map<Integer, Integer> distance = dijkstra(times, 2);
+System.out.println(distance);
+System.out.println(Collections.max(distance.values()));   // network delay = the slowest arrival
+--- cpp
+#include <queue>
+
+unordered_map<int, int> dijkstra(vector<vector<int>>& edges, int source) {
+
+    unordered_map<int, vector<pair<int, int>>> graph;
+
+    // Build graph
+    for (auto& e : edges) {
+        int u = e[0], v = e[1], weight = e[2];
+        graph[u].push_back({v, weight});
+    }
+
+    // distance map (a missing node means infinity)
+    unordered_map<int, int> distance;
+    distance[source] = 0;
+
+    // min heap: (distance, node)
+    priority_queue<pair<int, int>, vector<pair<int, int>>, greater<>> heap;
+    heap.push({0, source});
+
+    while (!heap.empty()) {
+
+        auto [currDistance, curr] = heap.top();
+        heap.pop();
+
+        for (auto [nei, weight] : graph[curr]) {
+
+            int newDistance = currDistance + weight;
+
+            if (!distance.count(nei) || newDistance < distance[nei]) {
+
+                distance[nei] = newDistance;
+
+                heap.push(
+                    {newDistance, nei}
+                );
+            }
+        }
+    }
+
+    return distance;
+}
+
+
+vector<vector<int>> times = {{2, 1, 1}, {2, 3, 1}, {3, 4, 1}, {1, 4, 5}};
+unordered_map<int, int> distance = dijkstra(times, 2);
+print(distance);
+int slowest = 0;
+for (auto& [node, d] : distance) slowest = max(slowest, d);
+print(slowest);   // network delay = the slowest arrival
+--- js
+// PriorityQueue comes from @datastructures-js/priority-queue
+
+function dijkstra(edges, source) {
+
+    const graph = {};
+
+    // Build graph
+    for (const [u, v, weight] of edges) {
+        (graph[u] ??= []).push([v, weight]);
+    }
+
+    // distance map (a missing node means Infinity)
+    const distance = new Map();
+    distance.set(source, 0);
+
+    // min heap: (distance, node)
+    const heap = new PriorityQueue((a, b) => a[0] - b[0] || a[1] - b[1]);
+    heap.enqueue([0, source]);
+
+    while (!heap.isEmpty()) {
+
+        const [currDistance, curr] = heap.dequeue();
+
+        for (const [nei, weight] of graph[curr] ?? []) {
+
+            const newDistance = currDistance + weight;
+
+            if (newDistance < (distance.get(nei) ?? Infinity)) {
+
+                distance.set(nei, newDistance);
+
+                heap.enqueue(
+                    [newDistance, nei]
+                );
+            }
+        }
+    }
+
+    return distance;
+}
+
+
+const times = [[2, 1, 1], [2, 3, 1], [3, 4, 1], [1, 4, 5]];
+const distance = dijkstra(times, 2);
+console.log(Object.fromEntries(distance));
+console.log(Math.max(...distance.values()));   // network delay = the slowest arrival
+
+### 743-network-delay-time-m2
+--- java
+import java.util.*;
+
+// Java must return one type, so this returns -1 when the target can't be reached
+// (the Python returns the whole distance map in that case).
+static int dijkstra(int[][] edges, int source, int target) { // <-- Added target here
+    Map<Integer, List<int[]>> graph = new HashMap<>();
+    for (int[] e : edges) {
+        int u = e[0], v = e[1], weight = e[2];
+        graph.computeIfAbsent(u, x -> new ArrayList<>()).add(new int[]{v, weight});
+    }
+
+    Map<Integer, Integer> distance = new HashMap<>();
+    distance.put(source, 0);
+
+    PriorityQueue<int[]> heap = new PriorityQueue<>(Arrays::compare);
+    heap.offer(new int[]{0, source});
+
+    while (!heap.isEmpty()) {
+        int[] top = heap.poll();
+        int currDistance = top[0], curr = top[1];
+
+        // NEW: If we reached the destination, we can stop early!
+        if (curr == target) {
+            return currDistance; // or return distance[target]
+        }
+
+        // Optional optimization: Skip if we found a shorter path to this node already
+        if (currDistance > distance.getOrDefault(curr, Integer.MAX_VALUE)) {
+            continue;
+        }
+
+        for (int[] edge : graph.getOrDefault(curr, List.of())) {
+            int nei = edge[0], weight = edge[1];
+            int newDistance = currDistance + weight;
+            if (newDistance < distance.getOrDefault(nei, Integer.MAX_VALUE)) {
+                distance.put(nei, newDistance);
+                heap.offer(new int[]{newDistance, nei});
+            }
+        }
+    }
+
+    return -1; // target is unreachable
+}
+
+
+System.out.println(dijkstra(new int[][]{{2, 1, 1}, {2, 3, 1}, {3, 4, 1}, {1, 4, 5}}, 2, 4));
+--- cpp
+#include <queue>
+
+// C++ must return one type, so this returns -1 when the target can't be reached
+// (the Python returns the whole distance map in that case).
+int dijkstra(vector<vector<int>> edges, int source, int target) { // <-- Added target here
+    unordered_map<int, vector<pair<int, int>>> graph;
+    for (auto& e : edges) {
+        int u = e[0], v = e[1], weight = e[2];
+        graph[u].push_back({v, weight});
+    }
+
+    unordered_map<int, int> distance;
+    distance[source] = 0;
+
+    priority_queue<pair<int, int>, vector<pair<int, int>>, greater<>> heap;
+    heap.push({0, source});
+
+    while (!heap.empty()) {
+        auto [currDistance, curr] = heap.top();
+        heap.pop();
+
+        // NEW: If we reached the destination, we can stop early!
+        if (curr == target) {
+            return currDistance; // or return distance[target]
+        }
+
+        // Optional optimization: Skip if we found a shorter path to this node already
+        if (distance.count(curr) && currDistance > distance[curr]) {
+            continue;
+        }
+
+        for (auto [nei, weight] : graph[curr]) {
+            int newDistance = currDistance + weight;
+            if (!distance.count(nei) || newDistance < distance[nei]) {
+                distance[nei] = newDistance;
+                heap.push({newDistance, nei});
+            }
+        }
+    }
+
+    return -1; // target is unreachable
+}
+
+
+print(dijkstra({{2, 1, 1}, {2, 3, 1}, {3, 4, 1}, {1, 4, 5}}, 2, 4));
+--- js
+// PriorityQueue comes from @datastructures-js/priority-queue
+
+function dijkstra(edges, source, target) { // <-- Added target here
+    const graph = {};
+    for (const [u, v, weight] of edges) {
+        (graph[u] ??= []).push([v, weight]);
+    }
+
+    const distance = new Map();
+    distance.set(source, 0);
+
+    const heap = new PriorityQueue((a, b) => a[0] - b[0] || a[1] - b[1]);
+    heap.enqueue([0, source]);
+
+    while (!heap.isEmpty()) {
+        const [currDistance, curr] = heap.dequeue();
+
+        // NEW: If we reached the destination, we can stop early!
+        if (curr === target) {
+            return currDistance; // or return distance[target]
+        }
+
+        // Optional optimization: Skip if we found a shorter path to this node already
+        if (currDistance > (distance.get(curr) ?? Infinity)) {
+            continue;
+        }
+
+        for (const [nei, weight] of graph[curr] ?? []) {
+            const newDistance = currDistance + weight;
+            if (newDistance < (distance.get(nei) ?? Infinity)) {
+                distance.set(nei, newDistance);
+                heap.enqueue([newDistance, nei]);
+            }
+        }
+    }
+
+    return distance; // If target is unreachable, it returns the full distance map
+}
+
+
+console.log(dijkstra([[2, 1, 1], [2, 3, 1], [3, 4, 1], [1, 4, 5]], 2, 4));

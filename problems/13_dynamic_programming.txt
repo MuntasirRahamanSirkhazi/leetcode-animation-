@@ -1,0 +1,370 @@
+@pattern Dynamic Programming
+@key dp
+@when "Number of ways", "minimum cost", "maximum value" where the answer for a big input reuses answers for smaller inputs.
+@tip Define dp[i] in words first ("best answer using the first i items"), then write the recurrence.
+@tip 1D: 70 → 746. Take / skip: 198 → 213. Coins: 322. Sequences: 300.
+@tip Grid DP: 62 → 64. Strings / 2D: 1143 → 139 → 91 → 5.
+
+### 70-climbing-stairs | 70. Climbing Stairs | Easy
+Q: You can climb 1 or 2 steps at a time. How many ways to reach step n?
+E: You are climbing a staircase with n steps. Each move you climb either 1 step or 2 steps. Return how many different sequences of moves get you to the top.
+E: Example: n = 3 → 3: 1+1+1, 1+2 and 2+1.
+I: To reach step i you came from i - 1 or i - 2, so dp[i] = dp[i - 1] + dp[i - 2].
+V: https://youtu.be/UUaMrNOvSqg
+---
+class Solution:
+    def climbStairs(self, n):
+
+        if n == 1:
+            return 1
+
+        dp = [0] * (n + 1)
+
+        dp[1] = 1
+        dp[2] = 2
+
+        for i in range(3, n + 1):
+            dp[i] = dp[i - 1] + dp[i - 2]
+
+        return dp[n]
+
+
+print(Solution().climbStairs(6))
+
+### 746-min-cost-climbing-stairs | 746. Min Cost Climbing Stairs | Easy
+Q: Each step has a cost. Start at step 0 or 1 and reach the top as cheaply as possible.
+E: You get an array cost, where cost[i] is what you pay when you step on stair i. After paying you can climb 1 or 2 stairs. You may start on stair 0 or stair 1. Return the cheapest total cost to reach the top, which is the spot just past the last stair.
+E: Example: cost = [10, 15, 20] → 15: start on stair 1, pay 15, then climb 2 to the top.
+I: dp[i] = cheapest way to stand on step i = min(dp[i - 1] + cost[i - 1], dp[i - 2] + cost[i - 2]).
+V: https://youtu.be/WeO_E5Q1kGw
+---
+class Solution:
+    def minCostClimbingStairs(self, cost):
+
+        n = len(cost)
+        minCost = [0] * (n + 1)
+
+        for i in range(2, n + 1):
+            minCost[i] = min(
+                cost[i - 1] + minCost[i - 1],
+                cost[i - 2] + minCost[i - 2]
+            )
+
+        return minCost[n]
+
+
+print(Solution().minCostClimbingStairs([1, 100, 1, 1, 1, 100, 1, 1, 100, 1]))
+
+### 198-house-robber | 198. House Robber | Medium
+Q: You cannot rob two neighbouring houses. Maximum money?
+E: Houses stand in a row and nums[i] is the money in house i. You cannot rob two neighbouring houses on the same night, because the alarm would go off. Return the most money you can rob.
+E: Example: nums = [2, 7, 9, 3, 1] → 12: rob houses 0, 2 and 4 (2 + 9 + 1).
+I: Take or skip: dp[i] = max(skip house i → dp[i - 1], take it → dp[i - 2] + nums[i]).
+V: https://youtu.be/VXqUQYGMnQg
+---
+class Solution:
+    def rob(self, nums):
+
+        if len(nums) < 2:
+            return nums[0]
+
+        dp = [0] * len(nums)
+
+        dp[0] = nums[0]
+        dp[1] = max(nums[0], nums[1])
+
+        for i in range(2, len(nums)):
+
+            dp[i] = max(
+                dp[i - 2] + nums[i],
+                dp[i - 1]
+            )
+
+        return dp[len(nums) - 1]
+
+
+print(Solution().rob([2, 7, 9, 3, 1]))
+
+### 213-house-robber-ii | 213. House Robber II | Medium
+Q: Same as House Robber, but the houses form a circle.
+E: Same as House Robber: nums[i] is the money in house i and you cannot rob two neighbouring houses. But now the houses stand in a circle, so the first and the last house are neighbours too. Return the most money you can rob.
+E: Example: nums = [2, 3, 2] → 3 (you cannot take both 2s, because they are neighbours in the circle).
+I: The first and last houses are neighbours, so solve twice: without the last house and without the first, and take the better answer.
+V: https://youtu.be/ucmqYGVGQK8
+---
+class Solution:
+    def rob(self, nums):
+
+        if len(nums) == 1:
+            return nums[0]
+
+        def houseRobber(arr):
+
+            if len(arr) == 1:
+                return arr[0]
+
+            dp = [0] * len(arr)
+
+            dp[0] = arr[0]
+            dp[1] = max(arr[0], arr[1])
+
+            for i in range(2, len(arr)):
+                dp[i] = max(
+                    dp[i - 2] + arr[i],  # rob current
+                    dp[i - 1]            # skip current
+                )
+
+            return dp[-1]
+
+        first = houseRobber(nums[:-1])   # don't use last house
+        second = houseRobber(nums[1:])   # don't use first house
+
+        return max(first, second)
+
+
+print(Solution().rob([2, 3, 2, 5, 1]))
+
+### 322-coin-change | 322. Coin Change | Medium
+Q: Fewest coins that make up the amount (-1 if impossible).
+E: You get coin values coins (you have an unlimited number of each) and an amount. Return the smallest number of coins that add up to exactly amount, or -1 if it cannot be made.
+E: Example: coins = [1, 2, 5], amount = 11 → 3 (5 + 5 + 1).
+I: dp[a] = fewest coins for amount a. For each coin c <= a: dp[a] = min(dp[a], dp[a - c] + 1).
+V: https://youtu.be/NNcN5X1wsaw
+---
+class Solution:
+    def coinChange(self, coins, amount):
+        dp = [float('inf')] * (amount + 1)
+        dp[0] = 0
+
+        for coin in coins:
+            for j in range(coin, amount + 1):
+                dp[j] = min(
+                    dp[j],
+                    1 + dp[j - coin]
+                )
+
+        if dp[amount] == float('inf'):
+            return -1
+
+        return dp[amount]
+
+
+print(Solution().coinChange([1, 2, 5], 7))
+
+### 300-longest-increasing-subsequence | 300. Longest Increasing Subsequence | Medium
+Q: Length of the longest strictly increasing subsequence.
+E: You get an integer array nums. A subsequence keeps some of the elements in their original order, possibly skipping others. Return the length of the longest subsequence whose values strictly increase.
+E: Example: [10, 9, 2, 5, 3, 7, 101, 18] → 4, e.g. [2, 3, 7, 101].
+I: dp[i] = longest increasing subsequence ending at i. Look at every earlier j with nums[j] < nums[i] and extend it.
+V: https://youtu.be/Xq3hlMvhrkE
+---
+class Solution:
+    def lengthOfLIS(self, nums: List[int]) -> int:
+        if not nums:
+            return 0
+
+        dp = [1] * len(nums)
+
+        for i in range(len(nums)):
+            for j in range(i):
+                if nums[i] > nums[j]:
+                    dp[i] = max(dp[i], dp[j] + 1)
+
+        return max(dp)
+
+
+print(Solution().lengthOfLIS([10, 9, 2, 5, 3, 7, 101, 18]))
+
+### 62-unique-paths | 62. Unique Paths | Medium
+Q: Moving only right or down, how many paths cross an m×n grid?
+E: A robot starts at the top-left cell of an m × n grid and wants to reach the bottom-right cell. It can only move right or down. Return how many different paths it can take.
+E: Example: m = 3, n = 2 → 3: right-down-down, down-right-down, down-down-right.
+I: Edge cells have 1 path. Every other cell is reached from above or from the left: dp[i][j] = dp[i - 1][j] + dp[i][j - 1].
+V: https://youtu.be/Ee-rJmkwaTM
+---
+class Solution:
+    def uniquePaths(self, m, n):
+
+        grid = [[0] * n for _ in range(m)]
+
+        for i in range(m):
+
+            for j in range(n):
+
+                # First row or first column
+                if i == 0 or j == 0:
+                    grid[i][j] = 1
+
+                else:
+                    grid[i][j] = (
+                        grid[i][j - 1] +
+                        grid[i - 1][j]
+                    )
+
+        return grid[m - 1][n - 1]
+
+
+print(Solution().uniquePaths(3, 5))
+
+### 64-minimum-path-sum | 64. Minimum Path Sum | Medium
+Q: Moving right or down, find the path with the smallest sum.
+E: You get a grid of non-negative numbers. Go from the top-left cell to the bottom-right cell, moving only right or down. Return the smallest possible sum of the numbers on your path (both end cells included).
+E: Example: [[1, 3, 1], [1, 5, 1], [4, 2, 1]] → 7, via 1 → 3 → 1 → 1 → 1.
+I: dp[r][c] = grid[r][c] + the smaller of the cell above and the cell to the left (the first row and column only have one way in).
+---
+class Solution:
+    def minPathSum(self, grid: List[List[int]]) -> int:
+        ROWS, COLS = len(grid), len(grid[0])
+
+        res = [[float("inf")] * (COLS + 1) for r in range(ROWS + 1)]
+        res[ROWS - 1][COLS] = 0
+
+        for r in range(ROWS - 1, -1 ,-1):
+            for c in range(COLS - 1, -1, -1):
+                res[r][c] = grid[r][c] + min(res[r + 1][c], res[r][c + 1])   # fixed: picture had res[r][c - 1] (the cell to the right is c + 1)
+        return res[0][0]
+
+
+print(Solution().minPathSum([[1, 3, 1], [1, 5, 1], [4, 2, 1]]))
+
+### 1143-longest-common-subsequence | 1143. Longest Common Subsequence | Medium
+Q: Length of the longest subsequence that appears in both strings.
+E: You get two strings text1 and text2. A subsequence keeps some characters in their original order, possibly skipping others. Return the length of the longest subsequence that appears in both strings, or 0 if they share nothing.
+E: Example: text1 = "abcde", text2 = "ace" → 3 ("ace").
+I: dp[i][j] uses the first i letters of text1 and j of text2. Same letter: diagonal + 1. Different: max(up, left).
+V: https://youtu.be/sSno9rV8Rhg
+---
+class Solution:
+    def longestCommonSubsequence(self, text1, text2):
+
+        def LCS(i, j):
+
+            if i == len(text1) or j == len(text2):
+                return 0
+
+            if text1[i] == text2[j]:
+                return 1 + LCS(i + 1, j + 1)
+
+            else:
+                return max(
+                    LCS(i + 1, j),
+                    LCS(i, j + 1)
+                )
+
+        return LCS(0, 0)
+
+
+print(Solution().longestCommonSubsequence("abcde", "ace"))
+
+### 139-word-break | 139. Word Break | Medium
+Q: Can the string be split into dictionary words?
+E: You get a string s and a list of dictionary words. Return True if s can be cut into pieces so that every piece is a dictionary word. The same word may be used more than once.
+E: Example: s = "leetcode", wordDict = ["leet", "code"] → True ("leet" + "code").
+I: dp[i] = can the first i letters be split. dp[i] is True if some dp[j] is True and s[j:i] is a word.
+V: https://youtu.be/hK6Git1o42c
+---
+class Solution:
+    def wordBreak(self, s, wordDict):
+
+        # Convert list to set
+        wordSet = set(wordDict)
+
+        # Find longest word
+        maxLen = 0
+
+        for word in wordDict:
+            maxLen = max(maxLen, len(word))
+
+        n = len(s)
+
+        # DP array
+        dp = [False] * (n + 1)
+
+        # Empty string is valid
+        dp[0] = True
+
+        for i in range(1, n + 1):
+
+            for j in range(i - 1, max(-1, i - maxLen - 1), -1):
+
+                if dp[j] and s[j:i] in wordSet:
+                    dp[i] = True
+                    break
+
+        return dp[n]
+
+
+print(Solution().wordBreak("leetcode", ["leet", "code"]))
+
+### 91-decode-ways | 91. Decode Ways | Medium
+Q: "1" = A ... "26" = Z. How many ways can the digit string be decoded?
+E: Letters are encoded as numbers: "1" is A, "2" is B, ..., "26" is Z. You get a string of digits. Return how many different ways it can be decoded back into letters. A piece cannot start with 0, so "06" is not valid.
+E: Example: "226" → 3: "2 2 6" (BBF), "22 6" (VF) and "2 26" (BZ).
+I: dp[i] gets dp[i - 1] if the last digit is not 0, plus dp[i - 2] if the last two digits form 10..26.
+V: https://youtu.be/FEkZxCl_-ik
+---
+class Solution:
+    def numDecodings(self, s):
+
+        n = len(s)
+
+        dp = [0] * (n + 1)
+
+        dp[0] = 1
+
+        if s[0] == "0":
+            dp[1] = 0
+        else:
+            dp[1] = 1
+
+        for i in range(2, n + 1):
+
+            oneDigit = int(s[i - 1])
+            twoDigits = int(s[i - 2:i])
+
+            if oneDigit >= 1:
+                dp[i] += dp[i - 1]
+
+            if twoDigits >= 10 and twoDigits <= 26:
+                dp[i] += dp[i - 2]
+
+        return dp[n]
+
+
+print(Solution().numDecodings("2263"))
+
+### 5-longest-palindromic-substring | 5. Longest Palindromic Substring | Medium
+Q: Return the longest palindromic substring.
+E: You get a string s. Return its longest substring (a block of neighbouring characters) that reads the same forwards and backwards. If several have the same length, any one of them is accepted.
+E: Example: "babad" → "bab" ("aba" is also correct). "cbbd" → "bb".
+I: Every palindrome has a centre. Expand from each centre (one letter for odd lengths, between two letters for even) while both ends match.
+---
+class Solution:
+    def longestPalindrome(self, s: str) -> str:
+        res = ""
+        resLen = 0
+
+        for i in range(len(s)):
+            # odd length
+            l, r = i, i
+            while l >= 0 and r < len(s) and s[l] == s[r]:
+                if (r - l + 1) > resLen:
+                    res = s[l:r+1]
+                    resLen = r - l + 1
+                l -= 1
+                r += 1
+
+            # even length
+            l, r = i, i + 1
+            while l >= 0 and r < len(s) and s[l] == s[r]:
+                if (r - l + 1) > resLen:
+                    res = s[l:r+1]
+                    resLen = r - l + 1
+                l -= 1
+                r += 1
+
+        return res
+
+
+print(Solution().longestPalindrome("babad"))
+

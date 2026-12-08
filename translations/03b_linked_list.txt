@@ -1,0 +1,1441 @@
+Converted versions of problems/03_fast_slow_linked_list.txt, part 2 (same names and order as the Python).
+Node is the doubly linked node (val, prev, next), like the Python prelude.
+
+### doubly-linked-list
+--- java
+static void traverseForward(Node head) {
+    Node current = head;
+    while (current != null) {
+        System.out.print(current.val + " ");
+        current = current.next;
+    }
+    System.out.println();
+}
+
+// Example: 1 ↔ 2 ↔ 3
+// Output: 1 2 3
+
+
+static void traverseBackward(Node tail) {
+    Node current = tail;
+    while (current != null) {
+        System.out.print(current.val + " ");
+        current = current.prev;  // Go backward!
+    }
+    System.out.println();
+}
+
+// Example: 1 ↔ 2 ↔ 3
+// Output: 3 2 1
+
+
+static Node insertAtHead(Node head, int val) {
+    Node new_node = new Node(val);
+
+    if (head == null) {
+        return new_node;  // First node
+    }
+
+    // Connect new node to old head
+    new_node.next = head;
+    head.prev = new_node;  // Old head points back!
+
+    return new_node;  // New head
+}
+
+
+static Node insertAtTail(Node head, int val) {
+    Node new_node = new Node(val);
+
+    if (head == null) {
+        return new_node;
+    }
+
+    // Go to last node
+    Node current = head;
+    while (current.next != null) {
+        current = current.next;
+    }
+
+    // Connect
+    current.next = new_node;
+    new_node.prev = current;  // Point back!
+
+    return head;
+}
+
+
+static Node insertAtPosition(Node head, int val, int position) {
+    if (position == 0) {
+        return insertAtHead(head, val);
+    }
+
+    Node new_node = new Node(val);
+    Node current = head;
+
+    // Go to position
+    for (int i = 0; i < position - 1; i++) {
+        if (current == null) {
+            return head;
+        }
+        current = current.next;
+    }
+
+    if (current == null) {
+        return head;
+    }
+
+    // Save next node
+    Node next_node = current.next;
+
+    // Insert new node
+    current.next = new_node;
+    new_node.prev = current;
+
+    new_node.next = next_node;
+    if (next_node != null) {           // Check if not at end
+        next_node.prev = new_node;
+    }
+
+    return head;
+}
+
+
+Node head = null;
+head = insertAtTail(head, 2);
+head = insertAtTail(head, 4);
+head = insertAtHead(head, 1);
+head = insertAtPosition(head, 3, 2);
+traverseForward(head);
+Node tail = head.next.next.next;
+traverseBackward(tail);
+--- cpp
+void traverse_forward(Node* head) {
+    Node* current = head;
+    while (current) {
+        cout << current->val << " ";
+        current = current->next;
+    }
+    cout << endl;
+}
+
+// Example: 1 ↔ 2 ↔ 3
+// Output: 1 2 3
+
+
+void traverse_backward(Node* tail) {
+    Node* current = tail;
+    while (current) {
+        cout << current->val << " ";
+        current = current->prev;  // Go backward!
+    }
+    cout << endl;
+}
+
+// Example: 1 ↔ 2 ↔ 3
+// Output: 3 2 1
+
+
+Node* insert_at_head(Node* head, int val) {
+    Node* new_node = new Node(val);
+
+    if (head == nullptr) {
+        return new_node;  // First node
+    }
+
+    // Connect new node to old head
+    new_node->next = head;
+    head->prev = new_node;  // Old head points back!
+
+    return new_node;  // New head
+}
+
+
+Node* insert_at_tail(Node* head, int val) {
+    Node* new_node = new Node(val);
+
+    if (head == nullptr) {
+        return new_node;
+    }
+
+    // Go to last node
+    Node* current = head;
+    while (current->next) {
+        current = current->next;
+    }
+
+    // Connect
+    current->next = new_node;
+    new_node->prev = current;  // Point back!
+
+    return head;
+}
+
+
+Node* insert_at_position(Node* head, int val, int position) {
+    if (position == 0) {
+        return insert_at_head(head, val);
+    }
+
+    Node* new_node = new Node(val);
+    Node* current = head;
+
+    // Go to position
+    for (int i = 0; i < position - 1; i++) {
+        if (current == nullptr) {
+            return head;
+        }
+        current = current->next;
+    }
+
+    if (current == nullptr) {
+        return head;
+    }
+
+    // Save next node
+    Node* next_node = current->next;
+
+    // Insert new node
+    current->next = new_node;
+    new_node->prev = current;
+
+    new_node->next = next_node;
+    if (next_node) {           // Check if not at end
+        next_node->prev = new_node;
+    }
+
+    return head;
+}
+
+
+Node* head = nullptr;
+head = insert_at_tail(head, 2);
+head = insert_at_tail(head, 4);
+head = insert_at_head(head, 1);
+head = insert_at_position(head, 3, 2);
+traverse_forward(head);
+Node* tail = head->next->next->next;
+traverse_backward(tail);
+--- js
+function traverseForward(head) {
+    let current = head;
+    let line = "";
+    while (current) {
+        line += current.val + " ";
+        current = current.next;
+    }
+    console.log(line);
+}
+
+// Example: 1 ↔ 2 ↔ 3
+// Output: 1 2 3
+
+
+function traverseBackward(tail) {
+    let current = tail;
+    let line = "";
+    while (current) {
+        line += current.val + " ";
+        current = current.prev;  // Go backward!
+    }
+    console.log(line);
+}
+
+// Example: 1 ↔ 2 ↔ 3
+// Output: 3 2 1
+
+
+function insertAtHead(head, val) {
+    const new_node = new Node(val);
+
+    if (head === null) {
+        return new_node;  // First node
+    }
+
+    // Connect new node to old head
+    new_node.next = head;
+    head.prev = new_node;  // Old head points back!
+
+    return new_node;  // New head
+}
+
+
+function insertAtTail(head, val) {
+    const new_node = new Node(val);
+
+    if (head === null) {
+        return new_node;
+    }
+
+    // Go to last node
+    let current = head;
+    while (current.next) {
+        current = current.next;
+    }
+
+    // Connect
+    current.next = new_node;
+    new_node.prev = current;  // Point back!
+
+    return head;
+}
+
+
+function insertAtPosition(head, val, position) {
+    if (position === 0) {
+        return insertAtHead(head, val);
+    }
+
+    const new_node = new Node(val);
+    let current = head;
+
+    // Go to position
+    for (let i = 0; i < position - 1; i++) {
+        if (current === null) {
+            return head;
+        }
+        current = current.next;
+    }
+
+    if (current === null) {
+        return head;
+    }
+
+    // Save next node
+    const next_node = current.next;
+
+    // Insert new node
+    current.next = new_node;
+    new_node.prev = current;
+
+    new_node.next = next_node;
+    if (next_node) {           // Check if not at end
+        next_node.prev = new_node;
+    }
+
+    return head;
+}
+
+
+let head = null;
+head = insertAtTail(head, 2);
+head = insertAtTail(head, 4);
+head = insertAtHead(head, 1);
+head = insertAtPosition(head, 3, 2);
+traverseForward(head);
+const tail = head.next.next.next;
+traverseBackward(tail);
+
+### doubly-linked-list-delete
+--- java
+static Node deleteHead(Node head) {
+    if (head == null || head.next == null) {
+        return null;
+    }
+
+    Node new_head = head.next;
+    new_head.prev = null;  // Remove backward link!
+
+    return new_head;
+}
+
+
+static Node deleteTail(Node head) {
+    if (head == null || head.next == null) {
+        return null;
+    }
+
+    // Go to last node
+    Node current = head;
+    while (current.next != null) {
+        current = current.next;
+    }
+
+    // Remove last node
+    current.prev.next = null;
+
+    return head;
+}
+
+
+static Node deleteAtPosition(Node head, int position) {
+    if (head == null) {
+        return null;
+    }
+
+    // Delete head
+    if (position == 0) {
+        return deleteHead(head);
+    }
+
+    Node current = head;
+
+    // Go to node to delete
+    for (int i = 0; i < position; i++) {
+        if (current == null) {
+            return head;
+        }
+        current = current.next;
+    }
+
+    if (current == null) {
+        return head;
+    }
+
+    // Get neighbors
+    Node prev_node = current.prev;
+    Node next_node = current.next;
+
+    // Connect prev to next
+    if (prev_node != null) {
+        prev_node.next = next_node;
+    }
+    if (next_node != null) {
+        next_node.prev = prev_node;
+    }
+
+    return head;
+}
+
+
+static void deleteGivenNode(Node node_to_delete) {
+    /*
+    Delete a given node in O(1) time!
+    Works for any node except head and tail.
+    */
+    // Edge case: if node is null
+    if (node_to_delete == null) {
+        return;
+    }
+
+    // Edge case: if it's the only node
+    if (node_to_delete.prev == null && node_to_delete.next == null) {
+        return;  // Can't delete, list becomes empty
+    }
+
+    // Get neighbors
+    Node prev_node = node_to_delete.prev;
+    Node next_node = node_to_delete.next;
+
+    // Connect prev to next (skip current)
+    if (prev_node != null) {
+        prev_node.next = next_node;
+    }
+
+    // Connect next to prev (backward, skip current)
+    if (next_node != null) {
+        next_node.prev = prev_node;
+    }
+
+    // Clean up (optional, for garbage collection)
+    node_to_delete.prev = null;
+    node_to_delete.next = null;
+}
+
+
+Node a = new Node(1), b = new Node(2), c = new Node(3), d = new Node(4), e = new Node(5), f = new Node(6);
+a.next = b; b.prev = a; b.next = c; c.prev = b; c.next = d; d.prev = c;
+d.next = e; e.prev = d; e.next = f; f.prev = e;
+Node head = a;
+head = deleteHead(head);
+head = deleteTail(head);
+head = deleteAtPosition(head, 1);
+deleteGivenNode(d);
+System.out.println(toList(head));
+--- cpp
+Node* delete_head(Node* head) {
+    if (head == nullptr || head->next == nullptr) {
+        return nullptr;
+    }
+
+    Node* new_head = head->next;
+    new_head->prev = nullptr;  // Remove backward link!
+
+    return new_head;
+}
+
+
+Node* delete_tail(Node* head) {
+    if (head == nullptr || head->next == nullptr) {
+        return nullptr;
+    }
+
+    // Go to last node
+    Node* current = head;
+    while (current->next) {
+        current = current->next;
+    }
+
+    // Remove last node
+    current->prev->next = nullptr;
+
+    return head;
+}
+
+
+Node* delete_at_position(Node* head, int position) {
+    if (head == nullptr) {
+        return nullptr;
+    }
+
+    // Delete head
+    if (position == 0) {
+        return delete_head(head);
+    }
+
+    Node* current = head;
+
+    // Go to node to delete
+    for (int i = 0; i < position; i++) {
+        if (current == nullptr) {
+            return head;
+        }
+        current = current->next;
+    }
+
+    if (current == nullptr) {
+        return head;
+    }
+
+    // Get neighbors
+    Node* prev_node = current->prev;
+    Node* next_node = current->next;
+
+    // Connect prev to next
+    if (prev_node) {
+        prev_node->next = next_node;
+    }
+    if (next_node) {
+        next_node->prev = prev_node;
+    }
+
+    return head;
+}
+
+
+void delete_given_node(Node* node_to_delete) {
+    /*
+    Delete a given node in O(1) time!
+    Works for any node except head and tail.
+    */
+    // Edge case: if node is nullptr
+    if (node_to_delete == nullptr) {
+        return;
+    }
+
+    // Edge case: if it's the only node
+    if (node_to_delete->prev == nullptr && node_to_delete->next == nullptr) {
+        return;  // Can't delete, list becomes empty
+    }
+
+    // Get neighbors
+    Node* prev_node = node_to_delete->prev;
+    Node* next_node = node_to_delete->next;
+
+    // Connect prev to next (skip current)
+    if (prev_node) {
+        prev_node->next = next_node;
+    }
+
+    // Connect next to prev (backward, skip current)
+    if (next_node) {
+        next_node->prev = prev_node;
+    }
+
+    // Clean up (optional)
+    node_to_delete->prev = nullptr;
+    node_to_delete->next = nullptr;
+}
+
+
+Node *a = new Node(1), *b = new Node(2), *c = new Node(3), *d = new Node(4), *e = new Node(5), *f = new Node(6);
+a->next = b; b->prev = a; b->next = c; c->prev = b; c->next = d; d->prev = c;
+d->next = e; e->prev = d; e->next = f; f->prev = e;
+Node* head = a;
+head = delete_head(head);
+head = delete_tail(head);
+head = delete_at_position(head, 1);
+delete_given_node(d);
+print(toList(head));
+--- js
+function deleteHead(head) {
+    if (head === null || head.next === null) {
+        return null;
+    }
+
+    const new_head = head.next;
+    new_head.prev = null;  // Remove backward link!
+
+    return new_head;
+}
+
+
+function deleteTail(head) {
+    if (head === null || head.next === null) {
+        return null;
+    }
+
+    // Go to last node
+    let current = head;
+    while (current.next) {
+        current = current.next;
+    }
+
+    // Remove last node
+    current.prev.next = null;
+
+    return head;
+}
+
+
+function deleteAtPosition(head, position) {
+    if (head === null) {
+        return null;
+    }
+
+    // Delete head
+    if (position === 0) {
+        return deleteHead(head);
+    }
+
+    let current = head;
+
+    // Go to node to delete
+    for (let i = 0; i < position; i++) {
+        if (current === null) {
+            return head;
+        }
+        current = current.next;
+    }
+
+    if (current === null) {
+        return head;
+    }
+
+    // Get neighbors
+    const prev_node = current.prev;
+    const next_node = current.next;
+
+    // Connect prev to next
+    if (prev_node) {
+        prev_node.next = next_node;
+    }
+    if (next_node) {
+        next_node.prev = prev_node;
+    }
+
+    return head;
+}
+
+
+function deleteGivenNode(node_to_delete) {
+    /*
+    Delete a given node in O(1) time!
+    Works for any node except head and tail.
+    */
+    // Edge case: if node is null
+    if (node_to_delete === null) {
+        return;
+    }
+
+    // Edge case: if it's the only node
+    if (node_to_delete.prev === null && node_to_delete.next === null) {
+        return;  // Can't delete, list becomes empty
+    }
+
+    // Get neighbors
+    const prev_node = node_to_delete.prev;
+    const next_node = node_to_delete.next;
+
+    // Connect prev to next (skip current)
+    if (prev_node) {
+        prev_node.next = next_node;
+    }
+
+    // Connect next to prev (backward, skip current)
+    if (next_node) {
+        next_node.prev = prev_node;
+    }
+
+    // Clean up (optional, for garbage collection)
+    node_to_delete.prev = null;
+    node_to_delete.next = null;
+}
+
+
+const [a, b, c, d, e, f] = [new Node(1), new Node(2), new Node(3), new Node(4), new Node(5), new Node(6)];
+[a.next, b.prev, b.next, c.prev, c.next, d.prev] = [b, a, c, b, d, c];
+[d.next, e.prev, e.next, f.prev] = [e, d, f, e];
+let head = a;
+head = deleteHead(head);
+head = deleteTail(head);
+head = deleteAtPosition(head, 1);
+deleteGivenNode(d);
+console.log(toList(head));
+
+### reverse-doubly-linked-list
+--- java
+static Node reverse(Node head) {
+
+    Node curr = head;
+    Node new_head = null;
+
+    while (curr != null) {
+
+        // save next node
+        Node next_node = curr.next;
+
+        // swap the links
+        curr.next = curr.prev;
+        curr.prev = next_node;
+
+        // current node becomes possible new head
+        new_head = curr;
+
+        // move forward using original next
+        curr = next_node;
+    }
+
+    return new_head;
+}
+
+
+Node a = new Node(1), b = new Node(2), c = new Node(3), d = new Node(4);
+a.next = b; b.prev = a; b.next = c; c.prev = b; c.next = d; d.prev = c;
+System.out.println(toList(reverse(a)));
+--- cpp
+Node* reverse(Node* head) {
+
+    Node* curr = head;
+    Node* new_head = nullptr;
+
+    while (curr) {
+
+        // save next node
+        Node* next_node = curr->next;
+
+        // swap the links
+        curr->next = curr->prev;
+        curr->prev = next_node;
+
+        // current node becomes possible new head
+        new_head = curr;
+
+        // move forward using original next
+        curr = next_node;
+    }
+
+    return new_head;
+}
+
+
+Node *a = new Node(1), *b = new Node(2), *c = new Node(3), *d = new Node(4);
+a->next = b; b->prev = a; b->next = c; c->prev = b; c->next = d; d->prev = c;
+print(toList(reverse(a)));
+--- js
+function reverse(head) {
+
+    let curr = head;
+    let new_head = null;
+
+    while (curr) {
+
+        // save next node
+        const next_node = curr.next;
+
+        // swap the links
+        curr.next = curr.prev;
+        curr.prev = next_node;
+
+        // current node becomes possible new head
+        new_head = curr;
+
+        // move forward using original next
+        curr = next_node;
+    }
+
+    return new_head;
+}
+
+
+const [a, b, c, d] = [new Node(1), new Node(2), new Node(3), new Node(4)];
+[a.next, b.prev, b.next, c.prev, c.next, d.prev] = [b, a, c, b, d, c];
+console.log(toList(reverse(a)));
+
+### 206-reverse-linked-list
+--- java
+static ListNode reverseList(ListNode head) {
+    ListNode prev = null;
+    ListNode curr = head;
+
+    while (curr != null) {
+        ListNode nxt = curr.next;
+        curr.next = prev;
+        prev = curr;
+        curr = nxt;
+    }
+
+    return prev;
+}
+
+
+ListNode head = buildList(1, 2, 3, 4, 5);
+System.out.println(toList(reverseList(head)));
+--- cpp
+ListNode* reverseList(ListNode* head) {
+    ListNode* prev = nullptr;
+    ListNode* curr = head;
+
+    while (curr) {
+        ListNode* nxt = curr->next;
+        curr->next = prev;
+        prev = curr;
+        curr = nxt;
+    }
+
+    return prev;
+}
+
+
+ListNode* head = buildList({1, 2, 3, 4, 5});
+print(toList(reverseList(head)));
+--- js
+function reverseList(head) {
+    let prev = null;
+    let curr = head;
+
+    while (curr) {
+        const nxt = curr.next;
+        curr.next = prev;
+        prev = curr;
+        curr = nxt;
+    }
+
+    return prev;
+}
+
+
+const head = buildList([1, 2, 3, 4, 5]);
+console.log(toList(reverseList(head)));
+
+### merge-linked-lists
+--- java
+static ListNode mergeUnsorted(ListNode A, ListNode B) {
+    if (A == null) {
+        return B;
+    }
+    if (B == null) {
+        return A;
+    }
+
+    ListNode current = A;
+    while (current.next != null) {
+        current = current.next;
+    }
+
+    current.next = B;
+    return A;
+}
+
+
+System.out.println(toList(mergeUnsorted(buildList(3, 1, 4), buildList(9, 2))));
+--- cpp
+ListNode* mergeUnsorted(ListNode* A, ListNode* B) {
+    if (!A) {
+        return B;
+    }
+    if (!B) {
+        return A;
+    }
+
+    ListNode* current = A;
+    while (current->next) {
+        current = current->next;
+    }
+
+    current->next = B;
+    return A;
+}
+
+
+print(toList(mergeUnsorted(buildList({3, 1, 4}), buildList({9, 2}))));
+--- js
+function mergeUnsorted(A, B) {
+    if (!A) {
+        return B;
+    }
+    if (!B) {
+        return A;
+    }
+
+    let current = A;
+    while (current.next) {
+        current = current.next;
+    }
+
+    current.next = B;
+    return A;
+}
+
+
+console.log(toList(mergeUnsorted(buildList([3, 1, 4]), buildList([9, 2]))));
+
+### 21-merge-two-sorted-lists
+--- java
+static ListNode mergeTwoLists(ListNode l1, ListNode l2) {
+    ListNode dummy = new ListNode(0);
+    ListNode tail = dummy;
+
+    while (l1 != null && l2 != null) {
+        if (l1.val < l2.val) {
+            tail.next = l1;
+            l1 = l1.next;
+        } else {
+            tail.next = l2;
+            l2 = l2.next;
+        }
+
+        tail = tail.next;
+    }
+
+    // attach remaining part
+    if (l1 != null) {
+        tail.next = l1;
+    } else {
+        tail.next = l2;
+    }
+
+    return dummy.next;
+}
+
+
+ListNode a = buildList(1, 3, 5, 7);
+ListNode b = buildList(2, 4, 6);
+System.out.println(toList(mergeTwoLists(a, b)));
+--- cpp
+ListNode* mergeTwoLists(ListNode* l1, ListNode* l2) {
+    ListNode* dummy = new ListNode(0);
+    ListNode* tail = dummy;
+
+    while (l1 && l2) {
+        if (l1->val < l2->val) {
+            tail->next = l1;
+            l1 = l1->next;
+        } else {
+            tail->next = l2;
+            l2 = l2->next;
+        }
+
+        tail = tail->next;
+    }
+
+    // attach remaining part
+    if (l1) {
+        tail->next = l1;
+    } else {
+        tail->next = l2;
+    }
+
+    return dummy->next;
+}
+
+
+ListNode* a = buildList({1, 3, 5, 7});
+ListNode* b = buildList({2, 4, 6});
+print(toList(mergeTwoLists(a, b)));
+--- js
+function mergeTwoLists(l1, l2) {
+    const dummy = new ListNode(0);
+    let tail = dummy;
+
+    while (l1 && l2) {
+        if (l1.val < l2.val) {
+            tail.next = l1;
+            l1 = l1.next;
+        } else {
+            tail.next = l2;
+            l2 = l2.next;
+        }
+
+        tail = tail.next;
+    }
+
+    // attach remaining part
+    if (l1) {
+        tail.next = l1;
+    } else {
+        tail.next = l2;
+    }
+
+    return dummy.next;
+}
+
+
+const a = buildList([1, 3, 5, 7]);
+const b = buildList([2, 4, 6]);
+console.log(toList(mergeTwoLists(a, b)));
+
+### split-linked-list
+--- java
+static ListNode[] splitList(ListNode head) {
+    if (head == null || head.next == null) {
+        return new ListNode[]{head, null};
+    }
+
+    ListNode slow = head;
+    ListNode fast = head;
+
+    while (fast.next != null && fast.next.next != null) {
+        slow = slow.next;
+        fast = fast.next.next;
+    }
+
+    ListNode second = slow.next;
+    slow.next = null;
+
+    return new ListNode[]{head, second};
+}
+
+
+ListNode[] parts = splitList(buildList(1, 2, 3, 4, 5, 6)); ListNode first = parts[0], second = parts[1];
+System.out.println(toList(first) + " " + toList(second));
+--- cpp
+pair<ListNode*, ListNode*> splitList(ListNode* head) {
+    if (!head || !head->next) {
+        return {head, nullptr};
+    }
+
+    ListNode* slow = head;
+    ListNode* fast = head;
+
+    while (fast->next && fast->next->next) {
+        slow = slow->next;
+        fast = fast->next->next;
+    }
+
+    ListNode* second = slow->next;
+    slow->next = nullptr;
+
+    return {head, second};
+}
+
+
+auto [first, second] = splitList(buildList({1, 2, 3, 4, 5, 6}));
+print(toList(first), toList(second));
+--- js
+function splitList(head) {
+    if (!head || !head.next) {
+        return [head, null];
+    }
+
+    let slow = head;
+    let fast = head;
+
+    while (fast.next && fast.next.next) {
+        slow = slow.next;
+        fast = fast.next.next;
+    }
+
+    const second = slow.next;
+    slow.next = null;
+
+    return [head, second];
+}
+
+
+const [first, second] = splitList(buildList([1, 2, 3, 4, 5, 6]));
+console.log(toList(first), toList(second));
+
+### 143-reorder-list
+--- java
+class Solution {
+    public void reorderList(ListNode head) {
+        if (head == null || head.next == null) {
+            return;
+        }
+
+        // Step 1: Find middle
+        ListNode slow = head, fast = head;
+        while (fast.next != null && fast.next.next != null) {
+            slow = slow.next;
+            fast = fast.next.next;
+        }
+
+        // Step 2: Reverse second half
+        ListNode prev = null, curr = slow.next;
+        slow.next = null;  // Break into two lists
+
+        while (curr != null) {
+            ListNode temp = curr.next;
+            curr.next = prev;
+            prev = curr;
+            curr = temp;
+        }
+
+        // Step 3: Merge
+        ListNode first = head, second = prev;
+
+        while (second != null) {
+            ListNode temp1 = first.next, temp2 = second.next;
+            first.next = second;
+            second.next = temp1;
+            first = temp1; second = temp2;
+        }
+    }
+}
+
+
+ListNode head = buildList(1, 2, 3, 4, 5);
+new Solution().reorderList(head);
+System.out.println(toList(head));
+--- cpp
+class Solution {
+public:
+    void reorderList(ListNode* head) {
+        if (!head || !head->next) {
+            return;
+        }
+
+        // Step 1: Find middle
+        ListNode *slow = head, *fast = head;
+        while (fast->next && fast->next->next) {
+            slow = slow->next;
+            fast = fast->next->next;
+        }
+
+        // Step 2: Reverse second half
+        ListNode *prev = nullptr, *curr = slow->next;
+        slow->next = nullptr;  // Break into two lists
+
+        while (curr) {
+            ListNode* temp = curr->next;
+            curr->next = prev;
+            prev = curr;
+            curr = temp;
+        }
+
+        // Step 3: Merge
+        ListNode *first = head, *second = prev;
+
+        while (second) {
+            ListNode *temp1 = first->next, *temp2 = second->next;
+            first->next = second;
+            second->next = temp1;
+            first = temp1; second = temp2;
+        }
+    }
+};
+
+
+ListNode* head = buildList({1, 2, 3, 4, 5});
+Solution().reorderList(head);
+print(toList(head));
+--- js
+class Solution {
+    reorderList(head) {
+        if (!head || !head.next) {
+            return;
+        }
+
+        // Step 1: Find middle
+        let slow = head, fast = head;
+        while (fast.next && fast.next.next) {
+            slow = slow.next;
+            fast = fast.next.next;
+        }
+
+        // Step 2: Reverse second half
+        let prev = null, curr = slow.next;
+        slow.next = null;  // Break into two lists
+
+        while (curr) {
+            const temp = curr.next;
+            curr.next = prev;
+            prev = curr;
+            curr = temp;
+        }
+
+        // Step 3: Merge
+        let first = head, second = prev;
+
+        while (second) {
+            const temp1 = first.next, temp2 = second.next;
+            first.next = second;
+            second.next = temp1;
+            [first, second] = [temp1, temp2];
+        }
+    }
+}
+
+
+const head = buildList([1, 2, 3, 4, 5]);
+new Solution().reorderList(head);
+console.log(toList(head));
+
+### 234-palindrome-linked-list
+--- java
+class ListNode {
+    int val;
+    ListNode next;
+    ListNode prev = null;   // added for doubly list
+
+    ListNode(int val, ListNode next) {
+        this.val = val;
+        this.next = next;
+    }
+}
+
+
+static boolean isPalindrome(ListNode head) {
+    if (head == null) {
+        return true;
+    }
+
+    // Step 1: Convert to doubly linked list
+    ListNode prev = null;
+    ListNode curr = head;
+    while (curr != null) {
+        curr.prev = prev;
+        prev = curr;
+        curr = curr.next;
+    }
+
+    // prev is now the tail
+    ListNode left = head;
+    ListNode right = prev;
+
+    // Step 2: Two pointer check
+    while (left != right && left.prev != right) {
+        if (left.val != right.val) {
+            return false;
+        }
+        left = left.next;
+        right = right.prev;
+    }
+
+    return true;
+}
+
+
+ListNode head = new ListNode(1, new ListNode(2, new ListNode(3, new ListNode(2, new ListNode(1, null)))));
+System.out.println(isPalindrome(head));
+--- cpp
+struct ListNode {
+    int val;
+    ListNode* next;
+    ListNode* prev = nullptr;   // added for doubly list
+
+    ListNode(int val = 0, ListNode* next = nullptr) {
+        this->val = val;
+        this->next = next;
+    }
+};
+
+
+bool isPalindrome(ListNode* head) {
+    if (!head) {
+        return true;
+    }
+
+    // Step 1: Convert to doubly linked list
+    ListNode* prev = nullptr;
+    ListNode* curr = head;
+    while (curr) {
+        curr->prev = prev;
+        prev = curr;
+        curr = curr->next;
+    }
+
+    // prev is now the tail
+    ListNode* left = head;
+    ListNode* right = prev;
+
+    // Step 2: Two pointer check
+    while (left != right && left->prev != right) {
+        if (left->val != right->val) {
+            return false;
+        }
+        left = left->next;
+        right = right->prev;
+    }
+
+    return true;
+}
+
+
+ListNode* head = new ListNode(1, new ListNode(2, new ListNode(3, new ListNode(2, new ListNode(1)))));
+print(isPalindrome(head));
+--- js
+class ListNode {
+    constructor(val = 0, next = null) {
+        this.val = val;
+        this.next = next;
+        this.prev = null;   // added for doubly list
+    }
+}
+
+
+function isPalindrome(head) {
+    if (!head) {
+        return true;
+    }
+
+    // Step 1: Convert to doubly linked list
+    let prev = null;
+    let curr = head;
+    while (curr) {
+        curr.prev = prev;
+        prev = curr;
+        curr = curr.next;
+    }
+
+    // prev is now the tail
+    let left = head;
+    let right = prev;
+
+    // Step 2: Two pointer check
+    while (left !== right && left.prev !== right) {
+        if (left.val !== right.val) {
+            return false;
+        }
+        left = left.next;
+        right = right.prev;
+    }
+
+    return true;
+}
+
+
+const head = new ListNode(1, new ListNode(2, new ListNode(3, new ListNode(2, new ListNode(1)))));
+console.log(isPalindrome(head));
+
+### 234-palindrome-linked-list-m2
+--- java
+static boolean isPalindrome(ListNode head) {
+    if (head == null || head.next == null) {
+        return true;
+    }
+
+    // Step 1: Find middle
+    ListNode slow = head;
+    ListNode fast = head;
+
+    while (fast != null && fast.next != null) {
+        slow = slow.next;
+        fast = fast.next.next;
+    }
+
+    // Step 2: Reverse second half
+    ListNode prev = null;
+    ListNode curr = slow;
+
+    while (curr != null) {
+        ListNode nxt = curr.next;
+        curr.next = prev;
+        prev = curr;
+        curr = nxt;
+    }
+
+    // Step 3: Compare halves
+    ListNode left = head;
+    ListNode right = prev;
+
+    while (right != null) {
+        if (left.val != right.val) {
+            return false;
+        }
+        left = left.next;
+        right = right.next;
+    }
+
+    return true;
+}
+
+
+System.out.println(isPalindrome(buildList(1, 2, 3, 2, 1)));
+--- cpp
+bool isPalindrome(ListNode* head) {
+    if (!head || !head->next) {
+        return true;
+    }
+
+    // Step 1: Find middle
+    ListNode* slow = head;
+    ListNode* fast = head;
+
+    while (fast && fast->next) {
+        slow = slow->next;
+        fast = fast->next->next;
+    }
+
+    // Step 2: Reverse second half
+    ListNode* prev = nullptr;
+    ListNode* curr = slow;
+
+    while (curr) {
+        ListNode* nxt = curr->next;
+        curr->next = prev;
+        prev = curr;
+        curr = nxt;
+    }
+
+    // Step 3: Compare halves
+    ListNode* left = head;
+    ListNode* right = prev;
+
+    while (right) {
+        if (left->val != right->val) {
+            return false;
+        }
+        left = left->next;
+        right = right->next;
+    }
+
+    return true;
+}
+
+
+print(isPalindrome(buildList({1, 2, 3, 2, 1})));
+--- js
+function isPalindrome(head) {
+    if (!head || !head.next) {
+        return true;
+    }
+
+    // Step 1: Find middle
+    let slow = head;
+    let fast = head;
+
+    while (fast && fast.next) {
+        slow = slow.next;
+        fast = fast.next.next;
+    }
+
+    // Step 2: Reverse second half
+    let prev = null;
+    let curr = slow;
+
+    while (curr) {
+        const nxt = curr.next;
+        curr.next = prev;
+        prev = curr;
+        curr = nxt;
+    }
+
+    // Step 3: Compare halves
+    let left = head;
+    let right = prev;
+
+    while (right) {
+        if (left.val !== right.val) {
+            return false;
+        }
+        left = left.next;
+        right = right.next;
+    }
+
+    return true;
+}
+
+
+console.log(isPalindrome(buildList([1, 2, 3, 2, 1])));

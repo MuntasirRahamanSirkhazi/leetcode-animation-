@@ -1,0 +1,1420 @@
+Converted versions of problems/15_important_medium.txt, part 1 (same names and order as the Python).
+Java has no nested functions, so values a nested Python def shares become fields and the
+def becomes a method; C++ uses lambdas (std::function when they call themselves).
+
+### 55-jump-game
+--- java
+static boolean canJump(int[] nums) {
+    int maxx = 0;
+
+    for (int i = 0; i < nums.length; i++) {
+
+        if (i > maxx) {
+            return false;
+        }
+
+        int add = i + nums[i];
+
+        maxx = Math.max(maxx, add);
+
+        if (maxx >= nums.length - 1) {
+            return true;
+        }
+    }
+
+    return true;
+}
+
+
+System.out.println(canJump(new int[]{2, 3, 1, 1, 4}));
+--- cpp
+bool canJump(vector<int> nums) {
+    int maxx = 0;
+
+    for (int i = 0; i < nums.size(); i++) {
+
+        if (i > maxx) {
+            return false;
+        }
+
+        int add = i + nums[i];
+
+        maxx = max(maxx, add);
+
+        if (maxx >= (int) nums.size() - 1) {
+            return true;
+        }
+    }
+
+    return true;
+}
+
+
+print(canJump({2, 3, 1, 1, 4}));
+--- js
+function canJump(nums) {
+    let maxx = 0;
+
+    for (let i = 0; i < nums.length; i++) {
+
+        if (i > maxx) {
+            return false;
+        }
+
+        const add = i + nums[i];
+
+        maxx = Math.max(maxx, add);
+
+        if (maxx >= nums.length - 1) {
+            return true;
+        }
+    }
+
+    return true;
+}
+
+
+console.log(canJump([2, 3, 1, 1, 4]));
+
+### 98-validate-binary-search-tree
+--- java
+class Solution {
+    private List<Integer> answer = new ArrayList<>();
+    private void helper(TreeNode node) {
+        if (node == null) {
+            return;
+        }
+
+        helper(node.left);
+        answer.add(node.val);
+        helper(node.right);
+    }
+
+    public boolean isValidBST(TreeNode root) {
+        helper(root);
+
+
+        for (int i = 0; i < answer.size() - 1; i++) {
+            if (answer.get(i) >= answer.get(i + 1)) {
+                return false;
+            }
+        }
+        return true;
+    }
+}
+
+
+System.out.println(new Solution().isValidBST(buildTree(5, 3, 8, 1, 4, 7, 9)));
+--- cpp
+class Solution {
+public:
+    bool isValidBST(TreeNode* root) {
+        vector<int> answer;
+        function<void(TreeNode*)> helper = [&](TreeNode* node) {
+            if (!node) {
+                return;
+            }
+
+            helper(node->left);
+            answer.push_back(node->val);
+            helper(node->right);
+        };
+
+        helper(root);
+
+
+        for (int i = 0; i < (int) answer.size() - 1; i++) {
+            if (answer[i] >= answer[i + 1]) {
+                return false;
+            }
+        }
+        return true;
+    }
+};
+
+
+print(Solution().isValidBST(buildTree({5, 3, 8, 1, 4, 7, 9})));
+--- js
+class Solution {
+    isValidBST(root) {
+        const answer = [];
+        function helper(node) {
+            if (!node) {
+                return;
+            }
+
+            helper(node.left);
+            answer.push(node.val);
+            helper(node.right);
+        }
+
+        helper(root);
+
+
+        for (let i = 0; i < answer.length - 1; i++) {
+            if (answer[i] >= answer[i + 1]) {
+                return false;
+            }
+        }
+        return true;
+    }
+}
+
+
+console.log(new Solution().isValidBST(buildTree([5, 3, 8, 1, 4, 7, 9])));
+
+### 105-construct-binary-tree-from-preorder-and-inorder-traversal
+--- java
+class Solution {
+    public TreeNode buildTree(int[] preorder, int[] inorder) {
+        if (preorder.length == 0 || inorder.length == 0) {
+            return null;
+        }
+
+        int rootval = preorder[0];
+        TreeNode root = new TreeNode(rootval);
+        int mid = 0; while (inorder[mid] != rootval) mid++;   // inorder.index(rootval)
+
+        root.left = this.buildTree(Arrays.copyOfRange(preorder, 1, mid + 1), Arrays.copyOfRange(inorder, 0, mid));
+        root.right = this.buildTree(Arrays.copyOfRange(preorder, mid + 1, preorder.length), Arrays.copyOfRange(inorder, mid + 1, inorder.length));
+
+        return root;
+    }
+}
+
+
+System.out.println(treeToList(new Solution().buildTree(new int[]{3, 9, 20, 15, 7}, new int[]{9, 3, 15, 20, 7})));
+--- cpp
+class Solution {
+public:
+    TreeNode* buildTree(vector<int> preorder, vector<int> inorder) {
+        if (preorder.empty() || inorder.empty()) {
+            return nullptr;
+        }
+
+        int rootval = preorder[0];
+        TreeNode* root = new TreeNode(rootval);
+        int mid = find(inorder.begin(), inorder.end(), rootval) - inorder.begin();
+
+        root->left = this->buildTree(vector<int>(preorder.begin() + 1, preorder.begin() + mid + 1), vector<int>(inorder.begin(), inorder.begin() + mid));
+        root->right = this->buildTree(vector<int>(preorder.begin() + mid + 1, preorder.end()), vector<int>(inorder.begin() + mid + 1, inorder.end()));
+
+        return root;
+    }
+};
+
+
+print(treeToList(Solution().buildTree({3, 9, 20, 15, 7}, {9, 3, 15, 20, 7})));
+--- js
+class Solution {
+    buildTree(preorder, inorder) {
+        if (preorder.length === 0 || inorder.length === 0) {
+            return null;
+        }
+
+        const rootval = preorder[0];
+        const root = new TreeNode(rootval);
+        const mid = inorder.indexOf(rootval);
+
+        root.left = this.buildTree(preorder.slice(1, mid + 1), inorder.slice(0, mid));
+        root.right = this.buildTree(preorder.slice(mid + 1), inorder.slice(mid + 1));
+
+        return root;
+    }
+}
+
+
+console.log(treeToList(new Solution().buildTree([3, 9, 20, 15, 7], [9, 3, 15, 20, 7])));
+
+### 152-maximum-product-subarray
+--- java
+class Solution {
+    public int maxProduct(int[] nums) {
+        int ans = Integer.MIN_VALUE;
+        int leftpro = 1;
+        int rightpro = 1;
+        int n = nums.length;
+
+
+        for (int i = 0; i < n; i++) {
+            leftpro = leftpro == 0 ? 1 : leftpro;
+            rightpro = rightpro == 0 ? 1 : rightpro;
+
+            leftpro *= nums[i];
+            rightpro *= nums[n - 1 - i];
+
+            ans = Math.max(ans, Math.max(leftpro, rightpro));
+        }
+
+        return ans;
+    }
+}
+
+
+System.out.println(new Solution().maxProduct(new int[]{2, 3, -2, 4, -1}));
+--- cpp
+class Solution {
+public:
+    int maxProduct(vector<int>& nums) {
+        int ans = INT_MIN;
+        int leftpro = 1;
+        int rightpro = 1;
+        int n = nums.size();
+
+
+        for (int i = 0; i < n; i++) {
+            leftpro = leftpro == 0 ? 1 : leftpro;
+            rightpro = rightpro == 0 ? 1 : rightpro;
+
+            leftpro *= nums[i];
+            rightpro *= nums[n - 1 - i];
+
+            ans = max(ans, max(leftpro, rightpro));
+        }
+
+        return ans;
+    }
+};
+
+
+vector<int> nums = {2, 3, -2, 4, -1};
+print(Solution().maxProduct(nums));
+--- js
+class Solution {
+    maxProduct(nums) {
+        let ans = -Infinity;
+        let leftpro = 1;
+        let rightpro = 1;
+        const n = nums.length;
+
+
+        for (let i = 0; i < n; i++) {
+            leftpro = leftpro === 0 ? 1 : leftpro;
+            rightpro = rightpro === 0 ? 1 : rightpro;
+
+            leftpro *= nums[i];
+            rightpro *= nums[n - 1 - i];
+
+            ans = Math.max(ans, Math.max(leftpro, rightpro));
+        }
+
+        return ans;
+    }
+}
+
+
+console.log(new Solution().maxProduct([2, 3, -2, 4, -1]));
+
+### 208-implement-trie-prefix-tree
+--- java
+class TrieNode {
+    Map<Character, TrieNode> children = new HashMap<>();
+    boolean end = false;
+}
+
+
+class Trie {
+    private TrieNode root;
+
+    public Trie() {
+        this.root = new TrieNode();
+    }
+
+    public void insert(String word) {
+        TrieNode node = this.root;
+
+        for (char c : word.toCharArray()) {
+            if (!node.children.containsKey(c)) {
+                node.children.put(c, new TrieNode());
+            }
+            node = node.children.get(c);
+        }
+        node.end = true;
+    }
+
+    public boolean search(String word) {
+        TrieNode node = this.root;
+
+        for (char ch : word.toCharArray()) {
+            if (!node.children.containsKey(ch)) {
+                return false;
+            }
+            node = node.children.get(ch);
+        }
+
+        return node.end;
+    }
+
+    public boolean startsWith(String prefix) {
+        TrieNode node = this.root;
+
+        for (char i : prefix.toCharArray()) {
+            if (!node.children.containsKey(i)) {
+                return false;
+            }
+            node = node.children.get(i);
+        }
+
+        return true;
+    }
+}
+
+
+Trie trie = new Trie();
+trie.insert("tree");
+trie.insert("trie");
+System.out.println(trie.search("tri"));
+System.out.println(trie.startsWith("tri"));
+--- cpp
+class TrieNode {
+public:
+    unordered_map<char, TrieNode*> children;
+    bool end = false;
+};
+
+
+class Trie {
+    TrieNode* root;
+public:
+    Trie() {
+        this->root = new TrieNode();
+    }
+
+    void insert(string word) {
+        TrieNode* node = this->root;
+
+        for (char c : word) {
+            if (!node->children.count(c)) {
+                node->children[c] = new TrieNode();
+            }
+            node = node->children[c];
+        }
+        node->end = true;
+    }
+
+    bool search(string word) {
+        TrieNode* node = this->root;
+
+        for (char ch : word) {
+            if (!node->children.count(ch)) {
+                return false;
+            }
+            node = node->children[ch];
+        }
+
+        return node->end;
+    }
+
+    bool startsWith(string prefix) {
+        TrieNode* node = this->root;
+
+        for (char i : prefix) {
+            if (!node->children.count(i)) {
+                return false;
+            }
+            node = node->children[i];
+        }
+
+        return true;
+    }
+};
+
+
+Trie trie;
+trie.insert("tree");
+trie.insert("trie");
+print(trie.search("tri"));
+print(trie.startsWith("tri"));
+--- js
+class TrieNode {
+    constructor() {
+        this.children = new Map();
+        this.end = false;
+    }
+}
+
+
+class Trie {
+
+    constructor() {
+        this.root = new TrieNode();
+    }
+
+    insert(word) {
+        let node = this.root;
+
+        for (const c of word) {
+            if (!node.children.has(c)) {
+                node.children.set(c, new TrieNode());
+            }
+            node = node.children.get(c);
+        }
+        node.end = true;
+    }
+
+    search(word) {
+        let node = this.root;
+
+        for (const ch of word) {
+            if (!node.children.has(ch)) {
+                return false;
+            }
+            node = node.children.get(ch);
+        }
+
+        return node.end;
+    }
+
+    startsWith(prefix) {
+        let node = this.root;
+
+        for (const i of prefix) {
+            if (!node.children.has(i)) {
+                return false;
+            }
+            node = node.children.get(i);
+        }
+
+        return true;
+    }
+}
+
+
+const trie = new Trie();
+trie.insert("tree");
+trie.insert("trie");
+console.log(trie.search("tri"));
+console.log(trie.startsWith("tri"));
+
+### 128-longest-consecutive-sequence
+--- java
+class Solution {
+    public int longestConsecutive(int[] nums) {
+        Map<Integer, Boolean> hashmap = new HashMap<>();
+        int longest = 0;
+
+        for (int num : nums) {
+            hashmap.put(num, false);
+        }
+
+        for (int num : nums) {
+            int size = 1;
+
+            int next = num + 1;
+            while (hashmap.containsKey(next) && hashmap.get(next) == false) {
+                hashmap.put(next, true);
+                size += 1;
+                next += 1;
+            }
+
+            int prev = num - 1;
+            while (hashmap.containsKey(prev) && hashmap.get(prev) == false) {
+                hashmap.put(prev, true);
+                size += 1;
+                prev -= 1;
+            }
+
+
+            longest = Math.max(longest, size);
+        }
+
+
+        return longest;
+    }
+}
+
+
+System.out.println(new Solution().longestConsecutive(new int[]{100, 4, 200, 1, 3, 2}));
+--- cpp
+class Solution {
+public:
+    int longestConsecutive(vector<int>& nums) {
+        unordered_map<int, bool> hashmap;
+        int longest = 0;
+
+        for (int num : nums) {
+            hashmap[num] = false;
+        }
+
+        for (int num : nums) {
+            int size = 1;
+
+            int next = num + 1;
+            while (hashmap.count(next) && hashmap[next] == false) {
+                hashmap[next] = true;
+                size += 1;
+                next += 1;
+            }
+
+            int prev = num - 1;
+            while (hashmap.count(prev) && hashmap[prev] == false) {
+                hashmap[prev] = true;
+                size += 1;
+                prev -= 1;
+            }
+
+
+            longest = max(longest, size);
+        }
+
+
+        return longest;
+    }
+};
+
+
+vector<int> nums = {100, 4, 200, 1, 3, 2};
+print(Solution().longestConsecutive(nums));
+--- js
+class Solution {
+    longestConsecutive(nums) {
+        const hashmap = new Map();
+        let longest = 0;
+
+        for (const num of nums) {
+            hashmap.set(num, false);
+        }
+
+        for (const num of nums) {
+            let size = 1;
+
+            let next = num + 1;
+            while (hashmap.has(next) && hashmap.get(next) === false) {
+                hashmap.set(next, true);
+                size += 1;
+                next += 1;
+            }
+
+            let prev = num - 1;
+            while (hashmap.has(prev) && hashmap.get(prev) === false) {
+                hashmap.set(prev, true);
+                size += 1;
+                prev -= 1;
+            }
+
+
+            longest = Math.max(longest, size);
+        }
+
+
+        return longest;
+    }
+}
+
+
+console.log(new Solution().longestConsecutive([100, 4, 200, 1, 3, 2]));
+
+### 371-sum-of-two-integers
+--- java
+class Solution {
+    public int getSum(int a, int b) {
+        while (b != 0) {
+            int c = a & b;
+            a = a ^ b;
+            b = c << 1;
+        }
+
+        return a;
+    }
+}
+
+
+System.out.println(new Solution().getSum(13, 9));
+--- cpp
+class Solution {
+public:
+    int getSum(int a, int b) {
+        while (b != 0) {
+            int c = a & b;
+            a = a ^ b;
+            b = c << 1;
+        }
+
+        return a;
+    }
+};
+
+
+print(Solution().getSum(13, 9));
+--- js
+class Solution {
+    getSum(a, b) {
+        while (b !== 0) {
+            const c = a & b;
+            a = a ^ b;
+            b = c << 1;
+        }
+
+        return a;
+    }
+}
+
+
+console.log(new Solution().getSum(13, 9));
+
+### 16-3sum-closest
+--- java
+class Solution {
+    public int threeSumClosest(int[] nums, int target) {
+        Arrays.sort(nums);
+        int maxdifference = Integer.MAX_VALUE;
+        int resultsum = nums[0] + nums[1] + nums[2];
+
+        for (int i = 0; i < nums.length - 2; i++) {
+            int l = i + 1;
+            int r = nums.length - 1;
+
+            while (l < r) {
+                int summ = nums[i] + nums[l] + nums[r];
+
+                if (summ == target) {
+                    return summ;
+                } else if (summ < target) {
+                    l += 1;
+                } else {
+                    r -= 1;
+                }
+
+                int difference = Math.abs(summ - target);
+                if (difference < maxdifference) {
+                    resultsum = summ;
+                    maxdifference = difference;
+                }
+            }
+        }
+
+        return resultsum;
+    }
+}
+
+
+System.out.println(new Solution().threeSumClosest(new int[]{-1, 2, 1, -4, 3}, 1));
+--- cpp
+class Solution {
+public:
+    int threeSumClosest(vector<int>& nums, int target) {
+        sort(nums.begin(), nums.end());
+        int maxdifference = INT_MAX;
+        int resultsum = nums[0] + nums[1] + nums[2];
+
+        for (int i = 0; i < (int) nums.size() - 2; i++) {
+            int l = i + 1;
+            int r = nums.size() - 1;
+
+            while (l < r) {
+                int summ = nums[i] + nums[l] + nums[r];
+
+                if (summ == target) {
+                    return summ;
+                } else if (summ < target) {
+                    l += 1;
+                } else {
+                    r -= 1;
+                }
+
+                int difference = abs(summ - target);
+                if (difference < maxdifference) {
+                    resultsum = summ;
+                    maxdifference = difference;
+                }
+            }
+        }
+
+        return resultsum;
+    }
+};
+
+
+vector<int> nums = {-1, 2, 1, -4, 3};
+print(Solution().threeSumClosest(nums, 1));
+--- js
+class Solution {
+    threeSumClosest(nums, target) {
+        nums.sort((a, b) => a - b);
+        let maxdifference = Infinity;
+        let resultsum = nums[0] + nums[1] + nums[2];
+
+        for (let i = 0; i < nums.length - 2; i++) {
+            let l = i + 1;
+            let r = nums.length - 1;
+
+            while (l < r) {
+                const summ = nums[i] + nums[l] + nums[r];
+
+                if (summ === target) {
+                    return summ;
+                } else if (summ < target) {
+                    l += 1;
+                } else {
+                    r -= 1;
+                }
+
+                const difference = Math.abs(summ - target);
+                if (difference < maxdifference) {
+                    resultsum = summ;
+                    maxdifference = difference;
+                }
+            }
+        }
+
+        return resultsum;
+    }
+}
+
+
+console.log(new Solution().threeSumClosest([-1, 2, 1, -4, 3], 1));
+
+### 17-letter-combinations-of-a-phone-number
+--- java
+class Solution {
+    private Map<Character, String> phone = Map.of('2', "abc", '3', "def", '4', "ghi", '5', "jkl", '6', "mno", '7', "pqrs", '8', "tuv", '9', "wxyz");
+    private List<String> current = new ArrayList<>();
+    private List<String> result = new ArrayList<>();
+
+    private void backtrack(String digits, int i) {
+        if (i == digits.length()) {
+            result.add(String.join("", current));
+            return;
+        }
+
+        String letters = phone.get(digits.charAt(i));
+
+        for (char letter : letters.toCharArray()) {
+            current.add(String.valueOf(letter));
+
+            backtrack(digits, i + 1);
+
+            current.remove(current.size() - 1);
+        }
+    }
+
+    public List<String> letterCombinations(String digits) {
+        backtrack(digits, 0);
+
+        return result;
+    }
+}
+
+
+System.out.println(new Solution().letterCombinations("23"));
+--- cpp
+class Solution {
+public:
+    vector<string> letterCombinations(string digits) {
+        unordered_map<char, string> phone = {{'2', "abc"}, {'3', "def"}, {'4', "ghi"}, {'5', "jkl"}, {'6', "mno"}, {'7', "pqrs"}, {'8', "tuv"}, {'9', "wxyz"}};
+        string current;   // a C++ string can grow and shrink like the Python list
+        vector<string> result;
+
+        function<void(int)> backtrack = [&](int i) {
+            if (i == digits.size()) {
+                result.push_back(current);
+                return;
+            }
+
+            string letters = phone[digits[i]];
+
+            for (char letter : letters) {
+                current.push_back(letter);
+
+                backtrack(i + 1);
+
+                current.pop_back();
+            }
+        };
+
+        backtrack(0);
+
+        return result;
+    }
+};
+
+
+print(Solution().letterCombinations("23"));
+--- js
+class Solution {
+    letterCombinations(digits) {
+        const phone = {"2": "abc", "3": "def", "4": "ghi", "5": "jkl", "6": "mno", "7": "pqrs", "8": "tuv", "9": "wxyz"};
+        const current = [];
+        const result = [];
+
+        function backtrack(i) {
+            if (i === digits.length) {
+                result.push(current.join(""));
+                return;
+            }
+
+            const letters = phone[digits[i]];
+
+            for (const letter of letters) {
+                current.push(letter);
+
+                backtrack(i + 1);
+
+                current.pop();
+            }
+        }
+
+        backtrack(0);
+
+        return result;
+    }
+}
+
+
+console.log(new Solution().letterCombinations("23"));
+
+### 40-combination-sum-ii
+--- java
+class Solution {
+    private List<List<Integer>> result = new ArrayList<>();
+    private List<Integer> current = new ArrayList<>();
+
+    private void backtracking(int[] candidates, int target, int start, int total) {
+        if (total == target) {
+            result.add(new ArrayList<>(current));
+            return;
+        }
+        if (total > target) {
+            return;
+        }
+
+        for (int i = start; i < candidates.length; i++) {
+            if (i > start && candidates[i] == candidates[i - 1]) {
+                continue;
+            }
+
+            current.add(candidates[i]);
+            backtracking(candidates, target, i + 1, total + candidates[i]);
+            current.remove(current.size() - 1);
+        }
+    }
+
+    public List<List<Integer>> combinationSum2(int[] candidates, int target) {
+        Arrays.sort(candidates);
+
+        backtracking(candidates, target, 0, 0);
+
+
+        return result;
+    }
+}
+
+
+System.out.println(new Solution().combinationSum2(new int[]{10, 1, 2, 7, 6, 1, 5}, 8));
+--- cpp
+class Solution {
+public:
+    vector<vector<int>> combinationSum2(vector<int>& candidates, int target) {
+        vector<vector<int>> result;
+        vector<int> current;
+
+        sort(candidates.begin(), candidates.end());
+
+        function<void(int, int)> backtracking = [&](int start, int total) {
+            if (total == target) {
+                result.push_back(current);
+                return;
+            }
+            if (total > target) {
+                return;
+            }
+
+            for (int i = start; i < candidates.size(); i++) {
+                if (i > start && candidates[i] == candidates[i - 1]) {
+                    continue;
+                }
+
+                current.push_back(candidates[i]);
+                backtracking(i + 1, total + candidates[i]);
+                current.pop_back();
+            }
+        };
+
+        backtracking(0, 0);
+
+
+        return result;
+    }
+};
+
+
+vector<int> candidates = {10, 1, 2, 7, 6, 1, 5};
+print(Solution().combinationSum2(candidates, 8));
+--- js
+class Solution {
+    combinationSum2(candidates, target) {
+        const result = [];
+        const current = [];
+
+        candidates.sort((a, b) => a - b);
+
+        function backtracking(start, total) {
+            if (total === target) {
+                result.push([...current]);
+                return;
+            }
+            if (total > target) {
+                return;
+            }
+
+            for (let i = start; i < candidates.length; i++) {
+                if (i > start && candidates[i] === candidates[i - 1]) {
+                    continue;
+                }
+
+                current.push(candidates[i]);
+                backtracking(i + 1, total + candidates[i]);
+                current.pop();
+            }
+        }
+
+        backtracking(0, 0);
+
+
+        return result;
+    }
+}
+
+
+console.log(new Solution().combinationSum2([10, 1, 2, 7, 6, 1, 5], 8));
+
+### 47-permutations-ii
+--- java
+class Solution {
+    private List<List<Integer>> result = new ArrayList<>();
+    private List<Integer> current = new ArrayList<>();
+    private boolean[] used;
+
+    private void backtrack(int[] nums) {
+        if (current.size() == nums.length) {
+            result.add(new ArrayList<>(current));
+            return;
+        }
+
+        for (int i = 0; i < nums.length; i++) {
+            if (used[i]) {
+                continue;
+            }
+
+            if (i > 0 && nums[i] == nums[i - 1] && !used[i - 1]) {
+                continue;
+            }
+
+            current.add(nums[i]);
+            used[i] = true;
+
+            backtrack(nums);
+
+            current.remove(current.size() - 1);
+            used[i] = false;
+        }
+    }
+
+    public List<List<Integer>> permuteUnique(int[] nums) {
+        used = new boolean[nums.length];
+        Arrays.sort(nums);
+
+        backtrack(nums);
+        return result;
+    }
+}
+
+
+System.out.println(new Solution().permuteUnique(new int[]{1, 1, 2}));
+--- cpp
+class Solution {
+public:
+    vector<vector<int>> permuteUnique(vector<int>& nums) {
+        vector<vector<int>> result;
+        vector<int> current;
+
+        vector<bool> used(nums.size(), false);
+        sort(nums.begin(), nums.end());
+
+        function<void()> backtrack = [&]() {
+            if (current.size() == nums.size()) {
+                result.push_back(current);
+                return;
+            }
+
+            for (int i = 0; i < nums.size(); i++) {
+                if (used[i]) {
+                    continue;
+                }
+
+                if (i > 0 && nums[i] == nums[i - 1] && !used[i - 1]) {
+                    continue;
+                }
+
+                current.push_back(nums[i]);
+                used[i] = true;
+
+                backtrack();
+
+                current.pop_back();
+                used[i] = false;
+            }
+        };
+
+        backtrack();
+        return result;
+    }
+};
+
+
+vector<int> nums = {1, 1, 2};
+print(Solution().permuteUnique(nums));
+--- js
+class Solution {
+    permuteUnique(nums) {
+        const result = [];
+        const current = [];
+
+        const used = new Array(nums.length).fill(false);
+        nums.sort((a, b) => a - b);
+
+        function backtrack() {
+            if (current.length === nums.length) {
+                result.push([...current]);
+                return;
+            }
+
+            for (let i = 0; i < nums.length; i++) {
+                if (used[i]) {
+                    continue;
+                }
+
+                if (i > 0 && nums[i] === nums[i - 1] && !used[i - 1]) {
+                    continue;
+                }
+
+                current.push(nums[i]);
+                used[i] = true;
+
+                backtrack();
+
+                current.pop();
+                used[i] = false;
+            }
+        }
+
+        backtrack();
+        return result;
+    }
+}
+
+
+console.log(new Solution().permuteUnique([1, 1, 2]));
+
+### 61-rotate-list
+--- java
+class Solution {
+    public ListNode rotateRight(ListNode head, int k) {
+        if (head == null) {
+            return head;
+        }
+        ListNode tail = head;
+        ListNode curr = head;
+        int length = 0;
+        while (curr != null) {
+            length += 1;
+            tail = curr;
+            curr = curr.next;
+        }
+        k = k % length;
+        if (k == 0) {
+            return head;
+        }
+        curr = head;
+        for (int i = 0; i < length - k - 1; i++) {
+            curr = curr.next;
+        }
+
+        ListNode currentnext = curr.next;
+        curr.next = null;
+        tail.next = head;
+
+        return currentnext;
+    }
+}
+
+
+System.out.println(toList(new Solution().rotateRight(buildList(1, 2, 3, 4, 5), 2)));
+--- cpp
+class Solution {
+public:
+    ListNode* rotateRight(ListNode* head, int k) {
+        if (!head) {
+            return head;
+        }
+        ListNode* tail = head;
+        ListNode* curr = head;
+        int length = 0;
+        while (curr) {
+            length += 1;
+            tail = curr;
+            curr = curr->next;
+        }
+        k = k % length;
+        if (k == 0) {
+            return head;
+        }
+        curr = head;
+        for (int i = 0; i < length - k - 1; i++) {
+            curr = curr->next;
+        }
+
+        ListNode* currentnext = curr->next;
+        curr->next = nullptr;
+        tail->next = head;
+
+        return currentnext;
+    }
+};
+
+
+print(toList(Solution().rotateRight(buildList({1, 2, 3, 4, 5}), 2)));
+--- js
+class Solution {
+    rotateRight(head, k) {
+        if (!head) {
+            return head;
+        }
+        let tail = head;
+        let curr = head;
+        let length = 0;
+        while (curr) {
+            length += 1;
+            tail = curr;
+            curr = curr.next;
+        }
+        k = k % length;
+        if (k === 0) {
+            return head;
+        }
+        curr = head;
+        for (let i = 0; i < length - k - 1; i++) {
+            curr = curr.next;
+        }
+
+        const currentnext = curr.next;
+        curr.next = null;
+        tail.next = head;
+
+        return currentnext;
+    }
+}
+
+
+console.log(toList(new Solution().rotateRight(buildList([1, 2, 3, 4, 5]), 2)));
+
+### 77-combinations
+--- java
+class Solution {
+    private List<List<Integer>> answer = new ArrayList<>();
+    private List<Integer> path = new ArrayList<>();
+
+    private void backtrack(int n, int k, int start) {
+        if (path.size() == k) {
+            answer.add(new ArrayList<>(path));
+            return;
+        }
+
+        for (int i = start; i <= n; i++) {
+            path.add(i);
+
+            backtrack(n, k, i + 1);
+
+            path.remove(path.size() - 1);
+        }
+    }
+
+    public List<List<Integer>> combine(int n, int k) {
+        backtrack(n, k, 1);
+
+        return answer;
+    }
+}
+
+
+System.out.println(new Solution().combine(4, 2));
+--- cpp
+class Solution {
+public:
+    vector<vector<int>> combine(int n, int k) {
+        vector<vector<int>> answer;
+        vector<int> path;
+
+        function<void(int)> backtrack = [&](int start) {
+            if (path.size() == k) {
+                answer.push_back(path);
+                return;
+            }
+
+            for (int i = start; i <= n; i++) {
+                path.push_back(i);
+
+                backtrack(i + 1);
+
+                path.pop_back();
+            }
+        };
+
+        backtrack(1);
+
+        return answer;
+    }
+};
+
+
+print(Solution().combine(4, 2));
+--- js
+class Solution {
+    combine(n, k) {
+        const answer = [];
+        const path = [];
+
+        function backtrack(start) {
+            if (path.length === k) {
+                answer.push([...path]);
+                return;
+            }
+
+            for (let i = start; i <= n; i++) {
+                path.push(i);
+
+                backtrack(i + 1);
+
+                path.pop();
+            }
+        }
+
+        backtrack(1);
+
+        return answer;
+    }
+}
+
+
+console.log(new Solution().combine(4, 2));
+
+### 81-search-in-rotated-sorted-array-ii
+--- java
+class Solution {
+    public boolean search(int[] nums, int target) {
+        int left = 0;
+        int right = nums.length - 1;
+
+        while (left <= right) {
+            int mid = (left + right) / 2;
+
+            if (nums[mid] == target) {
+                return true;
+            }
+
+            if (nums[mid] == nums[left] && nums[left] == nums[right]) {
+                left += 1;
+                right -= 1;
+
+            } else if (nums[left] <= nums[mid]) {
+                if (nums[left] < target && target < nums[mid]) {
+                    right = mid - 1;
+                } else {
+                    left = mid + 1;
+                }
+
+            } else {
+                if (nums[mid] < target && target <= nums[right]) {
+                    left = mid + 1;
+                } else {
+                    right = mid - 1;
+                }
+            }
+        }
+
+        return false;
+    }
+}
+
+
+System.out.println(new Solution().search(new int[]{2, 5, 6, 0, 0, 1, 2}, 0));
+--- cpp
+class Solution {
+public:
+    bool search(vector<int>& nums, int target) {
+        int left = 0;
+        int right = nums.size() - 1;
+
+        while (left <= right) {
+            int mid = (left + right) / 2;
+
+            if (nums[mid] == target) {
+                return true;
+            }
+
+            if (nums[mid] == nums[left] && nums[left] == nums[right]) {
+                left += 1;
+                right -= 1;
+
+            } else if (nums[left] <= nums[mid]) {
+                if (nums[left] < target && target < nums[mid]) {
+                    right = mid - 1;
+                } else {
+                    left = mid + 1;
+                }
+
+            } else {
+                if (nums[mid] < target && target <= nums[right]) {
+                    left = mid + 1;
+                } else {
+                    right = mid - 1;
+                }
+            }
+        }
+
+        return false;
+    }
+};
+
+
+vector<int> nums = {2, 5, 6, 0, 0, 1, 2};
+print(Solution().search(nums, 0));
+--- js
+class Solution {
+    search(nums, target) {
+        let left = 0;
+        let right = nums.length - 1;
+
+        while (left <= right) {
+            const mid = Math.floor((left + right) / 2);
+
+            if (nums[mid] === target) {
+                return true;
+            }
+
+            if (nums[mid] === nums[left] && nums[left] === nums[right]) {
+                left += 1;
+                right -= 1;
+
+            } else if (nums[left] <= nums[mid]) {
+                if (nums[left] < target && target < nums[mid]) {
+                    right = mid - 1;
+                } else {
+                    left = mid + 1;
+                }
+
+            } else {
+                if (nums[mid] < target && target <= nums[right]) {
+                    left = mid + 1;
+                } else {
+                    right = mid - 1;
+                }
+            }
+        }
+
+        return false;
+    }
+}
+
+
+console.log(new Solution().search([2, 5, 6, 0, 0, 1, 2], 0));

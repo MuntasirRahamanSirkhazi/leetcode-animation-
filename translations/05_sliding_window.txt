@@ -1,0 +1,1211 @@
+Converted versions of problems/05_sliding_window.txt (same names and order as the Python).
+
+### 643-maximum-average-subarray-i
+--- java
+class Solution {
+    public double findMaxAverage(int[] nums, int k) {
+        int n = nums.length;
+        int cur_sum = 0;
+
+        for (int i = 0; i < k; i++) {
+            cur_sum += nums[i];
+        }
+
+        double max_avg = (double) cur_sum / k;
+
+        int l = 0;
+        for (int r = k; r < n; r++) {
+            cur_sum += nums[r];
+            cur_sum -= nums[l];
+            l += 1;  // Don't forget to slide the left boundary!
+
+            double avg = (double) cur_sum / k;
+            max_avg = Math.max(max_avg, avg);
+        }
+
+        return max_avg;
+    }
+}
+
+
+System.out.println(new Solution().findMaxAverage(new int[]{1, 12, -5, -6, 50, 3}, 4));
+--- cpp
+class Solution {
+public:
+    double findMaxAverage(vector<int>& nums, int k) {
+        int n = nums.size();
+        int cur_sum = 0;
+
+        for (int i = 0; i < k; i++) {
+            cur_sum += nums[i];
+        }
+
+        double max_avg = (double) cur_sum / k;
+
+        int l = 0;
+        for (int r = k; r < n; r++) {
+            cur_sum += nums[r];
+            cur_sum -= nums[l];
+            l += 1;  // Don't forget to slide the left boundary!
+
+            double avg = (double) cur_sum / k;
+            max_avg = max(max_avg, avg);
+        }
+
+        return max_avg;
+    }
+};
+
+
+vector<int> nums = {1, 12, -5, -6, 50, 3};
+print(Solution().findMaxAverage(nums, 4));
+--- js
+class Solution {
+    findMaxAverage(nums, k) {
+        const n = nums.length;
+        let cur_sum = 0;
+
+        for (let i = 0; i < k; i++) {
+            cur_sum += nums[i];
+        }
+
+        let max_avg = cur_sum / k;
+
+        let l = 0;
+        for (let r = k; r < n; r++) {
+            cur_sum += nums[r];
+            cur_sum -= nums[l];
+            l += 1;  // Don't forget to slide the left boundary!
+
+            const avg = cur_sum / k;
+            max_avg = Math.max(max_avg, avg);
+        }
+
+        return max_avg;
+    }
+}
+
+
+console.log(new Solution().findMaxAverage([1, 12, -5, -6, 50, 3], 4));
+
+### 209-minimum-size-subarray-sum
+--- java
+class Solution {
+    public int minSubArrayLen(int target, int[] nums) {
+        int min_length = Integer.MAX_VALUE;
+        int summ = 0;
+        int l = 0;
+
+        for (int r = 0; r < nums.length; r++) {
+            summ += nums[r];
+
+            while (summ >= target) {
+                min_length = Math.min(min_length, r - l + 1);
+                summ -= nums[l];
+                l += 1;
+            }
+        }
+
+        return min_length < Integer.MAX_VALUE ? min_length : 0;
+        // Time: O(n)
+        // Space: O(1)
+    }
+}
+
+
+System.out.println(new Solution().minSubArrayLen(7, new int[]{2, 3, 1, 2, 4, 3}));
+--- cpp
+class Solution {
+public:
+    int minSubArrayLen(int target, vector<int>& nums) {
+        int min_length = INT_MAX;
+        int summ = 0;
+        int l = 0;
+
+        for (int r = 0; r < nums.size(); r++) {
+            summ += nums[r];
+
+            while (summ >= target) {
+                min_length = min(min_length, r - l + 1);
+                summ -= nums[l];
+                l += 1;
+            }
+        }
+
+        return min_length < INT_MAX ? min_length : 0;
+        // Time: O(n)
+        // Space: O(1)
+    }
+};
+
+
+vector<int> nums = {2, 3, 1, 2, 4, 3};
+print(Solution().minSubArrayLen(7, nums));
+--- js
+class Solution {
+    minSubArrayLen(target, nums) {
+        let min_length = Infinity;
+        let summ = 0;
+        let l = 0;
+
+        for (let r = 0; r < nums.length; r++) {
+            summ += nums[r];
+
+            while (summ >= target) {
+                min_length = Math.min(min_length, r - l + 1);
+                summ -= nums[l];
+                l += 1;
+            }
+        }
+
+        return min_length < Infinity ? min_length : 0;
+        // Time: O(n)
+        // Space: O(1)
+    }
+}
+
+
+console.log(new Solution().minSubArrayLen(7, [2, 3, 1, 2, 4, 3]));
+
+### 209-minimum-size-subarray-sum-m2
+--- java
+class Solution {
+    public int minSubArrayLen(int target, int[] nums) {
+        int l = 0;
+        int curr_sum = 0;
+        int mininum = Integer.MAX_VALUE;
+
+        for (int i = 0; i < nums.length; i++) {
+            int r = nums[i];
+            curr_sum += r;
+
+            while (curr_sum >= target) {
+                mininum = Math.min(mininum, i - l + 1);
+                curr_sum -= nums[l];
+                l += 1;
+            }
+        }
+
+        return mininum != Integer.MAX_VALUE ? mininum : 0;
+    }
+}
+
+
+System.out.println(new Solution().minSubArrayLen(7, new int[]{2, 3, 1, 2, 4, 3}));
+--- cpp
+class Solution {
+public:
+    int minSubArrayLen(int target, vector<int>& nums) {
+        int l = 0;
+        int curr_sum = 0;
+        int mininum = INT_MAX;
+
+        for (int i = 0; i < nums.size(); i++) {
+            int r = nums[i];
+            curr_sum += r;
+
+            while (curr_sum >= target) {
+                mininum = min(mininum, i - l + 1);
+                curr_sum -= nums[l];
+                l += 1;
+            }
+        }
+
+        return mininum != INT_MAX ? mininum : 0;
+    }
+};
+
+
+vector<int> nums = {2, 3, 1, 2, 4, 3};
+print(Solution().minSubArrayLen(7, nums));
+--- js
+class Solution {
+    minSubArrayLen(target, nums) {
+        let l = 0;
+        let curr_sum = 0;
+        let mininum = Infinity;
+
+        for (const [i, r] of nums.entries()) {
+            curr_sum += r;
+
+            while (curr_sum >= target) {
+                mininum = Math.min(mininum, i - l + 1);
+                curr_sum -= nums[l];
+                l += 1;
+            }
+        }
+
+        return mininum !== Infinity ? mininum : 0;
+    }
+}
+
+
+console.log(new Solution().minSubArrayLen(7, [2, 3, 1, 2, 4, 3]));
+
+### 3-longest-substring-without-repeating-characters
+--- java
+class Solution {
+    public int lengthOfLongestSubstring(String s) {
+        Set<Character> charSet = new HashSet<>();
+        int l = 0;
+        int res = 0;
+
+        for (int r = 0; r < s.length(); r++) {
+            while (charSet.contains(s.charAt(r))) {
+                charSet.remove(s.charAt(l));
+                l += 1;
+            }
+            charSet.add(s.charAt(r));
+            res = Math.max(res, r - l + 1);
+        }
+        return res;
+    }
+}
+
+
+System.out.println(new Solution().lengthOfLongestSubstring("abcabcbb"));
+--- cpp
+class Solution {
+public:
+    int lengthOfLongestSubstring(string s) {
+        unordered_set<char> charSet;
+        int l = 0;
+        int res = 0;
+
+        for (int r = 0; r < s.size(); r++) {
+            while (charSet.count(s[r])) {
+                charSet.erase(s[l]);
+                l += 1;
+            }
+            charSet.insert(s[r]);
+            res = max(res, r - l + 1);
+        }
+        return res;
+    }
+};
+
+
+print(Solution().lengthOfLongestSubstring("abcabcbb"));
+--- js
+class Solution {
+    lengthOfLongestSubstring(s) {
+        const charSet = new Set();
+        let l = 0;
+        let res = 0;
+
+        for (let r = 0; r < s.length; r++) {
+            while (charSet.has(s[r])) {
+                charSet.delete(s[l]);
+                l += 1;
+            }
+            charSet.add(s[r]);
+            res = Math.max(res, r - l + 1);
+        }
+        return res;
+    }
+}
+
+
+console.log(new Solution().lengthOfLongestSubstring("abcabcbb"));
+
+### 904-fruit-into-baskets
+--- java
+class Solution {
+    public int totalFruit(int[] fruits) {
+        Map<Integer, Integer> count = new HashMap<>(); // fruitType -> countInBasket
+        int l = 0, total = 0, res = 0;
+        for (int r = 0; r < fruits.length; r++) {
+            count.put(fruits[r], count.getOrDefault(fruits[r], 0) + 1);
+            total += 1;
+
+            while (count.size() > 2) {
+                int f = fruits[l];
+                count.put(f, count.get(f) - 1);
+                total -= 1;
+                l += 1;
+                if (count.get(f) == 0) {
+                    count.remove(f);
+                }
+            }
+
+            res = Math.max(res, total);
+        }
+        return res;
+    }
+}
+
+
+System.out.println(new Solution().totalFruit(new int[]{1, 2, 3, 2, 2, 1, 3}));
+--- cpp
+class Solution {
+public:
+    int totalFruit(vector<int>& fruits) {
+        unordered_map<int, int> count; // fruitType -> countInBasket
+        int l = 0, total = 0, res = 0;
+        for (int r = 0; r < fruits.size(); r++) {
+            count[fruits[r]] += 1;
+            total += 1;
+
+            while (count.size() > 2) {
+                int f = fruits[l];
+                count[f] -= 1;
+                total -= 1;
+                l += 1;
+                if (!count[f]) {
+                    count.erase(f);
+                }
+            }
+
+            res = max(res, total);
+        }
+        return res;
+    }
+};
+
+
+vector<int> fruits = {1, 2, 3, 2, 2, 1, 3};
+print(Solution().totalFruit(fruits));
+--- js
+class Solution {
+    totalFruit(fruits) {
+        const count = new Map(); // fruitType -> countInBasket
+        let l = 0, total = 0, res = 0;
+        for (let r = 0; r < fruits.length; r++) {
+            count.set(fruits[r], (count.get(fruits[r]) || 0) + 1);
+            total += 1;
+
+            while (count.size > 2) {
+                const f = fruits[l];
+                count.set(f, count.get(f) - 1);
+                total -= 1;
+                l += 1;
+                if (!count.get(f)) {
+                    count.delete(f);
+                }
+            }
+
+            res = Math.max(res, total);
+        }
+        return res;
+    }
+}
+
+
+console.log(new Solution().totalFruit([1, 2, 3, 2, 2, 1, 3]));
+
+### 1004-max-consecutive-ones-iii
+--- java
+import java.util.*;
+
+class Solution {
+    public int longestOnes(int[] nums, int k) {
+
+        Map<Integer, Integer> count = new HashMap<>();
+
+        int left = 0;
+        int total = 0;
+        int answer = 0;
+
+        for (int right = 0; right < nums.length; right++) {
+
+            count.put(nums[right], count.getOrDefault(nums[right], 0) + 1);
+            total += 1;
+
+            while (count.getOrDefault(0, 0) > k) {
+
+                int num = nums[left];
+
+                count.put(num, count.get(num) - 1);
+                total -= 1;
+                left += 1;
+            }
+
+            answer = Math.max(answer, total);
+        }
+
+        return answer;
+    }
+}
+
+
+System.out.println(new Solution().longestOnes(new int[]{1, 1, 0, 0, 1, 1, 1, 0, 1}, 2));
+--- cpp
+#include <unordered_map>
+
+class Solution {
+public:
+    int longestOnes(vector<int>& nums, int k) {
+
+        unordered_map<int, int> count;
+
+        int left = 0;
+        int total = 0;
+        int answer = 0;
+
+        for (int right = 0; right < nums.size(); right++) {
+
+            count[nums[right]] += 1;
+            total += 1;
+
+            while (count[0] > k) {
+
+                int num = nums[left];
+
+                count[num] -= 1;
+                total -= 1;
+                left += 1;
+            }
+
+            answer = max(answer, total);
+        }
+
+        return answer;
+    }
+};
+
+
+vector<int> nums = {1, 1, 0, 0, 1, 1, 1, 0, 1};
+print(Solution().longestOnes(nums, 2));
+--- js
+class Solution {
+    longestOnes(nums, k) {
+
+        const count = new Map();
+
+        let left = 0;
+        let total = 0;
+        let answer = 0;
+
+        for (let right = 0; right < nums.length; right++) {
+
+            count.set(nums[right], (count.get(nums[right]) || 0) + 1);
+            total += 1;
+
+            while ((count.get(0) || 0) > k) {
+
+                const num = nums[left];
+
+                count.set(num, count.get(num) - 1);
+                total -= 1;
+                left += 1;
+            }
+
+            answer = Math.max(answer, total);
+        }
+
+        return answer;
+    }
+}
+
+
+console.log(new Solution().longestOnes([1, 1, 0, 0, 1, 1, 1, 0, 1], 2));
+
+### 424-longest-repeating-character-replacement
+--- java
+import java.util.*;
+
+class Solution {
+    public int characterReplacement(String s, int k) {
+
+        Map<Character, Integer> count = new HashMap<>();
+
+        int left = 0;
+        int max_freq = 0;
+        int answer = 0;
+
+        for (int right = 0; right < s.length(); right++) {
+
+            count.put(s.charAt(right), count.getOrDefault(s.charAt(right), 0) + 1);
+
+            max_freq = Math.max(max_freq, count.get(s.charAt(right)));
+
+            while ((right - left + 1) - max_freq > k) {
+
+                count.put(s.charAt(left), count.get(s.charAt(left)) - 1);
+                left += 1;
+            }
+
+            answer = Math.max(answer, right - left + 1);
+        }
+
+        return answer;
+    }
+}
+
+
+System.out.println(new Solution().characterReplacement("AABABBA", 1));
+--- cpp
+#include <unordered_map>
+
+class Solution {
+public:
+    int characterReplacement(string s, int k) {
+
+        unordered_map<char, int> count;
+
+        int left = 0;
+        int max_freq = 0;
+        int answer = 0;
+
+        for (int right = 0; right < s.size(); right++) {
+
+            count[s[right]] += 1;
+
+            max_freq = max(max_freq, count[s[right]]);
+
+            while ((right - left + 1) - max_freq > k) {
+
+                count[s[left]] -= 1;
+                left += 1;
+            }
+
+            answer = max(answer, right - left + 1);
+        }
+
+        return answer;
+    }
+};
+
+
+print(Solution().characterReplacement("AABABBA", 1));
+--- js
+class Solution {
+    characterReplacement(s, k) {
+
+        const count = new Map();
+
+        let left = 0;
+        let max_freq = 0;
+        let answer = 0;
+
+        for (let right = 0; right < s.length; right++) {
+
+            count.set(s[right], (count.get(s[right]) || 0) + 1);
+
+            max_freq = Math.max(max_freq, count.get(s[right]));
+
+            while ((right - left + 1) - max_freq > k) {
+
+                count.set(s[left], count.get(s[left]) - 1);
+                left += 1;
+            }
+
+            answer = Math.max(answer, right - left + 1);
+        }
+
+        return answer;
+    }
+}
+
+
+console.log(new Solution().characterReplacement("AABABBA", 1));
+
+### 567-permutation-in-string
+--- java
+import java.util.*;
+
+class Solution {
+    public boolean checkInclusion(String s1, String s2) {
+
+        Map<Character, Integer> need = new HashMap<>();
+        Map<Character, Integer> window = new HashMap<>();
+
+        for (char c : s1.toCharArray()) {
+            need.put(c, need.getOrDefault(c, 0) + 1);
+        }
+
+        int left = 0;
+
+        for (int right = 0; right < s2.length(); right++) {
+
+            window.put(s2.charAt(right), window.getOrDefault(s2.charAt(right), 0) + 1);
+
+            // Keep window same size as s1
+            while (right - left + 1 > s1.length()) {
+
+                window.put(s2.charAt(left), window.get(s2.charAt(left)) - 1);
+                if (window.get(s2.charAt(left)) == 0) {    // drop letters whose count is 0,
+                    window.remove(s2.charAt(left));        // or window.equals(need) is never true
+                }
+                left += 1;
+            }
+
+            // Check if frequencies are same
+            if (window.equals(need)) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+}
+
+
+System.out.println(new Solution().checkInclusion("ab", "eidbaooo"));
+--- cpp
+#include <unordered_map>
+
+class Solution {
+public:
+    bool checkInclusion(string s1, string s2) {
+
+        unordered_map<char, int> need;
+        unordered_map<char, int> window;
+
+        for (char c : s1) {
+            need[c] += 1;
+        }
+
+        int left = 0;
+
+        for (int right = 0; right < s2.size(); right++) {
+
+            window[s2[right]] += 1;
+
+            // Keep window same size as s1
+            while (right - left + 1 > s1.size()) {
+
+                window[s2[left]] -= 1;
+                if (window[s2[left]] == 0) {    // drop letters whose count is 0,
+                    window.erase(s2[left]);     // or window == need is never true
+                }
+                left += 1;
+            }
+
+            // Check if frequencies are same
+            if (window == need) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+};
+
+
+print(Solution().checkInclusion("ab", "eidbaooo"));
+--- js
+class Solution {
+    checkInclusion(s1, s2) {
+
+        const need = new Map();
+        const window = new Map();
+        const sameCounts = (a, b) => a.size === b.size && [...a].every(([ch, n]) => b.get(ch) === n);
+
+        for (const char of s1) {
+            need.set(char, (need.get(char) || 0) + 1);
+        }
+
+        let left = 0;
+
+        for (let right = 0; right < s2.length; right++) {
+
+            window.set(s2[right], (window.get(s2[right]) || 0) + 1);
+
+            // Keep window same size as s1
+            while (right - left + 1 > s1.length) {
+
+                window.set(s2[left], window.get(s2[left]) - 1);
+                if (window.get(s2[left]) === 0) {    // drop letters whose count is 0,
+                    window.delete(s2[left]);         // or the windows never match
+                }
+                left += 1;
+            }
+
+            // Check if frequencies are same
+            if (sameCounts(window, need)) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+}
+
+
+console.log(new Solution().checkInclusion("ab", "eidbaooo"));
+
+### 713-subarray-product-less-than-k
+--- java
+class Solution {
+    public int numSubarrayProductLessThanK(int[] nums, int k) {
+
+        if (k <= 1) {
+            return 0;
+        }
+
+        int left = 0;
+        int product = 1;
+        int answer = 0;
+
+        for (int right = 0; right < nums.length; right++) {
+
+            product *= nums[right];
+
+            while (product >= k) {
+                product /= nums[left];
+                left += 1;
+            }
+
+            answer += right - left + 1;
+        }
+
+        return answer;
+    }
+}
+
+
+System.out.println(new Solution().numSubarrayProductLessThanK(new int[]{10, 5, 2, 6}, 100));
+--- cpp
+class Solution {
+public:
+    int numSubarrayProductLessThanK(vector<int>& nums, int k) {
+
+        if (k <= 1) {
+            return 0;
+        }
+
+        int left = 0;
+        int product = 1;
+        int answer = 0;
+
+        for (int right = 0; right < nums.size(); right++) {
+
+            product *= nums[right];
+
+            while (product >= k) {
+                product /= nums[left];
+                left += 1;
+            }
+
+            answer += right - left + 1;
+        }
+
+        return answer;
+    }
+};
+
+
+vector<int> nums = {10, 5, 2, 6};
+print(Solution().numSubarrayProductLessThanK(nums, 100));
+--- js
+class Solution {
+    numSubarrayProductLessThanK(nums, k) {
+
+        if (k <= 1) {
+            return 0;
+        }
+
+        let left = 0;
+        let product = 1;
+        let answer = 0;
+
+        for (let right = 0; right < nums.length; right++) {
+
+            product *= nums[right];
+
+            while (product >= k) {
+                product = Math.floor(product / nums[left]);
+                left += 1;
+            }
+
+            answer += right - left + 1;
+        }
+
+        return answer;
+    }
+}
+
+
+console.log(new Solution().numSubarrayProductLessThanK([10, 5, 2, 6], 100));
+
+### 713-subarray-product-less-than-k-m2
+--- java
+static int numSubarrayProductLessThanK(int[] nums, int k) {
+    int left = 0;
+    int product = 1;
+    int result = 0;
+
+    for (int right = 0; right < nums.length; right++) {
+        product *= nums[right];
+
+        while (left <= right && product >= k) {
+            product /= nums[left];
+            left += 1;
+        }
+
+        result += right - left + 1;
+    }
+
+    return result;
+}
+
+
+System.out.println(numSubarrayProductLessThanK(new int[]{10, 5, 2, 6}, 100));
+--- cpp
+int numSubarrayProductLessThanK(vector<int>& nums, int k) {
+    int left = 0;
+    int product = 1;
+    int result = 0;
+
+    for (int right = 0; right < nums.size(); right++) {
+        product *= nums[right];
+
+        while (left <= right && product >= k) {
+            product /= nums[left];
+            left += 1;
+        }
+
+        result += right - left + 1;
+    }
+
+    return result;
+}
+
+
+vector<int> nums = {10, 5, 2, 6};
+print(numSubarrayProductLessThanK(nums, 100));
+--- js
+function numSubarrayProductLessThanK(nums, k) {
+    let left = 0;
+    let product = 1;
+    let result = 0;
+
+    for (let right = 0; right < nums.length; right++) {
+        product *= nums[right];
+
+        while (left <= right && product >= k) {
+            product = Math.floor(product / nums[left]);
+            left += 1;
+        }
+
+        result += right - left + 1;
+    }
+
+    return result;
+}
+
+
+console.log(numSubarrayProductLessThanK([10, 5, 2, 6], 100));
+
+### 239-sliding-window-maximum
+--- java
+class Solution {
+
+    public int getMax(int[] arr) {
+
+        List<Integer> stack = new ArrayList<>();
+
+        for (int num : arr) {
+
+            while (!stack.isEmpty() && stack.get(stack.size() - 1) < num) {
+                stack.remove(stack.size() - 1);
+            }
+
+            stack.add(num);
+        }
+
+        return stack.get(0);
+    }
+
+
+    public int[] maxSlidingWindow(int[] nums, int k) {
+
+        List<Integer> answer = new ArrayList<>();
+
+        for (int i = 0; i < nums.length - k + 1; i++) {
+
+            int[] window = Arrays.copyOfRange(nums, i, i + k);
+
+            int maximum = this.getMax(window);
+
+            answer.add(maximum);
+        }
+
+        return answer.stream().mapToInt(x -> x).toArray();
+    }
+}
+
+
+System.out.println(Arrays.toString(new Solution().maxSlidingWindow(new int[]{1, 3, -1, -3, 5, 3, 6, 7}, 3)));
+--- cpp
+class Solution {
+public:
+
+    int getMax(vector<int> arr) {
+
+        vector<int> stack;
+
+        for (int num : arr) {
+
+            while (!stack.empty() && stack.back() < num) {
+                stack.pop_back();
+            }
+
+            stack.push_back(num);
+        }
+
+        return stack[0];
+    }
+
+
+    vector<int> maxSlidingWindow(vector<int>& nums, int k) {
+
+        vector<int> answer;
+
+        for (int i = 0; i < (int) nums.size() - k + 1; i++) {
+
+            vector<int> window(nums.begin() + i, nums.begin() + i + k);
+
+            int maximum = this->getMax(window);
+
+            answer.push_back(maximum);
+        }
+
+        return answer;
+    }
+};
+
+
+vector<int> nums = {1, 3, -1, -3, 5, 3, 6, 7};
+print(Solution().maxSlidingWindow(nums, 3));
+--- js
+class Solution {
+
+    getMax(arr) {
+
+        const stack = [];
+
+        for (const num of arr) {
+
+            while (stack.length && stack[stack.length - 1] < num) {
+                stack.pop();
+            }
+
+            stack.push(num);
+        }
+
+        return stack[0];
+    }
+
+
+    maxSlidingWindow(nums, k) {
+
+        const answer = [];
+
+        for (let i = 0; i < nums.length - k + 1; i++) {
+
+            const window = nums.slice(i, i + k);
+
+            const maximum = this.getMax(window);
+
+            answer.push(maximum);
+        }
+
+        return answer;
+    }
+}
+
+
+console.log(new Solution().maxSlidingWindow([1, 3, -1, -3, 5, 3, 6, 7], 3));
+
+### majority-element-longest-run
+--- java
+static int majorityElement(int[] num) {
+    int majority = num[0];
+    int votes = 1;
+
+    for (int x : Arrays.copyOfRange(num, 1, num.length)) {
+        if (votes == 0) {
+            votes += 1;
+            majority = x;
+        } else if (majority == x) {
+            votes += 1;
+        } else {
+            votes -= 1;
+        }
+    }
+
+    return majority;
+}
+
+
+// Function 2: Find the longest contiguous subarray of that candidate
+static int longestSubarrayOfElement(int[] nums, int target) {
+    int max_len = 0;
+    int curr_len = 0;
+
+    for (int num : nums) {
+        if (num == target) {
+            curr_len += 1;
+            max_len = Math.max(max_len, curr_len);
+        } else {
+            curr_len = 0;
+        }
+    }
+
+    return max_len;
+}
+
+
+int[] nums = {2, 2, 1, 2, 2, 2, 1};
+int m = majorityElement(nums);
+System.out.println(m + " " + longestSubarrayOfElement(nums, m));
+--- cpp
+int majorityElement(vector<int>& num) {
+    int majority = num[0];
+    int votes = 1;
+
+    for (int x : vector<int>(num.begin() + 1, num.end())) {
+        if (votes == 0) {
+            votes += 1;
+            majority = x;
+        } else if (majority == x) {
+            votes += 1;
+        } else {
+            votes -= 1;
+        }
+    }
+
+    return majority;
+}
+
+
+// Function 2: Find the longest contiguous subarray of that candidate
+int longest_subarray_of_element(vector<int>& nums, int target) {
+    int max_len = 0;
+    int curr_len = 0;
+
+    for (int num : nums) {
+        if (num == target) {
+            curr_len += 1;
+            max_len = max(max_len, curr_len);
+        } else {
+            curr_len = 0;
+        }
+    }
+
+    return max_len;
+}
+
+
+vector<int> nums = {2, 2, 1, 2, 2, 2, 1};
+int m = majorityElement(nums);
+print(m, longest_subarray_of_element(nums, m));
+--- js
+function majorityElement(num) {
+    let majority = num[0];
+    let votes = 1;
+
+    for (const x of num.slice(1)) {
+        if (votes === 0) {
+            votes += 1;
+            majority = x;
+        } else if (majority === x) {
+            votes += 1;
+        } else {
+            votes -= 1;
+        }
+    }
+
+    return majority;
+}
+
+
+// Function 2: Find the longest contiguous subarray of that candidate
+function longestSubarrayOfElement(nums, target) {
+    let max_len = 0;
+    let curr_len = 0;
+
+    for (const num of nums) {
+        if (num === target) {
+            curr_len += 1;
+            max_len = Math.max(max_len, curr_len);
+        } else {
+            curr_len = 0;
+        }
+    }
+
+    return max_len;
+}
+
+
+const nums = [2, 2, 1, 2, 2, 2, 1];
+const m = majorityElement(nums);
+console.log(m, longestSubarrayOfElement(nums, m));
+
+### 121-best-time-to-buy-and-sell-stock
+--- java
+class Solution {
+
+    public int maxProfit(int[] prices) {
+        int l = 0;  // Buy day
+        int max_profit = 0;
+
+        for (int r = 1; r < prices.length; r++) {  // Sell day
+            // Did we find a profitable transaction?
+            if (prices[r] > prices[l]) {
+                int profit = prices[r] - prices[l];
+                max_profit = Math.max(max_profit, profit);
+            } else {
+                // We found an even cheaper price to buy! Move left pointer here
+                l = r;
+            }
+        }
+
+        return max_profit;
+    }
+}
+
+
+System.out.println(new Solution().maxProfit(new int[]{7, 1, 5, 3, 6, 4}));
+--- cpp
+class Solution {
+public:
+
+    int maxProfit(vector<int>& prices) {
+        int l = 0;  // Buy day
+        int max_profit = 0;
+
+        for (int r = 1; r < prices.size(); r++) {  // Sell day
+            // Did we find a profitable transaction?
+            if (prices[r] > prices[l]) {
+                int profit = prices[r] - prices[l];
+                max_profit = max(max_profit, profit);
+            } else {
+                // We found an even cheaper price to buy! Move left pointer here
+                l = r;
+            }
+        }
+
+        return max_profit;
+    }
+};
+
+
+vector<int> prices = {7, 1, 5, 3, 6, 4};
+print(Solution().maxProfit(prices));
+--- js
+class Solution {
+
+    maxProfit(prices) {
+        let l = 0;  // Buy day
+        let max_profit = 0;
+
+        for (let r = 1; r < prices.length; r++) {  // Sell day
+            // Did we find a profitable transaction?
+            if (prices[r] > prices[l]) {
+                const profit = prices[r] - prices[l];
+                max_profit = Math.max(max_profit, profit);
+            } else {
+                // We found an even cheaper price to buy! Move left pointer here
+                l = r;
+            }
+        }
+
+        return max_profit;
+    }
+}
+
+
+console.log(new Solution().maxProfit([7, 1, 5, 3, 6, 4]));

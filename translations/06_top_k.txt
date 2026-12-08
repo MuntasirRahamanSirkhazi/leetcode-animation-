@@ -1,0 +1,701 @@
+Converted versions of problems/06_top_k.txt (same names and order as the Python).
+Heaps: Java PriorityQueue (a min-heap; Arrays::compare orders int[] like Python tuples),
+C++ priority_queue with greater<> (min-heap), JavaScript MinPriorityQueue / PriorityQueue
+from @datastructures-js/priority-queue (the one LeetCode provides).
+
+### 215-kth-largest-element-in-an-array
+--- java
+class Solution {
+    public int findKthLargest(int[] nums, int k) {
+        PriorityQueue<Integer> heap = new PriorityQueue<>();
+
+        for (int num : nums) {
+            heap.offer(num);
+            if (heap.size() > k) {
+                heap.poll();
+            }
+        }
+
+        return heap.peek();
+    }
+}
+
+
+System.out.println(new Solution().findKthLargest(new int[]{5, 2, 9, 1, 7, 6}, 3));
+--- cpp
+class Solution {
+public:
+    int findKthLargest(vector<int>& nums, int k) {
+        priority_queue<int, vector<int>, greater<int>> heap;
+
+        for (int num : nums) {
+            heap.push(num);
+            if (heap.size() > k) {
+                heap.pop();
+            }
+        }
+
+        return heap.top();
+    }
+};
+
+
+vector<int> nums = {5, 2, 9, 1, 7, 6};
+print(Solution().findKthLargest(nums, 3));
+--- js
+class Solution {
+    findKthLargest(nums, k) {
+        const heap = new MinPriorityQueue();
+
+        for (const num of nums) {
+            heap.enqueue(num);
+            if (heap.size() > k) {
+                heap.dequeue();
+            }
+        }
+
+        return heap.front();
+    }
+}
+
+
+console.log(new Solution().findKthLargest([5, 2, 9, 1, 7, 6], 3));
+
+### 347-top-k-frequent-elements
+--- java
+import java.util.*;
+
+class Solution {
+    public List<Integer> topKFrequent(int[] nums, int k) {
+
+        Map<Integer, Integer> frequency = new HashMap<>();
+
+        // Count frequency
+        for (int num : nums) {
+            if (!frequency.containsKey(num)) {
+                frequency.put(num, 0);
+            }
+
+            frequency.put(num, frequency.get(num) + 1);
+        }
+
+        PriorityQueue<int[]> heap = new PriorityQueue<>(Arrays::compare);
+
+        // Put frequency and number into heap
+        for (int num : frequency.keySet()) {
+
+            heap.offer(new int[]{frequency.get(num), num});
+
+            // Keep only k elements
+            if (heap.size() > k) {
+                heap.poll();
+            }
+        }
+
+        List<Integer> answer = new ArrayList<>();
+
+        while (!heap.isEmpty()) {
+            int[] top = heap.poll();
+            int freq = top[0], num = top[1];
+            answer.add(num);
+        }
+
+        return answer;
+    }
+}
+
+
+System.out.println(new Solution().topKFrequent(new int[]{1, 1, 1, 2, 2, 3, 4, 4, 4, 4}, 2));
+--- cpp
+#include <queue>
+
+class Solution {
+public:
+    vector<int> topKFrequent(vector<int>& nums, int k) {
+
+        unordered_map<int, int> frequency;
+
+        // Count frequency
+        for (int num : nums) {
+            if (!frequency.count(num)) {
+                frequency[num] = 0;
+            }
+
+            frequency[num] += 1;
+        }
+
+        priority_queue<pair<int, int>, vector<pair<int, int>>, greater<>> heap;
+
+        // Put frequency and number into heap
+        for (auto& [num, count] : frequency) {
+
+            heap.push({frequency[num], num});
+
+            // Keep only k elements
+            if (heap.size() > k) {
+                heap.pop();
+            }
+        }
+
+        vector<int> answer;
+
+        while (!heap.empty()) {
+            auto [freq, num] = heap.top();
+            heap.pop();
+            answer.push_back(num);
+        }
+
+        return answer;
+    }
+};
+
+
+vector<int> nums = {1, 1, 1, 2, 2, 3, 4, 4, 4, 4};
+print(Solution().topKFrequent(nums, 2));
+--- js
+// PriorityQueue comes from @datastructures-js/priority-queue
+
+class Solution {
+    topKFrequent(nums, k) {
+
+        const frequency = new Map();
+
+        // Count frequency
+        for (const num of nums) {
+            if (!frequency.has(num)) {
+                frequency.set(num, 0);
+            }
+
+            frequency.set(num, frequency.get(num) + 1);
+        }
+
+        const heap = new PriorityQueue((a, b) => a[0] - b[0] || a[1] - b[1]);
+
+        // Put frequency and number into heap
+        for (const num of frequency.keys()) {
+
+            heap.enqueue([frequency.get(num), num]);
+
+            // Keep only k elements
+            if (heap.size() > k) {
+                heap.dequeue();
+            }
+        }
+
+        const answer = [];
+
+        while (!heap.isEmpty()) {
+            const [freq, num] = heap.dequeue();
+            answer.push(num);
+        }
+
+        return answer;
+    }
+}
+
+
+console.log(new Solution().topKFrequent([1, 1, 1, 2, 2, 3, 4, 4, 4, 4], 2));
+
+### 973-k-closest-points-to-origin
+--- java
+class Solution {
+    public List<List<Integer>> kClosest(int[][] points, int k) {
+        List<int[]> minheap = new ArrayList<>();
+
+        for (int[] p : points) {
+            int x = p[0], y = p[1];
+            int distance = x * x + y * y;
+            minheap.add(new int[]{distance, x, y});
+        }
+
+        PriorityQueue<int[]> heap = new PriorityQueue<>(Arrays::compare);
+        heap.addAll(minheap);  // heapify
+        List<List<Integer>> res = new ArrayList<>();
+
+        while (k > 0) {
+            int[] top = heap.poll();
+            int distance = top[0], x = top[1], y = top[2];
+            res.add(List.of(x, y));
+            k -= 1;
+        }
+
+        return res;
+    }
+}
+
+
+System.out.println(new Solution().kClosest(new int[][]{{3, 3}, {5, -1}, {-2, 4}, {1, 1}}, 2));
+--- cpp
+class Solution {
+public:
+    vector<vector<int>> kClosest(vector<vector<int>>& points, int k) {
+        vector<vector<int>> minheap;
+
+        for (auto& p : points) {
+            int x = p[0], y = p[1];
+            int distance = x * x + y * y;
+            minheap.push_back({distance, x, y});
+        }
+
+        make_heap(minheap.begin(), minheap.end(), greater<>());  // heapify
+        vector<vector<int>> res;
+
+        while (k > 0) {
+            pop_heap(minheap.begin(), minheap.end(), greater<>());
+            vector<int> top = minheap.back();
+            minheap.pop_back();
+            int distance = top[0], x = top[1], y = top[2];
+            res.push_back({x, y});
+            k -= 1;
+        }
+
+        return res;
+    }
+};
+
+
+vector<vector<int>> points = {{3, 3}, {5, -1}, {-2, 4}, {1, 1}};
+print(Solution().kClosest(points, 2));
+--- js
+class Solution {
+    kClosest(points, k) {
+        const minheap = [];
+
+        for (const [x, y] of points) {
+            const distance = x ** 2 + y ** 2;
+            minheap.push([distance, x, y]);
+        }
+
+        // heapify: a sorted array is already a valid min-heap
+        minheap.sort((a, b) => a[0] - b[0] || a[1] - b[1] || a[2] - b[2]);
+        const res = [];
+
+        while (k > 0) {
+            const [distance, x, y] = minheap.shift();
+            res.push([x, y]);
+            k -= 1;
+        }
+
+        return res;
+    }
+}
+
+
+console.log(new Solution().kClosest([[3, 3], [5, -1], [-2, 4], [1, 1]], 2));
+
+### 373-find-k-pairs-with-smallest-sums
+--- java
+import java.util.*;
+
+class Solution {
+    public List<List<Integer>> kSmallestPairs(int[] nums1, int[] nums2, int k) {
+
+        PriorityQueue<int[]> heap = new PriorityQueue<>(Arrays::compare);
+
+        // Put every pair into heap
+        for (int i = 0; i < nums1.length; i++) {
+            for (int j = 0; j < nums2.length; j++) {
+
+                int total = nums1[i] + nums2[j];
+
+                heap.offer(new int[]{total, i, j});
+            }
+        }
+
+        List<List<Integer>> answer = new ArrayList<>();
+
+        // Get k smallest pairs from heap
+        while (!heap.isEmpty() && answer.size() < k) {
+
+            int[] top = heap.poll();
+            int total = top[0], i = top[1], j = top[2];
+
+            answer.add(List.of(nums1[i], nums2[j]));
+        }
+
+        return answer;
+    }
+}
+
+
+System.out.println(new Solution().kSmallestPairs(new int[]{1, 7, 11}, new int[]{2, 4, 6}, 3));
+--- cpp
+#include <queue>
+
+class Solution {
+public:
+    vector<vector<int>> kSmallestPairs(vector<int>& nums1, vector<int>& nums2, int k) {
+
+        priority_queue<tuple<int, int, int>, vector<tuple<int, int, int>>, greater<>> heap;
+
+        // Put every pair into heap
+        for (int i = 0; i < nums1.size(); i++) {
+            for (int j = 0; j < nums2.size(); j++) {
+
+                int total = nums1[i] + nums2[j];
+
+                heap.push({total, i, j});
+            }
+        }
+
+        vector<vector<int>> answer;
+
+        // Get k smallest pairs from heap
+        while (!heap.empty() && answer.size() < k) {
+
+            auto [total, i, j] = heap.top();
+            heap.pop();
+
+            answer.push_back({nums1[i], nums2[j]});
+        }
+
+        return answer;
+    }
+};
+
+
+vector<int> nums1 = {1, 7, 11}, nums2 = {2, 4, 6};
+print(Solution().kSmallestPairs(nums1, nums2, 3));
+--- js
+// PriorityQueue comes from @datastructures-js/priority-queue
+
+class Solution {
+    kSmallestPairs(nums1, nums2, k) {
+
+        const heap = new PriorityQueue((a, b) => a[0] - b[0] || a[1] - b[1] || a[2] - b[2]);
+
+        // Put every pair into heap
+        for (let i = 0; i < nums1.length; i++) {
+            for (let j = 0; j < nums2.length; j++) {
+
+                const total = nums1[i] + nums2[j];
+
+                heap.enqueue([total, i, j]);
+            }
+        }
+
+        const answer = [];
+
+        // Get k smallest pairs from heap
+        while (!heap.isEmpty() && answer.length < k) {
+
+            const [total, i, j] = heap.dequeue();
+
+            answer.push([nums1[i], nums2[j]]);
+        }
+
+        return answer;
+    }
+}
+
+
+console.log(new Solution().kSmallestPairs([1, 7, 11], [2, 4, 6], 3));
+
+### 373-find-k-pairs-with-smallest-sums-m2
+--- java
+class Solution {
+    public List<List<Integer>> kSmallestPairs(int[] nums1, int[] nums2, int k) {
+        PriorityQueue<int[]> heap = new PriorityQueue<>(Arrays::compare);
+        Set<String> visited = new HashSet<>();      // the pair (i, j) is stored as "i,j"
+        List<List<Integer>> answer = new ArrayList<>();
+
+        heap.offer(new int[]{nums1[0] + nums2[0], 0, 0});
+        visited.add(0 + "," + 0);
+
+        while (k > 0 && !heap.isEmpty()) {
+            int[] top = heap.poll();
+            int a = top[0], i = top[1], j = top[2];
+            answer.add(List.of(nums1[i], nums2[j]));
+
+            if (i + 1 < nums1.length && !visited.contains((i + 1) + "," + j)) {
+                heap.offer(new int[]{nums1[i + 1] + nums2[j], i + 1, j});
+                visited.add((i + 1) + "," + j);
+            }
+
+            if (j + 1 < nums2.length && !visited.contains(i + "," + (j + 1))) {
+                heap.offer(new int[]{nums1[i] + nums2[j + 1], i, j + 1});
+                visited.add(i + "," + (j + 1));
+            }
+
+            k -= 1;
+        }
+
+        return answer;
+    }
+}
+
+
+System.out.println(new Solution().kSmallestPairs(new int[]{1, 7, 11}, new int[]{2, 4, 6}, 3));
+--- cpp
+class Solution {
+public:
+    vector<vector<int>> kSmallestPairs(vector<int>& nums1, vector<int>& nums2, int k) {
+        priority_queue<tuple<int, int, int>, vector<tuple<int, int, int>>, greater<>> heap;
+        set<pair<int, int>> visited;
+        vector<vector<int>> answer;
+
+        heap.push({nums1[0] + nums2[0], 0, 0});
+        visited.insert({0, 0});
+
+        while (k && !heap.empty()) {
+            auto [a, i, j] = heap.top();
+            heap.pop();
+            answer.push_back({nums1[i], nums2[j]});
+
+            if (i + 1 < nums1.size() && !visited.count({i + 1, j})) {
+                heap.push({nums1[i + 1] + nums2[j], i + 1, j});
+                visited.insert({i + 1, j});
+            }
+
+            if (j + 1 < nums2.size() && !visited.count({i, j + 1})) {
+                heap.push({nums1[i] + nums2[j + 1], i, j + 1});
+                visited.insert({i, j + 1});
+            }
+
+            k -= 1;
+        }
+
+        return answer;
+    }
+};
+
+
+vector<int> nums1 = {1, 7, 11}, nums2 = {2, 4, 6};
+print(Solution().kSmallestPairs(nums1, nums2, 3));
+--- js
+class Solution {
+    kSmallestPairs(nums1, nums2, k) {
+        const heap = new PriorityQueue((a, b) => a[0] - b[0] || a[1] - b[1] || a[2] - b[2]);
+        const visited = new Set();      // the pair (i, j) is stored as "i,j"
+        const answer = [];
+
+        heap.enqueue([nums1[0] + nums2[0], 0, 0]);
+        visited.add(`${0},${0}`);
+
+        while (k && !heap.isEmpty()) {
+            const [a, i, j] = heap.dequeue();
+            answer.push([nums1[i], nums2[j]]);
+
+            if (i + 1 < nums1.length && !visited.has(`${i + 1},${j}`)) {
+                heap.enqueue([nums1[i + 1] + nums2[j], i + 1, j]);
+                visited.add(`${i + 1},${j}`);
+            }
+
+            if (j + 1 < nums2.length && !visited.has(`${i},${j + 1}`)) {
+                heap.enqueue([nums1[i] + nums2[j + 1], i, j + 1]);
+                visited.add(`${i},${j + 1}`);
+            }
+
+            k -= 1;
+        }
+
+        return answer;
+    }
+}
+
+
+console.log(new Solution().kSmallestPairs([1, 7, 11], [2, 4, 6], 3));
+
+### 23-merge-k-sorted-lists
+--- java
+class Solution {
+    public ListNode mergeKLists(ListNode[] lists) {
+        if (lists == null || lists.length == 0) {
+            return null;
+        }
+
+        while (lists.length > 1) {
+            List<ListNode> mergedLists = new ArrayList<>();
+
+            for (int i = 0; i < lists.length; i += 2) {
+                ListNode l1 = lists[i];
+                ListNode l2 = (i + 1) < lists.length ? lists[i + 1] : null;
+                mergedLists.add(this.mergeList(l1, l2));
+            }
+            lists = mergedLists.toArray(new ListNode[0]);
+        }
+        return lists[0];
+    }
+
+    public ListNode mergeList(ListNode l1, ListNode l2) {
+        //todo
+        ListNode dummy = new ListNode();
+        ListNode tail = dummy;
+
+        while (l1 != null && l2 != null) {
+            if (l1.val < l2.val) {
+                tail.next = l1;
+                l1 = l1.next;
+            } else {
+                tail.next = l2;
+                l2 = l2.next;
+            }
+            tail = tail.next;
+        }
+        if (l1 != null) {
+            tail.next = l1;
+        }
+        if (l2 != null) {
+            tail.next = l2;
+        }
+        return dummy.next;
+    }
+}
+
+
+ListNode[] lists = {buildList(1, 4, 5), buildList(1, 3, 4), buildList(2, 6)};
+System.out.println(toList(new Solution().mergeKLists(lists)));
+--- cpp
+class Solution {
+public:
+    ListNode* mergeKLists(vector<ListNode*>& lists) {
+        if (lists.empty() || lists.size() == 0) {
+            return nullptr;
+        }
+
+        while (lists.size() > 1) {
+            vector<ListNode*> mergedLists;
+
+            for (int i = 0; i < lists.size(); i += 2) {
+                ListNode* l1 = lists[i];
+                ListNode* l2 = (i + 1) < lists.size() ? lists[i + 1] : nullptr;
+                mergedLists.push_back(this->mergeList(l1, l2));
+            }
+            lists = mergedLists;
+        }
+        return lists[0];
+    }
+
+    ListNode* mergeList(ListNode* l1, ListNode* l2) {
+        //todo
+        ListNode* dummy = new ListNode();
+        ListNode* tail = dummy;
+
+        while (l1 && l2) {
+            if (l1->val < l2->val) {
+                tail->next = l1;
+                l1 = l1->next;
+            } else {
+                tail->next = l2;
+                l2 = l2->next;
+            }
+            tail = tail->next;
+        }
+        if (l1) {
+            tail->next = l1;
+        }
+        if (l2) {
+            tail->next = l2;
+        }
+        return dummy->next;
+    }
+};
+
+
+vector<ListNode*> lists = {buildList({1, 4, 5}), buildList({1, 3, 4}), buildList({2, 6})};
+print(toList(Solution().mergeKLists(lists)));
+--- js
+class Solution {
+    mergeKLists(lists) {
+        if (!lists || lists.length === 0) {
+            return null;
+        }
+
+        while (lists.length > 1) {
+            const mergedLists = [];
+
+            for (let i = 0; i < lists.length; i += 2) {
+                const l1 = lists[i];
+                const l2 = (i + 1) < lists.length ? lists[i + 1] : null;
+                mergedLists.push(this.mergeList(l1, l2));
+            }
+            lists = mergedLists;
+        }
+        return lists[0];
+    }
+
+    mergeList(l1, l2) {
+        //todo
+        const dummy = new ListNode();
+        let tail = dummy;
+
+        while (l1 && l2) {
+            if (l1.val < l2.val) {
+                tail.next = l1;
+                l1 = l1.next;
+            } else {
+                tail.next = l2;
+                l2 = l2.next;
+            }
+            tail = tail.next;
+        }
+        if (l1) {
+            tail.next = l1;
+        }
+        if (l2) {
+            tail.next = l2;
+        }
+        return dummy.next;
+    }
+}
+
+
+const lists = [buildList([1, 4, 5]), buildList([1, 3, 4]), buildList([2, 6])];
+console.log(toList(new Solution().mergeKLists(lists)));
+
+### k-smallest-elements
+--- java
+// Your note's two lines (push -num, pop when bigger than k) inside a loop:
+static List<Integer> kSmallest(int[] nums, int k) {
+    PriorityQueue<Integer> heap = new PriorityQueue<>();
+    for (int num : nums) {
+        heap.offer(-num);
+
+        if (heap.size() > k) {
+            heap.poll();
+        }
+    }
+    List<Integer> result = new ArrayList<>();
+    for (int x : heap) result.add(-x);
+    Collections.sort(result);
+    return result;
+}
+
+
+System.out.println(kSmallest(new int[]{7, 10, 4, 3, 20, 15}, 3));
+--- cpp
+// Your note's two lines (push -num, pop when bigger than k) inside a loop:
+vector<int> kSmallest(vector<int>& nums, int k) {
+    priority_queue<int, vector<int>, greater<int>> heap;
+    for (int num : nums) {
+        heap.push(-num);
+
+        if (heap.size() > k) {
+            heap.pop();
+        }
+    }
+    vector<int> result;
+    while (!heap.empty()) { result.push_back(-heap.top()); heap.pop(); }
+    sort(result.begin(), result.end());
+    return result;
+}
+
+
+vector<int> nums = {7, 10, 4, 3, 20, 15};
+print(kSmallest(nums, 3));
+--- js
+// Your note's two lines (push -num, pop when bigger than k) inside a loop:
+function kSmallest(nums, k) {
+    const heap = new MinPriorityQueue();
+    for (const num of nums) {
+        heap.enqueue(-num);
+
+        if (heap.size() > k) {
+            heap.dequeue();
+        }
+    }
+    return heap.toArray().map(x => -x).sort((a, b) => a - b);
+}
+
+
+console.log(kSmallest([7, 10, 4, 3, 20, 15], 3));
